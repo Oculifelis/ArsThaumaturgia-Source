@@ -1,0 +1,14 @@
+{
+  "aspect": "thaumaturge:herba",
+  "behavior": {
+    "type": "ars_thaumaturgia:fey_snare"
+  },
+  "color": 7920770,
+  "complexity": 3,
+  "fx": "thaumaturge:sparkle",
+  "icon": "ars_thaumaturgia:textures/foci/fey_snare.png",
+  "research": {
+    "entry": "ars_thaumaturgia:source_foci"
+  },
+  "vis": 2.0
+}

@@ -1,0 +1,37 @@
+{
+  "type": "thaumaturge:arcane_workbench_shaped",
+  "pattern": [
+    " B ",
+    "BGB",
+    " P "
+  ],
+  "key": {
+    "B": {
+      "tag": "c:ingots/brass"
+    },
+    "G": {
+      "item": "ars_nouveau:source_gem"
+    },
+    "P": {
+      "item": "ars_nouveau:blank_parchment"
+    }
+  },
+  "vis": 40,
+  "crystals": [
+    {
+      "aspect": "thaumaturge:ordo",
+      "amount": 1
+    },
+    {
+      "aspect": "thaumaturge:aer",
+      "amount": 1
+    }
+  ],
+  "research": {
+    "entry": "ars_thaumaturgia:source_foci"
+  },
+  "result": {
+    "id": "ars_thaumaturgia:source_focus_novice",
+    "count": 1
+  }
+}

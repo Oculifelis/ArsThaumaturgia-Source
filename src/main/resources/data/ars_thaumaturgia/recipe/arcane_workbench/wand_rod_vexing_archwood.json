@@ -1,0 +1,39 @@
+{
+  "type": "thaumaturge:arcane_workbench_shaped",
+  "pattern": [
+    "  G",
+    " L ",
+    "C  "
+  ],
+  "key": {
+    "G": {
+      "item": "ars_nouveau:source_gem"
+    },
+    "L": {
+      "item": "ars_nouveau:purple_archwood_log"
+    },
+    "C": {
+      "type": "neoforge:components",
+      "items": "thaumaturge:essentia_crystal",
+      "components": {
+        "thaumaturge:crystal_aspect": {
+          "aspect": "thaumaturge:aer"
+        }
+      }
+    }
+  },
+  "vis": 45,
+  "crystals": [
+    {
+      "aspect": "thaumaturge:aer",
+      "amount": 2
+    }
+  ],
+  "research": {
+    "entry": "ars_thaumaturgia:archwood_wands"
+  },
+  "result": {
+    "id": "ars_thaumaturgia:wand_rod_vexing_archwood",
+    "count": 1
+  }
+}

@@ -1,0 +1,15 @@
+{
+  "entity": "thaumaturge:brainy_zombie",
+  "interval": 100,
+  "crystal_interval": 1200,
+  "source_cost": 300,
+  "crystals": [
+    {
+      "aspect": "thaumaturge:cognitio",
+      "count": 1
+    }
+  ],
+  "knowledge": 2,
+  "knowledge_item": "minecraft:paper",
+  "knowledge_cooldown": 1200
+}

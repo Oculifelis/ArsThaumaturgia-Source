@@ -1,0 +1,6 @@
+{
+  "aspect": "thaumaturge:spiritus",
+  "effect": "minecraft:invisibility",
+  "duration_ticks": 200,
+  "amplifier": 0
+}

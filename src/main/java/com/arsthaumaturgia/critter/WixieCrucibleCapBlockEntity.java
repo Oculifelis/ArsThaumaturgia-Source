@@ -1,0 +1,195 @@
+package com.arsthaumaturgia.critter;
+
+import com.arsthaumaturgia.data.ATCritterTables;
+import com.arsthaumaturgia.data.ATCritterTables.WixieCapConfig;
+import com.arsthaumaturgia.registry.ATCritters;
+import com.hollingsworth.arsnouveau.api.util.SourceUtil;
+import com.hollingsworth.arsnouveau.api.client.ITooltipProvider;
+import net.minecraft.ChatFormatting;
+import net.minecraft.network.chat.Component;
+import com.hollingsworth.arsnouveau.common.entity.EntityWixie;
+import com.leclowndu93150.thaumaturge.api.aspect.AspectInstance;
+import com.leclowndu93150.thaumaturge.api.essentia.EssentiaCapabilities;
+import com.leclowndu93150.thaumaturge.api.essentia.IEssentiaStorage;
+import com.leclowndu93150.thaumaturge.api.recipe.ResearchGate;
+import com.leclowndu93150.thaumaturge.content.crucible.BlockEntityCrucible;
+import com.leclowndu93150.thaumaturge.content.recipe.crucible.CrucibleRecipe;
+import com.leclowndu93150.thaumaturge.registry.TTRecipeTypes;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.core.HolderLookup;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.Tag;
+import net.minecraft.network.protocol.Packet;
+import net.minecraft.network.protocol.game.ClientGamePacketListener;
+import net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.crafting.RecipeHolder;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.phys.AABB;
+import net.neoforged.neoforge.capabilities.Capabilities;
+import net.neoforged.neoforge.items.IItemHandler;
+
+import java.util.ArrayList;
+import java.util.List;
+
+public class WixieCrucibleCapBlockEntity extends BlockEntity implements ITooltipProvider {
+    public enum SetResult {
+        SET("set"), NO_RECIPE("no_recipe"), NO_RESEARCH("no_research");
+        private final String key;
+        SetResult(String key) { this.key = key; }
+        public String key() { return key; }
+    }
+
+    public enum CraftResult { CRAFTED, NO_TARGET, NO_CRUCIBLE, NOT_BOILING, NO_WIXIE, NO_RECIPE, NO_CATALYST, NO_ESSENTIA, NO_SOURCE }
+
+    public static final int BOILING_HEAT = 151;
+    private ItemStack target = ItemStack.EMPTY;
+    private int timer;
+
+    public WixieCrucibleCapBlockEntity(BlockPos pos, BlockState state) {
+        super(ATCritters.WIXIE_CRUCIBLE_CAP_BE.get(), pos, state);
+    }
+
+    public ItemStack getTarget() {
+        return target;
+    }
+
+    @Override
+    public void getTooltip(List<Component> tooltip) {
+        tooltip.add(target.isEmpty()
+                ? Component.translatable("ars_nouveau.no_stack_crafting").withStyle(ChatFormatting.GOLD)
+                : Component.translatable("tooltip.ars_thaumaturgia.wixie_cap.recipe", target.getHoverName()));
+    }
+
+    public void setTarget(ItemStack stack) {
+        this.target = stack.isEmpty() ? ItemStack.EMPTY : stack.copyWithCount(1);
+        setChanged();
+        if (level != null) level.sendBlockUpdated(worldPosition, getBlockState(), getBlockState(), 3);
+    }
+
+    public SetResult trySetTarget(ItemStack stack, Player player) {
+        if (level == null) return SetResult.NO_RECIPE;
+        CrucibleRecipe recipe = findRecipe(level, stack);
+        if (recipe == null) return SetResult.NO_RECIPE;
+        if (recipe.researchGate().isPresent() && !player.getAbilities().instabuild
+                && !ResearchGate.passes(player, recipe.researchGate().get())) {
+            return SetResult.NO_RESEARCH;
+        }
+        setTarget(stack);
+        return SetResult.SET;
+    }
+
+    public static CrucibleRecipe findRecipe(Level level, ItemStack stack) {
+        if (stack.isEmpty()) return null;
+        for (RecipeHolder<CrucibleRecipe> holder : level.getRecipeManager().getAllRecipesFor(TTRecipeTypes.CRUCIBLE.get())) {
+            if (ItemStack.isSameItemSameComponents(holder.value().rawResult(), stack)) return holder.value();
+        }
+        for (RecipeHolder<CrucibleRecipe> holder : level.getRecipeManager().getAllRecipesFor(TTRecipeTypes.CRUCIBLE.get())) {
+            if (ItemStack.isSameItem(holder.value().rawResult(), stack)) return holder.value();
+        }
+        return null;
+    }
+
+    public static void serverTick(Level level, BlockPos pos, BlockState state, WixieCrucibleCapBlockEntity be) {
+        if (!(level instanceof ServerLevel server) || be.target.isEmpty()) return;
+        WixieCapConfig cfg = ATCritterTables.wixieCap();
+        if (++be.timer < cfg.craftTicks()) return;
+        be.timer = 0;
+        be.tryCraft(server, cfg);
+    }
+
+    public CraftResult tryCraft(ServerLevel level, WixieCapConfig cfg) {
+        if (target.isEmpty()) return CraftResult.NO_TARGET;
+        if (!(level.getBlockEntity(worldPosition.below()) instanceof BlockEntityCrucible crucible)) return CraftResult.NO_CRUCIBLE;
+        if (crucible.getHeat() < BOILING_HEAT) return CraftResult.NOT_BOILING;
+        if (level.getEntitiesOfClass(EntityWixie.class, new AABB(worldPosition).inflate(cfg.wixieRange())).isEmpty()) return CraftResult.NO_WIXIE;
+        CrucibleRecipe recipe = findRecipe(level, target);
+        if (recipe == null) return CraftResult.NO_RECIPE;
+
+        // Catalyst from a container touching the cap or the crucible.
+        IItemHandler catalystHandler = null;
+        int catalystSlot = -1;
+        search:
+        for (BlockPos origin : new BlockPos[]{worldPosition, worldPosition.below()}) {
+            for (Direction dir : Direction.Plane.HORIZONTAL) {
+                IItemHandler h = level.getCapability(Capabilities.ItemHandler.BLOCK, origin.relative(dir), dir.getOpposite());
+                if (h == null) continue;
+                for (int s = 0; s < h.getSlots(); s++) {
+                    ItemStack st = h.getStackInSlot(s);
+                    if (!st.isEmpty() && recipe.catalyst().test(st) && !h.extractItem(s, 1, true).isEmpty()) {
+                        catalystHandler = h;
+                        catalystSlot = s;
+                        break search;
+                    }
+                }
+            }
+        }
+        if (catalystHandler == null) return CraftResult.NO_CATALYST;
+
+        List<IEssentiaStorage> storages = storagesInRange(level, cfg.jarRange());
+        for (AspectInstance need : recipe.aspects().entries()) {
+            int have = 0;
+            for (IEssentiaStorage s : storages) {
+                have += s.extract(need.aspect(), need.amount() - have, true);
+                if (have >= need.amount()) break;
+            }
+            if (have < need.amount()) return CraftResult.NO_ESSENTIA;
+        }
+        if (cfg.sourceCost() > 0 && !SourceUtil.hasSourceNearby(worldPosition, level, cfg.wixieRange() + 2, cfg.sourceCost())) {
+            return CraftResult.NO_SOURCE;
+        }
+        if (cfg.sourceCost() > 0 && SourceUtil.takeSourceWithParticles(worldPosition, level, cfg.wixieRange() + 2, cfg.sourceCost()) == null) {
+            return CraftResult.NO_SOURCE;
+        }
+        for (AspectInstance need : recipe.aspects().entries()) {
+            int left = need.amount();
+            for (IEssentiaStorage s : storages) {
+                left -= s.extract(need.aspect(), left, false);
+                if (left <= 0) break;
+            }
+        }
+        catalystHandler.extractItem(catalystSlot, 1, false);
+        crucible.ejectItem(recipe.rawResult().copy());
+        return CraftResult.CRAFTED;
+    }
+
+    private List<IEssentiaStorage> storagesInRange(ServerLevel level, int range) {
+        List<IEssentiaStorage> out = new ArrayList<>();
+        for (BlockPos p : BlockPos.betweenClosed(worldPosition.offset(-range, -range, -range), worldPosition.offset(range, range, range))) {
+            if (!level.isLoaded(p) || level.getBlockEntity(p) == null) continue;
+            if (p.equals(worldPosition.below())) continue;
+            IEssentiaStorage s = EssentiaCourierBehavior.storage(level, p.immutable());
+            if (s != null) out.add(s);
+        }
+        return out;
+    }
+
+    @Override
+    protected void saveAdditional(CompoundTag tag, HolderLookup.Provider registries) {
+        super.saveAdditional(tag, registries);
+        if (!target.isEmpty()) tag.put("target", target.save(registries));
+    }
+
+    @Override
+    protected void loadAdditional(CompoundTag tag, HolderLookup.Provider registries) {
+        super.loadAdditional(tag, registries);
+        target = tag.contains("target", Tag.TAG_COMPOUND)
+                ? ItemStack.parse(registries, tag.getCompound("target")).orElse(ItemStack.EMPTY)
+                : ItemStack.EMPTY;
+    }
+
+    @Override
+    public CompoundTag getUpdateTag(HolderLookup.Provider registries) {
+        return saveWithoutMetadata(registries);
+    }
+
+    @Override
+    public Packet<ClientGamePacketListener> getUpdatePacket() {
+        return ClientboundBlockEntityDataPacket.create(this);
+    }
+}

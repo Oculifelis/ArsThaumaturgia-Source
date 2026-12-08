@@ -1,0 +1,7 @@
+{
+  "aspect": "thaumaturge:victus",
+  "effect": "heal",
+  "duration_ticks": 80,
+  "amplifier": 0,
+  "bonus_damage": 0.0
+}

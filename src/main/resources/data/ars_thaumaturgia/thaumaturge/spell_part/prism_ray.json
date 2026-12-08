@@ -1,0 +1,14 @@
+{
+  "aspect": "thaumaturge:vitreus",
+  "behavior": {
+    "type": "ars_thaumaturgia:prism_ray"
+  },
+  "color": 5033158,
+  "complexity": 3,
+  "fx": "thaumaturge:sparkle",
+  "icon": "ars_thaumaturgia:textures/foci/prism_ray.png",
+  "research": {
+    "entry": "ars_thaumaturgia:source_foci"
+  },
+  "vis": 1.5
+}

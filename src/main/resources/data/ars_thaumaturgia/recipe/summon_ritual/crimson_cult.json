@@ -1,0 +1,24 @@
+{
+  "type": "ars_nouveau:summon_ritual",
+  "augment": {
+    "item": "thaumaturge:curio_rites"
+  },
+  "count": 3,
+  "mobs": [
+    {
+      "mob": "thaumaturge:cultist_knight",
+      "weight": 4
+    },
+    {
+      "mob": "thaumaturge:cultist_cleric",
+      "weight": 3
+    },
+    {
+      "mob": "thaumaturge:cultist_ranger",
+      "weight": 3
+    }
+  ],
+  "source": {
+    "mobSource": "MOB_LIST"
+  }
+}

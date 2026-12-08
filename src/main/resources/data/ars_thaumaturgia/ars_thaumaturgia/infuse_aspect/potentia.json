@@ -1,0 +1,6 @@
+{
+  "aspect": "thaumaturge:potentia",
+  "effect": "minecraft:strength",
+  "duration_ticks": 160,
+  "amplifier": 0
+}

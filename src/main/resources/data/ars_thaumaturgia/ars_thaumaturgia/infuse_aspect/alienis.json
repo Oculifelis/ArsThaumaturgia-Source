@@ -1,0 +1,6 @@
+{
+  "aspect": "thaumaturge:alienis",
+  "effect": "minecraft:levitation",
+  "duration_ticks": 40,
+  "amplifier": 0
+}

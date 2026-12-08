@@ -1,0 +1,49 @@
+{
+  "category": "ars_thaumaturgia:ars_thaumaturgia",
+  "name": "research.ars_thaumaturgia.sourcewood_golems.title",
+  "parents": [
+    "ars_thaumaturgia:unlock_ars_thaumaturgia",
+    "thaumaturge:base_golemancy"
+  ],
+  "column": 0,
+  "row": 6,
+  "meta": [],
+  "icons": [
+    "ars_thaumaturgia:seal_source_ferry"
+  ],
+  "stages": [
+    {
+      "text": "research.ars_thaumaturgia.sourcewood_golems.stage_0",
+      "required_knowledge": [
+        {
+          "type": "observation",
+          "category": "thaumaturge:basics",
+          "amount": 1
+        }
+      ]
+    },
+    {
+      "text": "research.ars_thaumaturgia.sourcewood_golems.stage_1",
+      "recipes": [
+        "ars_thaumaturgia:crucible/seal_source_ferry",
+        "ars_thaumaturgia:arcane_workbench/golem_mage_hat",
+        "ars_thaumaturgia:arcane_workbench/golem_drygmy_mask"
+      ]
+    }
+  ],
+  "note_aspects": [
+    {
+      "aspect": "thaumaturge:machina",
+      "amount": 3
+    },
+    {
+      "aspect": "thaumaturge:praecantatio",
+      "amount": 3
+    },
+    {
+      "aspect": "thaumaturge:herba",
+      "amount": 2
+    }
+  ],
+  "complexity": 2
+}

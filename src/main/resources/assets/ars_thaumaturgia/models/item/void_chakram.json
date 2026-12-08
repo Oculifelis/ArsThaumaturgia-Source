@@ -1,0 +1,17 @@
+{
+  "loader": "neoforge:separate_transforms",
+  "base": {
+    "parent": "ars_thaumaturgia:item/void_chakram_held"
+  },
+  "perspectives": {
+    "gui": {
+      "parent": "ars_thaumaturgia:item/void_chakram_icon"
+    },
+    "ground": {
+      "parent": "ars_thaumaturgia:item/void_chakram_icon"
+    },
+    "fixed": {
+      "parent": "ars_thaumaturgia:item/void_chakram_icon"
+    }
+  }
+}

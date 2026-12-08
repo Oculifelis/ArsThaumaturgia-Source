@@ -1,0 +1,7 @@
+{
+  "aspect": "thaumaturge:vacuos",
+  "effect": "pull",
+  "duration_ticks": 60,
+  "amplifier": 0,
+  "bonus_damage": 0.0
+}

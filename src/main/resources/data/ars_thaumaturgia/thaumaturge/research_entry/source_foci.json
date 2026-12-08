@@ -1,0 +1,52 @@
+{
+  "category": "ars_thaumaturgia:ars_thaumaturgia",
+  "name": "research.ars_thaumaturgia.source_foci.title",
+  "parents": [
+    "ars_thaumaturgia:unlock_ars_thaumaturgia",
+    "thaumaturge:base_auromancy"
+  ],
+  "column": 0,
+  "row": -2,
+  "meta": [
+    "spiky"
+  ],
+  "icons": [
+    "ars_thaumaturgia:source_focus_archmage"
+  ],
+  "stages": [
+    {
+      "text": "research.ars_thaumaturgia.source_foci.stage_0",
+      "required_knowledge": [
+        {
+          "type": "observation",
+          "category": "thaumaturge:basics",
+          "amount": 1
+        }
+      ]
+    },
+    {
+      "text": "research.ars_thaumaturgia.source_foci.stage_1",
+      "recipes": [
+        "ars_thaumaturgia:arcane_workbench/source_focus_novice",
+        "ars_thaumaturgia:apparatus/source_focus_adept",
+        "ars_thaumaturgia:infusion/source_focus_archmage",
+        "ars_thaumaturgia:arcane_workbench/thaumic_spell_prism"
+      ]
+    }
+  ],
+  "note_aspects": [
+    {
+      "aspect": "thaumaturge:praecantatio",
+      "amount": 4
+    },
+    {
+      "aspect": "thaumaturge:vitreus",
+      "amount": 3
+    },
+    {
+      "aspect": "thaumaturge:auram",
+      "amount": 3
+    }
+  ],
+  "complexity": 3
+}

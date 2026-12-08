@@ -1,0 +1,6 @@
+{
+  "aspect": "thaumaturge:lux",
+  "effect": "minecraft:glowing",
+  "duration_ticks": 300,
+  "amplifier": 0
+}

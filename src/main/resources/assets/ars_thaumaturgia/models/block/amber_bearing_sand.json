@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:block/cube_all",
+  "textures": {
+    "all": "ars_thaumaturgia:block/amber_bearing_sand"
+  }
+}

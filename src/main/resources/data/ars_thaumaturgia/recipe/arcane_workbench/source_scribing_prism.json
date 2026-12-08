@@ -1,0 +1,40 @@
+{
+  "type": "thaumaturge:arcane_workbench_shaped",
+  "pattern": [
+    " G ",
+    "BMB",
+    "SSS"
+  ],
+  "key": {
+    "G": {
+      "item": "ars_nouveau:source_gem"
+    },
+    "B": {
+      "tag": "c:plates/brass"
+    },
+    "M": {
+      "item": "thaumaturge:salis_mundus"
+    },
+    "S": {
+      "item": "ars_nouveau:sourcestone"
+    }
+  },
+  "vis": 25,
+  "crystals": [
+    {
+      "aspect": "thaumaturge:ordo",
+      "amount": 1
+    },
+    {
+      "aspect": "thaumaturge:aer",
+      "amount": 1
+    }
+  ],
+  "research": {
+    "entry": "ars_thaumaturgia:unlock_ars_thaumaturgia"
+  },
+  "result": {
+    "id": "ars_thaumaturgia:source_scribing_prism",
+    "count": 1
+  }
+}

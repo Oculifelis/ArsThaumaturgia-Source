@@ -1,0 +1,51 @@
+{
+  "type": "thaumaturge:arcane_workbench_shaped",
+  "pattern": [
+    "BGB",
+    "GIG",
+    "STS"
+  ],
+  "key": {
+    "B": {
+      "tag": "c:plates/brass"
+    },
+    "G": {
+      "item": "ars_nouveau:source_gem"
+    },
+    "I": {
+      "tag": "c:plates/thaumium"
+    },
+    "S": {
+      "item": "ars_nouveau:sourcestone"
+    },
+    "T": {
+      "item": "thaumaturge:salis_mundus"
+    }
+  },
+  "vis": 75,
+  "crystals": [
+    {
+      "aspect": "thaumaturge:aer",
+      "amount": 1
+    },
+    {
+      "aspect": "thaumaturge:ignis",
+      "amount": 1
+    },
+    {
+      "aspect": "thaumaturge:aqua",
+      "amount": 1
+    },
+    {
+      "aspect": "thaumaturge:terra",
+      "amount": 1
+    }
+  ],
+  "research": {
+    "entry": "ars_thaumaturgia:vis_condenser"
+  },
+  "result": {
+    "id": "ars_thaumaturgia:prismatic_vis_condenser",
+    "count": 1
+  }
+}

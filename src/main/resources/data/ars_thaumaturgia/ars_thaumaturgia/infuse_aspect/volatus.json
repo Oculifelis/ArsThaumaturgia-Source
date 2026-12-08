@@ -1,0 +1,6 @@
+{
+  "aspect": "thaumaturge:volatus",
+  "effect": "minecraft:slow_falling",
+  "duration_ticks": 200,
+  "amplifier": 0
+}

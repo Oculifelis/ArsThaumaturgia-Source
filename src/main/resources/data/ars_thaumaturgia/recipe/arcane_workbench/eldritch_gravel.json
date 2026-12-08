@@ -1,0 +1,34 @@
+{
+  "type": "thaumaturge:arcane_workbench_shaped",
+  "pattern": [
+    "GGG",
+    "GEG",
+    "GGG"
+  ],
+  "key": {
+    "G": {
+      "item": "minecraft:gravel"
+    },
+    "E": {
+      "item": "minecraft:ender_pearl"
+    }
+  },
+  "vis": 15,
+  "crystals": [
+    {
+      "aspect": "thaumaturge:terra",
+      "amount": 1
+    },
+    {
+      "aspect": "thaumaturge:perditio",
+      "amount": 1
+    }
+  ],
+  "research": {
+    "entry": "ars_thaumaturgia:thaumic_sifting"
+  },
+  "result": {
+    "id": "ars_thaumaturgia:eldritch_gravel",
+    "count": 8
+  }
+}

@@ -1,0 +1,6 @@
+{
+  "type": "neoforge:add_features",
+  "biomes": "#ars_thaumaturgia:has_aura_grove",
+  "features": "ars_thaumaturgia:aura_grove",
+  "step": "vegetal_decoration"
+}

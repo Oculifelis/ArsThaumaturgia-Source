@@ -1,0 +1,48 @@
+{
+  "type": "thaumaturge:infusion",
+  "catalyst": {
+    "item": "ars_nouveau:purple_archwood_log"
+  },
+  "components": [
+    {
+      "item": "minecraft:lead"
+    },
+    {
+      "item": "minecraft:string"
+    },
+    {
+      "item": "ars_nouveau:source_gem"
+    },
+    {
+      "item": "thaumaturge:ingot_brass"
+    },
+    {
+      "item": "ars_nouveau:manipulation_essence"
+    },
+    {
+      "item": "minecraft:leather"
+    }
+  ],
+  "aspects": [
+    {
+      "aspect": "thaumaturge:praecantatio",
+      "amount": 16
+    },
+    {
+      "aspect": "thaumaturge:instrumentum",
+      "amount": 12
+    },
+    {
+      "aspect": "thaumaturge:motus",
+      "amount": 8
+    }
+  ],
+  "instability": 3,
+  "research": {
+    "entry": "ars_thaumaturgia:source_armaments"
+  },
+  "result": {
+    "id": "ars_thaumaturgia:spell_whip",
+    "count": 1
+  }
+}

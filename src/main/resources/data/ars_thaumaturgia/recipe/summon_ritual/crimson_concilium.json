@@ -1,0 +1,38 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:mod_loaded",
+      "modid": "thaumaturgicconcilium"
+    }
+  ],
+  "type": "ars_nouveau:summon_ritual",
+  "augment": {
+    "item": "thaumaturgicconcilium:crimson_annales"
+  },
+  "count": 4,
+  "mobs": [
+    {
+      "mob": "thaumaturgicconcilium:crimson_paladin",
+      "weight": 3
+    },
+    {
+      "mob": "thaumaturgicconcilium:crimson_archer",
+      "weight": 3
+    },
+    {
+      "mob": "thaumaturgicconcilium:crimson_hound",
+      "weight": 3
+    },
+    {
+      "mob": "thaumaturgicconcilium:crimson_hexer",
+      "weight": 2
+    },
+    {
+      "mob": "thaumaturgicconcilium:crimson_ritualist",
+      "weight": 1
+    }
+  ],
+  "source": {
+    "mobSource": "MOB_LIST"
+  }
+}

@@ -1,0 +1,44 @@
+{
+  "type": "thaumaturge:arcane_workbench_shaped",
+  "pattern": [
+    " G ",
+    "BJB",
+    "SSS"
+  ],
+  "key": {
+    "G": {
+      "item": "ars_nouveau:source_gem"
+    },
+    "B": {
+      "tag": "c:plates/brass"
+    },
+    "J": {
+      "item": "thaumaturge:nitor_yellow"
+    },
+    "S": {
+      "item": "ars_nouveau:sourcestone"
+    }
+  },
+  "vis": 50,
+  "crystals": [
+    {
+      "aspect": "thaumaturge:aer",
+      "amount": 1
+    },
+    {
+      "aspect": "thaumaturge:ignis",
+      "amount": 1
+    },
+    {
+      "aspect": "thaumaturge:ordo",
+      "amount": 1
+    }
+  ],
+  "research": {
+    "entry": "ars_thaumaturgia:source_bridges"
+  },
+  "result": {
+    "id": "ars_thaumaturgia:aurelian_sourcelink",
+    "count": 1
+  }
+}

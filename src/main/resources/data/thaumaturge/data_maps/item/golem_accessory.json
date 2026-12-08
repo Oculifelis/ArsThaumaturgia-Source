@@ -1,0 +1,10 @@
+{
+  "values": {
+    "ars_thaumaturgia:golem_mage_hat": {
+      "accessory": "ars_thaumaturgia:mage_hat"
+    },
+    "ars_thaumaturgia:golem_drygmy_mask": {
+      "accessory": "ars_thaumaturgia:drygmy_mask"
+    }
+  }
+}

@@ -1,0 +1,8 @@
+{
+  "entity": "thaumaturge:thaumic_slime",
+  "interval": 100,
+  "crystal_interval": 1200,
+  "source_cost": 0,
+  "flux_scrub": 0.5,
+  "vitium_cap": 64
+}

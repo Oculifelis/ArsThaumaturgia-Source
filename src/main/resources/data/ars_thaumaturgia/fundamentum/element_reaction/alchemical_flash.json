@@ -1,0 +1,29 @@
+{
+  "trigger": "#fundamentum:element/fire",
+  "aura": "#ars_thaumaturgia:element/flux",
+  "priority": 12,
+  "consume": "all",
+  "apply_trigger_aura": false,
+  "damage": {
+    "multiplier": 1.45,
+    "bonus": 1.0,
+    "per_stack": 0.5
+  },
+  "ignite": 4,
+  "effects": [
+    {
+      "id": "minecraft:weakness",
+      "duration": 80,
+      "amplifier": 0,
+      "on": "target"
+    }
+  ],
+  "fx": {
+    "particle": {
+      "type": "minecraft:flame"
+    },
+    "count": 14,
+    "spread": 0.45,
+    "speed": 0.06
+  }
+}

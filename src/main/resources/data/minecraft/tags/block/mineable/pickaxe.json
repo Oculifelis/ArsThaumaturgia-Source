@@ -1,0 +1,20 @@
+{
+  "replace": false,
+  "values": [
+    "ars_thaumaturgia:aurelian_sourcelink",
+    "ars_thaumaturgia:essentia_sourcelink",
+    "ars_thaumaturgia:prismatic_vis_condenser",
+    "ars_thaumaturgia:hex_prismatic_vis_condenser",
+    "ars_thaumaturgia:source_stabilizer_pylon",
+    "ars_thaumaturgia:source_scribing_prism",
+    "ars_thaumaturgia:thaumic_spell_prism",
+    "ars_thaumaturgia:budding_aer_crystal",
+    "ars_thaumaturgia:budding_ignis_crystal",
+    "ars_thaumaturgia:budding_aqua_crystal",
+    "ars_thaumaturgia:budding_terra_crystal",
+    "ars_thaumaturgia:budding_ordo_crystal",
+    "ars_thaumaturgia:budding_perditio_crystal",
+    "ars_thaumaturgia:budding_praecantatio_crystal",
+    "ars_thaumaturgia:praecantatio_crystal_cluster"
+  ]
+}

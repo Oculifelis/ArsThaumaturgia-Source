@@ -1,0 +1,21 @@
+{
+  "values": {
+    "ars_thaumaturgia:source_focus_novice": {
+      "complexity": 20,
+      "depth": 6,
+      "repeats": 1
+    },
+    "ars_thaumaturgia:source_focus_adept": {
+      "branches": 2,
+      "complexity": 40,
+      "depth": 10,
+      "repeats": 2
+    },
+    "ars_thaumaturgia:source_focus_archmage": {
+      "branches": 4,
+      "complexity": 75,
+      "depth": 14,
+      "repeats": 4
+    }
+  }
+}

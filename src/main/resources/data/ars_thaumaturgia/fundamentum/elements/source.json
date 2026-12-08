@@ -1,0 +1,7 @@
+{
+  "parent": "fundamentum:arcane",
+  "damage_types": "#ars_thaumaturgia:element/source",
+  "weapons": "#ars_thaumaturgia:element/source",
+  "name": "element.ars_thaumaturgia.element.source",
+  "color": "#B56BFF"
+}

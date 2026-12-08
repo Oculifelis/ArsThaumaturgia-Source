@@ -1,0 +1,6 @@
+{
+  "aspect": "thaumaturge:motus",
+  "effect": "minecraft:jump_boost",
+  "duration_ticks": 200,
+  "amplifier": 0
+}

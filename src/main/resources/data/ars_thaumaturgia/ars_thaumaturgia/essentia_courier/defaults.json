@@ -1,0 +1,5 @@
+{
+  "max_per_trip": 16,
+  "link_range": 32,
+  "trip_cooldown": 40
+}

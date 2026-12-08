@@ -1,0 +1,48 @@
+{
+  "type": "thaumaturge:infusion",
+  "catalyst": {
+    "item": "ars_nouveau:blue_archwood_log"
+  },
+  "components": [
+    {
+      "item": "ars_nouveau:source_gem"
+    },
+    {
+      "item": "ars_nouveau:source_gem"
+    },
+    {
+      "item": "thaumaturge:ingot_thaumium"
+    },
+    {
+      "item": "thaumaturge:ingot_brass"
+    },
+    {
+      "item": "ars_nouveau:air_essence"
+    },
+    {
+      "item": "minecraft:amethyst_shard"
+    }
+  ],
+  "aspects": [
+    {
+      "aspect": "thaumaturge:aversio",
+      "amount": 16
+    },
+    {
+      "aspect": "thaumaturge:praecantatio",
+      "amount": 12
+    },
+    {
+      "aspect": "thaumaturge:vitreus",
+      "amount": 8
+    }
+  ],
+  "instability": 3,
+  "research": {
+    "entry": "ars_thaumaturgia:source_armaments"
+  },
+  "result": {
+    "id": "ars_thaumaturgia:sourcewood_lance",
+    "count": 1
+  }
+}

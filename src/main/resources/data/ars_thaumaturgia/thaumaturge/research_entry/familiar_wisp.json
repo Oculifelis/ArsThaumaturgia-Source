@@ -1,0 +1,44 @@
+{
+  "category": "ars_thaumaturgia:ars_thaumaturgia",
+  "name": "research.ars_thaumaturgia.familiar_wisp.title",
+  "parents": [
+    "ars_thaumaturgia:unlock_ars_thaumaturgia"
+  ],
+  "column": 2,
+  "row": 6,
+  "meta": [],
+  "icons": [
+    "ars_nouveau:ritual_binding"
+  ],
+  "stages": [
+    {
+      "text": "research.ars_thaumaturgia.familiar_wisp.stage_0",
+      "required_knowledge": [
+        {
+          "type": "observation",
+          "category": "thaumaturge:basics",
+          "amount": 1
+        }
+      ]
+    },
+    {
+      "text": "research.ars_thaumaturgia.familiar_wisp.stage_1",
+      "recipes": []
+    }
+  ],
+  "note_aspects": [
+    {
+      "aspect": "thaumaturge:auram",
+      "amount": 3
+    },
+    {
+      "aspect": "thaumaturge:spiritus",
+      "amount": 2
+    },
+    {
+      "aspect": "thaumaturge:praecantatio",
+      "amount": 2
+    }
+  ],
+  "complexity": 2
+}

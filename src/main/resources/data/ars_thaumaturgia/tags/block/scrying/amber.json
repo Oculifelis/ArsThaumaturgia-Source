@@ -1,0 +1,12 @@
+{
+  "values": [
+    {
+      "id": "thaumaturge:ore_amber",
+      "required": false
+    },
+    {
+      "id": "thaumaturge:deepslate_ore_amber",
+      "required": false
+    }
+  ]
+}

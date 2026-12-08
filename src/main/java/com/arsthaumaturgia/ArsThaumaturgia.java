@@ -1,0 +1,117 @@
+package com.arsthaumaturgia;
+
+import com.arsthaumaturgia.block.WorkbenchVisBridge;
+import com.arsthaumaturgia.compat.ATDocumentation;
+import com.arsthaumaturgia.compat.ATEvents;
+import com.arsthaumaturgia.config.ATConfig;
+import com.arsthaumaturgia.critter.CritterEvents;
+import com.arsthaumaturgia.critter.CritterJarBehaviors;
+import com.arsthaumaturgia.critter.EssentiaCourierBehavior;
+import com.arsthaumaturgia.critter.SlimeJarEssentia;
+import com.arsthaumaturgia.critter.WispFamiliarHolder;
+import com.arsthaumaturgia.data.ATCritterTables;
+import com.arsthaumaturgia.registry.ATCritters;
+import com.hollingsworth.arsnouveau.api.registry.BehaviorRegistry;
+import com.hollingsworth.arsnouveau.api.registry.FamiliarRegistry;
+import com.hollingsworth.arsnouveau.common.entity.familiar.FamiliarEntity;
+import com.hollingsworth.arsnouveau.setup.registry.BlockRegistry;
+import net.neoforged.fml.event.lifecycle.FMLCommonSetupEvent;
+import net.neoforged.fml.loading.FMLEnvironment;
+import net.neoforged.neoforge.event.entity.EntityAttributeCreationEvent;
+import com.arsthaumaturgia.data.ATDataTables;
+import com.arsthaumaturgia.glyph.ATGlyphs;
+import com.arsthaumaturgia.perk.ATPerks;
+import com.arsthaumaturgia.registry.ATRegistry;
+import com.hollingsworth.arsnouveau.setup.registry.CapabilityRegistry;
+import com.leclowndu93150.thaumaturge.api.aura.VisRelayCapabilities;
+import com.leclowndu93150.thaumaturge.api.essentia.EssentiaCapabilities;
+import com.leclowndu93150.thaumaturge.api.recipe.RegisterWorkbenchVisSourcesEvent;
+import net.minecraft.resources.ResourceLocation;
+import net.neoforged.bus.api.IEventBus;
+import net.neoforged.fml.ModContainer;
+import net.neoforged.fml.common.Mod;
+import net.neoforged.fml.config.ModConfig;
+import net.neoforged.neoforge.capabilities.RegisterCapabilitiesEvent;
+import net.neoforged.neoforge.common.NeoForge;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+
+@Mod(ArsThaumaturgia.MODID)
+public class ArsThaumaturgia {
+    public static final String MODID = "ars_thaumaturgia";
+    public static final Logger LOGGER = LoggerFactory.getLogger("ArsThaumaturgia");
+
+    public ArsThaumaturgia(IEventBus modBus, ModContainer container) {
+        container.registerConfig(ModConfig.Type.SERVER, ATConfig.SERVER_SPEC);
+
+        ATDataTables.bootstrap();
+        ATRegistry.register(modBus);
+        com.arsthaumaturgia.worldgen.ATWorldgen.register(modBus);
+        ATGlyphs.registerAll();
+        ATPerks.registerAll();
+        com.arsthaumaturgia.ritual.ATRituals.registerAll();
+        com.arsthaumaturgia.weapon.ATWeapons.init(NeoForge.EVENT_BUS);
+        com.arsthaumaturgia.spell.GlyphEchoBehavior.init(NeoForge.EVENT_BUS);
+        com.arsthaumaturgia.glyph.EffectSummonWisp.init(NeoForge.EVENT_BUS);
+        ATCritterTables.bootstrap();
+        ATCritters.register(modBus);
+        FamiliarRegistry.registerFamiliar(new WispFamiliarHolder());
+        FamiliarRegistry.registerFamiliar(new com.arsthaumaturgia.critter.PechFamiliarHolder());
+
+        modBus.addListener(this::commonSetup);
+        modBus.addListener(this::registerAttributes);
+        if (FMLEnvironment.dist.isClient()) {
+            modBus.addListener(com.arsthaumaturgia.client.ATCritterClient::registerRenderers);
+            modBus.addListener(com.arsthaumaturgia.client.GolemAccessoryRenderers::register);
+        }
+        CritterEvents.register(NeoForge.EVENT_BUS);
+
+        modBus.addListener(this::registerCapabilities);
+        modBus.addListener(this::registerWorkbenchVisSources);
+
+        NeoForge.EVENT_BUS.addListener(ATEvents::onInfusionCrafted);
+        NeoForge.EVENT_BUS.addListener(ATEvents::onCrucibleCrafted);
+        NeoForge.EVENT_BUS.addListener(ATEvents::onThaumSpellCastPre);
+        NeoForge.EVENT_BUS.addListener(ATEvents::onThaumSpellCastPost);
+        NeoForge.EVENT_BUS.addListener(ATEvents::onArsSpellCost);
+        NeoForge.EVENT_BUS.addListener(ATEvents::onArsSpellPayment);
+        NeoForge.EVENT_BUS.addListener(ATEvents::onManaRegenCalc);
+        NeoForge.EVENT_BUS.addListener(ATEvents::onSpellProjectileHit);
+        NeoForge.EVENT_BUS.addListener(ATDocumentation::onAddDocumentation);
+        NeoForge.EVENT_BUS.addListener(com.arsthaumaturgia.critter.WixieCrucibleCapBlock::onRightClickBlock);
+    }
+
+    private void registerCapabilities(RegisterCapabilitiesEvent event) {
+        event.registerBlockEntity(CapabilityRegistry.SOURCE_CAPABILITY, ATRegistry.AURELIAN_SOURCELINK_BE.get(), (be, dir) -> be.getSourceStorage());
+        event.registerBlockEntity(CapabilityRegistry.SOURCE_CAPABILITY, ATRegistry.ESSENTIA_SOURCELINK_BE.get(), (be, dir) -> be.getSourceStorage());
+        event.registerBlockEntity(CapabilityRegistry.SOURCE_CAPABILITY, ATRegistry.PRISMATIC_VIS_CONDENSER_BE.get(), (be, dir) -> be.getSourceStorage());
+        event.registerBlockEntity(CapabilityRegistry.SOURCE_CAPABILITY, ATRegistry.SOURCE_STABILIZER_PYLON_BE.get(), (be, dir) -> be.getSourceStorage());
+        event.registerBlockEntity(CapabilityRegistry.SOURCE_CAPABILITY, ATRegistry.SOURCE_SCRIBING_PRISM_BE.get(), (be, dir) -> be.getSourceStorage());
+
+        event.registerBlockEntity(EssentiaCapabilities.TRANSPORT, ATRegistry.ESSENTIA_SOURCELINK_BE.get(), (be, dir) -> be);
+        event.registerBlockEntity(EssentiaCapabilities.TRANSPORT, ATRegistry.THAUMIC_SPELL_PRISM_BE.get(), (be, dir) -> be);
+        event.registerBlockEntity(EssentiaCapabilities.TRANSPORT, BlockRegistry.MOB_JAR_TILE.get(), (be, dir) -> SlimeJarEssentia.of(be));
+        event.registerBlockEntity(VisRelayCapabilities.SOURCE, ATRegistry.PRISMATIC_VIS_CONDENSER_BE.get(), (be, ctx) -> be);
+    }
+
+    private void commonSetup(FMLCommonSetupEvent event) {
+        event.enqueueWork(() -> {
+            CritterJarBehaviors.registerAll();
+            BehaviorRegistry.register(EssentiaCourierBehavior.ID, (entity, tag) -> new EssentiaCourierBehavior(entity, tag));
+            ATCritters.registerAccessories();
+        });
+    }
+
+    private void registerAttributes(EntityAttributeCreationEvent event) {
+        event.put(ATCritters.FAMILIAR_WISP.get(), FamiliarEntity.attributes().build());
+        event.put(ATCritters.FAMILIAR_PECH.get(), FamiliarEntity.attributes().build());
+    }
+
+    private void registerWorkbenchVisSources(RegisterWorkbenchVisSourcesEvent event) {
+        event.register(new WorkbenchVisBridge());
+    }
+
+    public static ResourceLocation id(String path) {
+        return ResourceLocation.fromNamespaceAndPath(MODID, path);
+    }
+}

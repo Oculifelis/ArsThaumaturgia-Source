@@ -1,0 +1,33 @@
+{
+  "background": "thaumaturge:textures/gui/gui_research_back_4_smooth.png",
+  "overlay_background": "thaumaturge:textures/gui/gui_research_back_over.png",
+  "icon": "ars_thaumaturgia:textures/gui/research/tab_ars_thaumaturgia.png",
+  "index": 12,
+  "required_research": "ars_thaumaturgia:unlock_ars_thaumaturgia",
+  "formula": [
+    {
+      "aspect": "thaumaturge:praecantatio",
+      "amount": 30
+    },
+    {
+      "aspect": "thaumaturge:auram",
+      "amount": 15
+    },
+    {
+      "aspect": "thaumaturge:potentia",
+      "amount": 15
+    },
+    {
+      "aspect": "thaumaturge:alkimia",
+      "amount": 10
+    },
+    {
+      "aspect": "thaumaturge:vitreus",
+      "amount": 10
+    },
+    {
+      "aspect": "thaumaturge:cognitio",
+      "amount": 10
+    }
+  ]
+}

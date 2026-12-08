@@ -1,0 +1,18 @@
+{
+  "entity": "thaumaturge:firebat",
+  "interval": 10,
+  "crystal_interval": 600,
+  "source_cost": 200,
+  "heat": 20,
+  "heat_cap": 200,
+  "crystals": [
+    {
+      "aspect": "thaumaturge:ignis",
+      "count": 1
+    },
+    {
+      "aspect": "thaumaturge:potentia",
+      "count": 1
+    }
+  ]
+}

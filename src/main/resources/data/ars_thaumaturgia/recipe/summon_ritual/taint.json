@@ -1,0 +1,24 @@
+{
+  "type": "ars_nouveau:summon_ritual",
+  "augment": {
+    "item": "thaumaturge:tainted_goo"
+  },
+  "count": 4,
+  "mobs": [
+    {
+      "mob": "thaumaturge:taint_crawler",
+      "weight": 6
+    },
+    {
+      "mob": "thaumaturge:taint_swarm",
+      "weight": 3
+    },
+    {
+      "mob": "thaumaturge:taintacle",
+      "weight": 1
+    }
+  ],
+  "source": {
+    "mobSource": "MOB_LIST"
+  }
+}

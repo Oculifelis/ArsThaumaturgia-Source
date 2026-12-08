@@ -1,0 +1,25 @@
+{
+  "type": "ars_nouveau:glyph",
+  "exp": 55,
+  "inputs": [
+    {
+      "item": "thaumaturge:ingot_thaumium"
+    },
+    {
+      "type": "neoforge:components",
+      "items": "thaumaturge:essentia_crystal",
+      "components": {
+        "thaumaturge:crystal_aspect": {
+          "aspect": "thaumaturge:ordo"
+        }
+      }
+    },
+    {
+      "item": "ars_nouveau:abjuration_essence"
+    }
+  ],
+  "output": {
+    "id": "ars_thaumaturgia:glyph_runic_ward",
+    "count": 1
+  }
+}

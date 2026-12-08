@@ -1,0 +1,6 @@
+{
+  "aspect": "thaumaturge:aer",
+  "effect": "minecraft:speed",
+  "duration_ticks": 200,
+  "amplifier": 0
+}

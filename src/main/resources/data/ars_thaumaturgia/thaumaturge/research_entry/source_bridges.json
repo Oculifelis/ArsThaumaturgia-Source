@@ -1,0 +1,48 @@
+{
+  "category": "ars_thaumaturgia:ars_thaumaturgia",
+  "name": "research.ars_thaumaturgia.source_bridges.title",
+  "parents": [
+    "ars_thaumaturgia:unlock_ars_thaumaturgia",
+    "thaumaturge:base_alchemy"
+  ],
+  "column": -2,
+  "row": 1,
+  "meta": [],
+  "icons": [
+    "ars_thaumaturgia:aurelian_sourcelink"
+  ],
+  "stages": [
+    {
+      "text": "research.ars_thaumaturgia.source_bridges.stage_0",
+      "required_knowledge": [
+        {
+          "type": "observation",
+          "category": "thaumaturge:basics",
+          "amount": 1
+        }
+      ]
+    },
+    {
+      "text": "research.ars_thaumaturgia.source_bridges.stage_1",
+      "recipes": [
+        "ars_thaumaturgia:arcane_workbench/aurelian_sourcelink",
+        "ars_thaumaturgia:arcane_workbench/essentia_sourcelink"
+      ]
+    }
+  ],
+  "note_aspects": [
+    {
+      "aspect": "thaumaturge:auram",
+      "amount": 3
+    },
+    {
+      "aspect": "thaumaturge:alkimia",
+      "amount": 3
+    },
+    {
+      "aspect": "thaumaturge:potentia",
+      "amount": 2
+    }
+  ],
+  "complexity": 2
+}

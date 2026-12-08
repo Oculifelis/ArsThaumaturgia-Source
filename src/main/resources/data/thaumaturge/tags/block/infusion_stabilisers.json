@@ -1,0 +1,10 @@
+{
+  "replace": false,
+  "values": [
+    "ars_nouveau:source_lamp",
+    "ars_nouveau:sconce",
+    "ars_nouveau:archwood_sconce",
+    "ars_nouveau:sourcestone_sconce",
+    "ars_nouveau:polished_sconce"
+  ]
+}

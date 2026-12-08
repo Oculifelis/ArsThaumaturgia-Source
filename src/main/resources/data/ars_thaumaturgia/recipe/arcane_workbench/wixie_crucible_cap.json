@@ -1,0 +1,37 @@
+{
+  "type": "thaumaturge:arcane_workbench_shaped",
+  "pattern": [
+    " W ",
+    "PMP",
+    "PPP"
+  ],
+  "key": {
+    "W": {
+      "item": "ars_nouveau:wixie_shards"
+    },
+    "P": {
+      "item": "ars_nouveau:archwood_planks"
+    },
+    "M": {
+      "item": "thaumaturge:mechanism_simple"
+    }
+  },
+  "vis": 25,
+  "crystals": [
+    {
+      "aspect": "thaumaturge:aqua",
+      "amount": 1
+    },
+    {
+      "aspect": "thaumaturge:ordo",
+      "amount": 1
+    }
+  ],
+  "research": {
+    "entry": "ars_thaumaturgia:critter_helpers"
+  },
+  "result": {
+    "id": "ars_thaumaturgia:wixie_crucible_cap",
+    "count": 1
+  }
+}

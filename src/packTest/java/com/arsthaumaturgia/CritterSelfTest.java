@@ -1,0 +1,336 @@
+package com.arsthaumaturgia;
+
+import net.minecraft.network.chat.Component;
+import com.arsthaumaturgia.compat.ATAspectNames;
+import com.leclowndu93150.thaumaturge.api.aspect.AspectComponents;
+import com.leclowndu93150.thaumaturge.content.research.pool.AspectPools;
+import com.mojang.authlib.GameProfile;
+import net.neoforged.neoforge.common.util.FakePlayer;
+import com.arsthaumaturgia.critter.BuddingVisCrystalBlock;
+import com.arsthaumaturgia.critter.CritterEvents;
+import com.arsthaumaturgia.critter.CritterJarBehaviors;
+import com.arsthaumaturgia.critter.EssentiaCourierBehavior;
+import com.arsthaumaturgia.critter.SourceFerrySealBehavior;
+import com.arsthaumaturgia.critter.WixieCrucibleCapBlockEntity;
+import com.arsthaumaturgia.data.ATCritterTables;
+import com.arsthaumaturgia.registry.ATCritters;
+import com.hollingsworth.arsnouveau.api.registry.JarBehaviorRegistry;
+import com.hollingsworth.arsnouveau.api.registry.FamiliarRegistry;
+import com.hollingsworth.arsnouveau.api.source.ISourceCap;
+import com.hollingsworth.arsnouveau.common.entity.EntityWixie;
+import com.hollingsworth.arsnouveau.common.entity.Starbuncle;
+import com.hollingsworth.arsnouveau.setup.registry.BlockRegistry;
+import com.hollingsworth.arsnouveau.setup.registry.CapabilityRegistry;
+import com.hollingsworth.arsnouveau.setup.registry.ModEntities;
+import com.leclowndu93150.thaumaturge.api.aspect.AspectInstance;
+import com.leclowndu93150.thaumaturge.api.aspect.IAspect;
+import com.leclowndu93150.thaumaturge.api.aspect.TTAspects;
+import com.leclowndu93150.thaumaturge.api.essentia.EssentiaCapabilities;
+import com.leclowndu93150.thaumaturge.api.essentia.IEssentiaStorage;
+import com.leclowndu93150.thaumaturge.api.golems.GolemTrait;
+import com.leclowndu93150.thaumaturge.api.golems.accessory.GolemAccessories;
+import com.leclowndu93150.thaumaturge.api.golems.parts.GolemMaterial;
+import com.leclowndu93150.thaumaturge.api.golems.seals.SealPos;
+import com.leclowndu93150.thaumaturge.api.golems.seals.SealType;
+import com.leclowndu93150.thaumaturge.api.golems.tasks.Task;
+import com.leclowndu93150.thaumaturge.content.golem.seals.SealEntity;
+import com.leclowndu93150.thaumaturge.content.crucible.BlockEntityCrucible;
+import com.leclowndu93150.thaumaturge.content.golem.EntityThaumaturgeGolem;
+import com.leclowndu93150.thaumaturge.content.golem.GolemProperties;
+import com.leclowndu93150.thaumaturge.content.recipe.crucible.CrucibleRecipe;
+import com.leclowndu93150.thaumaturge.registry.TTBlocks;
+import com.leclowndu93150.thaumaturge.registry.TTEntities;
+import com.leclowndu93150.thaumaturge.registry.TTRecipeTypes;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.core.Holder;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.server.MinecraftServer;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.Container;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.item.crafting.RecipeHolder;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.properties.IntegerProperty;
+
+import java.util.List;
+
+/**
+ * 0.3 checks: critter jars, budding crystals, sifting, courier, Wixie cap, golems and the Wisp familiar.
+ */
+final class CritterSelfTest {
+    private CritterSelfTest() {}
+
+    /** Clears the spot first so a reused test world starts from empty blocks. */
+    private static void place(ServerLevel level, BlockPos pos, net.minecraft.world.level.block.state.BlockState state) {
+        level.removeBlock(pos, false);
+        level.setBlock(pos, state, 3);
+    }
+
+    static void run(MinecraftServer server, List<String> failures) {
+        ServerLevel level = server.overworld();
+        var aspects = level.registryAccess().registryOrThrow(IAspect.REGISTRY_KEY);
+
+        var viewer = new FakePlayer(level, new GameProfile(java.util.UUID.randomUUID(), "AspectReader"));
+        var vitium = aspects.getHolder(ResourceLocation.parse("thaumaturge:vitium")).orElseThrow();
+        if (!ATAspectNames.forPlayer(viewer, vitium).equals(ATAspectNames.unknown())) failures.add("Undiscovered aspect visible");
+        AspectPools.discoverForCommand(viewer, List.of(vitium));
+        if (!ATAspectNames.forPlayer(viewer, vitium).equals(AspectComponents.trueName(vitium).withColor(vitium.value().color())))
+            failures.add("Discovered aspect missing its name or color");
+
+        // 1. Tables
+        for (String e : List.of("pech", "thaumic_slime", "firebat", "brainy_zombie", "cultist_cleric")) {
+            if (ATCritterTables.mobJar(ResourceLocation.fromNamespaceAndPath("thaumaturge", e)) == null) failures.add("Missing mob_jar table entry: " + e);
+        }
+        for (String a : ATCritters.BUDDING.keySet()) {
+            if (ATCritterTables.budding(ArsThaumaturgia.id("budding_" + a + "_crystal")) == null) failures.add("Missing budding_crystal entry: " + a);
+        }
+        if (ATCritterTables.courier().maxPerTrip() != 16) failures.add("Unexpected courier max_per_trip " + ATCritterTables.courier().maxPerTrip());
+        if (ATCritterTables.wixieCap().sourceCost() != 100) failures.add("Unexpected wixie cap source_cost");
+        if (Math.abs(ATCritterTables.wispFamiliar().visDiscount() - 0.10f) > 0.001f) failures.add("Unexpected wisp vis_discount");
+
+        // 2. Recipes and loot
+        var recipes = server.getRecipeManager();
+        for (String id : List.of("infusion/budding_aer_crystal", "infusion/budding_ignis_crystal", "infusion/budding_aqua_crystal",
+                "infusion/budding_terra_crystal", "infusion/budding_ordo_crystal", "infusion/budding_perditio_crystal",
+                "infusion/budding_praecantatio_crystal", "arcane_workbench/amber_bearing_sand", "arcane_workbench/eldritch_gravel",
+                "arcane_workbench/ancient_dust", "alakarkinos/amber_bearing_sand", "alakarkinos/eldritch_gravel",
+                "alakarkinos/ancient_dust", "arcane_workbench/wixie_crucible_cap", "crucible/seal_source_ferry",
+                "arcane_workbench/golem_mage_hat", "arcane_workbench/golem_drygmy_mask")) {
+            if (recipes.byKey(ArsThaumaturgia.id(id)).isEmpty()) failures.add("Missing recipe: " + id);
+        }
+
+        // 3. Jar behaviors registered for all five mobs
+        for (EntityType<?> type : List.<EntityType<?>>of(TTEntities.PECH.get(), TTEntities.THAUMIC_SLIME.get(), TTEntities.FIRE_BAT.get(),
+                TTEntities.BRAINY_ZOMBIE.get(), TTEntities.CULTIST_CLERIC.get())) {
+            Entity e = type.create(level);
+            if (e == null || !JarBehaviorRegistry.containsEntity(e)) failures.add("No jar behavior for " + BuiltInRegistries.ENTITY_TYPE.getKey(type));
+        }
+        var pechCfg = ATCritterTables.mobJar(ResourceLocation.parse("thaumaturge:pech"));
+        if (pechCfg != null) {
+            boolean any = false;
+            for (int i = 0; i < 20 && !any; i++) any = !CritterJarBehaviors.PechJar.roll(level, BlockPos.ZERO, pechCfg).isEmpty();
+            if (!any) failures.add("Pech barter loot table gave nothing in 20 rolls");
+        }
+
+        // 4. Budding crystal grows a cluster and raises its size
+        BlockPos bud = new BlockPos(30, 90, 10);
+        place(level, bud.above(), Blocks.AIR.defaultBlockState());
+        place(level, bud, ATCritters.BUDDING.get("aer").get().defaultBlockState());
+        BuddingVisCrystalBlock budBlock = ATCritters.BUDDING.get("aer").get();
+        budBlock.grow(level, bud, Direction.UP, 3);
+        BlockState grown = level.getBlockState(bud.above());
+        if (!grown.is(TTBlocks.CRYSTAL_AER.get())) {
+            failures.add("Budding Aer crystal did not sprout an Aer cluster: " + grown);
+        } else {
+            IntegerProperty size = BuddingVisCrystalBlock.sizeProperty(grown);
+            int before = size == null ? -1 : grown.getValue(size);
+            budBlock.grow(level, bud, Direction.UP, 3);
+            int after = size == null ? -1 : level.getBlockState(bud.above()).getValue(size);
+            if (after <= before) failures.add("Budding Aer cluster did not grow: " + before + " -> " + after);
+        }
+        BlockPos bud2 = new BlockPos(32, 90, 10);
+        place(level, bud2.above(), Blocks.AIR.defaultBlockState());
+        place(level, bud2, ATCritters.BUDDING.get("praecantatio").get().defaultBlockState());
+        ATCritters.BUDDING.get("praecantatio").get().grow(level, bud2, Direction.UP, 3);
+        if (!level.getBlockState(bud2.above()).is(ATCritters.PRAECANTATIO_CLUSTER.get())) failures.add("Budding Praecantatio did not sprout a cluster");
+
+        // 5. Starbuncle courier moves essentia jar to jar
+        BlockPos jarA = new BlockPos(40, 90, 10);
+        BlockPos jarB = new BlockPos(42, 90, 10);
+        place(level, jarA, TTBlocks.JAR_NORMAL.get().defaultBlockState());
+        place(level, jarB, TTBlocks.JAR_NORMAL.get().defaultBlockState());
+        IEssentiaStorage a = EssentiaCourierBehavior.storage(level, jarA);
+        IEssentiaStorage b = EssentiaCourierBehavior.storage(level, jarB);
+        Holder<IAspect> ordo = aspects.getHolderOrThrow(TTAspects.ORDO);
+        if (a == null || b == null) {
+            failures.add("Thaumaturge jars expose no essentia storage");
+        } else {
+            a.insert(ordo, 40, false);
+            Starbuncle starby = ModEntities.STARBUNCLE_TYPE.get().create(level);
+            EssentiaCourierBehavior courier = new EssentiaCourierBehavior(starby, new CompoundTag());
+            courier.from = jarA;
+            courier.to = jarB;
+            courier.pickUp(level, ATCritterTables.courier().maxPerTrip());
+            courier.deliver(level);
+            int inB = amount(b, ordo);
+            int inA = amount(a, ordo);
+            if (inB != 16 || inA != 24) failures.add("Courier trip moved wrong amount: jarA=" + inA + " jarB=" + inB);
+            CompoundTag saved = courier.toTag(new CompoundTag());
+            EssentiaCourierBehavior reloaded = new EssentiaCourierBehavior(starby, saved);
+            if (!jarA.equals(reloaded.from) || !jarB.equals(reloaded.to)) failures.add("Courier links did not survive save");
+        }
+
+        // 6. Firebat heats a crucible; Wixie cap crafts from jars, a chest and Source
+        BlockPos spawn = level.getSharedSpawnPos();
+        BlockPos cru = new BlockPos(spawn.getX() + 2, 100, spawn.getZ() + 2);
+        BlockPos cap = cru.above();
+        for (BlockPos p : BlockPos.betweenClosed(cru.offset(-6, -1, -4), cru.offset(4, 3, 4))) level.removeBlock(p, false);
+        for (EntityWixie old : level.getEntitiesOfClass(EntityWixie.class, new net.minecraft.world.phys.AABB(cru).inflate(8))) old.discard();
+        place(level, cru, TTBlocks.CRUCIBLE.get().defaultBlockState());
+        place(level, cap, ATCritters.WIXIE_CRUCIBLE_CAP.get().defaultBlockState());
+        if (!(level.getBlockEntity(cru) instanceof BlockEntityCrucible crucible) || !(level.getBlockEntity(cap) instanceof WixieCrucibleCapBlockEntity capBe)) {
+            failures.add("Crucible or Wixie cap block entity missing");
+        } else {
+            for (int i = 0; i < 10; i++) CritterJarBehaviors.FirebatJar.warmCrucible(level, crucible, 20, 200);
+            if (crucible.getHeat() < WixieCrucibleCapBlockEntity.BOILING_HEAT) failures.add("Firebat warming left crucible at heat " + crucible.getHeat());
+            CrucibleRecipe recipe = null;
+            for (RecipeHolder<CrucibleRecipe> h : recipes.getAllRecipesFor(TTRecipeTypes.CRUCIBLE.get())) {
+                {
+                    if (h.value().catalyst().getItems().length > 0 && h.value().aspects().entries().size() <= 3) { recipe = h.value(); break; }
+                }
+            }
+            if (recipe == null) {
+                failures.add("No crucible recipe to test the Wixie cap with");
+            } else {
+                var statusLines = new java.util.ArrayList<Component>();
+                capBe.getTooltip(statusLines);
+                if (!statusLines.equals(List.of(Component.translatable("ars_nouveau.no_stack_crafting")
+                        .withStyle(net.minecraft.ChatFormatting.GOLD)))) failures.add("Wixie cap idle inspection mismatch");
+                capBe.setTarget(recipe.rawResult());
+                statusLines.clear();
+                capBe.getTooltip(statusLines);
+                if (!statusLines.equals(List.of(Component.translatable("tooltip.ars_thaumaturgia.wixie_cap.recipe",
+                        recipe.rawResult().getHoverName())))) failures.add("Wixie cap recipe inspection mismatch");
+                var cfg = ATCritterTables.wixieCap();
+                var r1 = capBe.tryCraft(level, cfg);
+                if (r1 != WixieCrucibleCapBlockEntity.CraftResult.NO_WIXIE) failures.add("Wixie cap without a Wixie gave " + r1);
+                EntityWixie wixie = ModEntities.ENTITY_WIXIE_TYPE.get().create(level);
+                wixie.moveTo(cap.getX() + 1.5, cap.getY(), cap.getZ() + 0.5);
+                if (!level.addFreshEntity(wixie)) failures.add("Test Wixie could not be added to the world");
+                var r2 = capBe.tryCraft(level, cfg);
+                if (r2 != WixieCrucibleCapBlockEntity.CraftResult.NO_CATALYST) failures.add("Wixie cap without a catalyst gave " + r2);
+                BlockPos chest = cap.north();
+                place(level, chest, Blocks.CHEST.defaultBlockState());
+                ((Container) level.getBlockEntity(chest)).setItem(0, recipe.catalyst().getItems()[0].copyWithCount(1));
+                int dx = 0;
+                for (AspectInstance need : recipe.aspects().entries()) {
+                    BlockPos jp = cap.offset(-2 - dx, 0, 2);
+                    dx++;
+                    place(level, jp, TTBlocks.JAR_NORMAL.get().defaultBlockState());
+                    IEssentiaStorage js = EssentiaCourierBehavior.storage(level, jp);
+                    if (js != null) js.insert(need.aspect(), need.amount(), false);
+                }
+                var r3 = capBe.tryCraft(level, cfg);
+                if (r3 != WixieCrucibleCapBlockEntity.CraftResult.NO_SOURCE) failures.add("Wixie cap without Source gave " + r3);
+                BlockPos sj = cap.south();
+                place(level, sj, BlockRegistry.SOURCE_JAR.get().defaultBlockState());
+                ISourceCap sc = level.getCapability(CapabilityRegistry.SOURCE_CAPABILITY, sj, null);
+                if (sc != null) sc.receiveSource(1000, false);
+                var r4 = capBe.tryCraft(level, cfg);
+                if (r4 != WixieCrucibleCapBlockEntity.CraftResult.CRAFTED) failures.add("Wixie cap with everything ready gave " + r4);
+                else if (sc != null && sc.getSource() != 1000 - cfg.sourceCost()) failures.add("Wixie cap took wrong Source: left " + sc.getSource());
+                wixie.discard();
+            }
+        }
+
+        // 7. Golem parts, Source-Fed trait, Source Ferry and accessories
+        var traitReg = level.registryAccess().registryOrThrow(GolemTrait.REGISTRY_KEY);
+        var matReg = level.registryAccess().registryOrThrow(GolemMaterial.REGISTRY_KEY);
+        var sealReg = level.registryAccess().registryOrThrow(SealType.REGISTRY_KEY);
+        if (!traitReg.containsKey(ArsThaumaturgia.id("source_fed"))) failures.add("Missing golem trait source_fed");
+        if (!matReg.containsKey(ArsThaumaturgia.id("sourcewood"))) failures.add("Missing golem material sourcewood");
+        if (!sealReg.containsKey(ArsThaumaturgia.id("source_ferry"))) failures.add("Missing seal source_ferry");
+        if (GolemAccessories.forItem(new ItemStack(ATCritters.GOLEM_MAGE_HAT.get())).isEmpty()) failures.add("Mage Hat not mapped to a golem accessory");
+        if (GolemAccessories.forItem(new ItemStack(ATCritters.GOLEM_DRYGMY_MASK.get())).isEmpty()) failures.add("Drygmy Mask not mapped to a golem accessory");
+        for (var acc : List.of(ATCritters.MAGE_HAT, ATCritters.DRYGMY_MASK)) {
+            if (GolemAccessories.get(acc.id()) != acc) failures.add("Golem accessory not registered: " + acc.id());
+            var tex = com.arsthaumaturgia.critter.GolemAccessoryLooks.TEXTURES.get(acc.id());
+            if (tex == null) { failures.add("No render texture for golem accessory " + acc.id()); continue; }
+            try (var in = ArsThaumaturgia.class.getResourceAsStream("/assets/" + tex.getNamespace() + "/" + tex.getPath())) {
+                byte[] head = in == null ? new byte[0] : in.readNBytes(24);
+                int w = head.length < 24 ? -1 : java.nio.ByteBuffer.wrap(head, 16, 4).getInt();
+                int h = head.length < 24 ? -1 : java.nio.ByteBuffer.wrap(head, 20, 4).getInt();
+                if (w != 32 || h != 32) failures.add("Golem accessory texture missing or not 32x32: " + tex + " (" + w + "x" + h + ")");
+            } catch (java.io.IOException e) {
+                failures.add("Could not read golem accessory texture " + tex + ": " + e);
+            }
+        }
+
+        EntityThaumaturgeGolem golem = TTEntities.THAUMATURGE_GOLEM.get().create(level);
+        if (golem == null) {
+            failures.add("Could not create a golem");
+        } else {
+            golem.setProperties(GolemProperties.createDefault().withMaterial(ATCritters.SOURCEWOOD.get()));
+            if (!golem.properties().hasTrait(ATCritters.SOURCE_FED.get())) failures.add("Sourcewood golem lacks the Source-Fed trait");
+            BlockPos gp = new BlockPos(60, 90, 10);
+            golem.moveTo(gp.getX() + 0.5, gp.getY(), gp.getZ() + 0.5);
+            BlockPos from = gp.west(2);
+            BlockPos to = gp.west(4);
+            place(level, from, BlockRegistry.SOURCE_JAR.get().defaultBlockState());
+            place(level, to, BlockRegistry.SOURCE_JAR.get().defaultBlockState());
+            BlockPos feedJar = gp.east(2);
+            place(level, feedJar, BlockRegistry.SOURCE_JAR.get().defaultBlockState());
+            ISourceCap fj = level.getCapability(CapabilityRegistry.SOURCE_CAPABILITY, feedJar, null);
+            if (fj != null) fj.receiveSource(500, false);
+            golem.setHealth(Math.max(1.0f, golem.getMaxHealth() - 4.0f));
+            float hp = golem.getHealth();
+            if (!CritterEvents.feed(level, golem, ATCritterTables.sourceFed()) || golem.getHealth() <= hp) failures.add("Source-Fed golem did not heal");
+            if (fj == null || fj.getSource() != 500 - ATCritterTables.sourceFed().sourcePerPulse()) {
+                failures.add("Source-Fed heal did not charge one pulse to the feed jar");
+            }
+
+            ISourceCap fromCap = level.getCapability(CapabilityRegistry.SOURCE_CAPABILITY, from, null);
+            ISourceCap toCap = level.getCapability(CapabilityRegistry.SOURCE_CAPABILITY, to, null);
+            if (fromCap == null || toCap == null) {
+                failures.add("Source jars expose no Source capability");
+            } else {
+                fromCap.receiveSource(800, false);
+                int took = SourceFerrySealBehavior.collect(level, from, golem, ATCritterTables.sourceFerry().transferPerVisit());
+                int put = SourceFerrySealBehavior.deliver(level, to, golem);
+                if (took != 800 || put != 800 || toCap.getSource() != 800 || SourceFerrySealBehavior.carried(golem) != 0) {
+                    failures.add("Source Ferry moved wrong amount: took=" + took + " put=" + put + " dest=" + toCap.getSource());
+                }
+
+                // Run the actual seal task with 37 units of room and change the destination mid-trip.
+                fromCap.setSource(800);
+                int capacity = toCap.getMaxSource();
+                toCap.setSource(capacity - 37);
+                var sealPos = new SealPos(to, Direction.UP);
+                var seal = SealEntity.place(sealPos, ArsThaumaturgia.id("source_ferry"),
+                        ATCritters.SOURCE_FERRY.get(), golem.getUUID());
+                var pickup = Task.atBlock(sealPos, from);
+                pickup.setData(SourceFerrySealBehavior.STAGE_COLLECT);
+                seal.behavior().completeTask(level, seal, golem, pickup);
+                if (fromCap.getSource() != 763 || SourceFerrySealBehavior.carried(golem) != 37) {
+                    failures.add("Source Ferry did not limit pickup to the 37 free units");
+                }
+                toCap.receiveSource(12, false);
+                var drop = Task.atBlock(sealPos, to);
+                drop.setData(SourceFerrySealBehavior.STAGE_DELIVER);
+                seal.behavior().completeTask(level, seal, golem, drop);
+                if (toCap.getSource() != capacity || SourceFerrySealBehavior.carried(golem) != 12) {
+                    failures.add("Source Ferry lost the 12 units that no longer fit");
+                }
+                toCap.extractSource(12, false);
+                seal.behavior().completeTask(level, seal, golem, drop);
+                if (toCap.getSource() != capacity || SourceFerrySealBehavior.carried(golem) != 0
+                        || fromCap.getSource() != 763) failures.add("Source Ferry failed to deliver its remainder");
+            }
+        }
+
+        // 8. Wisp familiar
+        if (!FamiliarRegistry.getFamiliarHolderMap().containsKey(ArsThaumaturgia.id("familiar_wisp"))) failures.add("Wisp familiar not registered");
+        if (ATCritters.FAMILIAR_WISP.get().create(level) == null) failures.add("Wisp familiar entity cannot be created");
+
+        // 9. New blocks and items present
+        for (String id : List.of("praecantatio_crystal_cluster", "amber_bearing_sand", "eldritch_gravel", "ancient_dust", "wixie_crucible_cap",
+                "seal_source_ferry", "golem_mage_hat", "golem_drygmy_mask")) {
+            if (BuiltInRegistries.ITEM.get(ArsThaumaturgia.id(id)) == Items.AIR) failures.add("Missing item: " + id);
+        }
+        Block cluster = ATCritters.PRAECANTATIO_CLUSTER.get();
+        if (cluster.getLootTable().location().getPath().isEmpty()) failures.add("Praecantatio cluster has no loot table");
+    }
+
+    private static int amount(IEssentiaStorage s, Holder<IAspect> aspect) {
+        for (AspectInstance i : s.contents().entries()) if (i.aspect().equals(aspect)) return i.amount();
+        return 0;
+    }
+}

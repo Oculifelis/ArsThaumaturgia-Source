@@ -1,0 +1,33 @@
+{
+  "category": "ars_thaumaturgia:ars_thaumaturgia",
+  "name": "research.ars_thaumaturgia.unlock_ars_thaumaturgia.title",
+  "parents": [],
+  "column": 0,
+  "row": 0,
+  "meta": [
+    "round",
+    "hidden"
+  ],
+  "icons": [
+    "ars_thaumaturgia:textures/gui/research/tab_ars_thaumaturgia.png"
+  ],
+  "stages": [
+    {
+      "text": "research.ars_thaumaturgia.unlock_ars_thaumaturgia.stage_0",
+      "recipes": [
+        "ars_thaumaturgia:arcane_workbench/source_scribing_prism"
+      ]
+    }
+  ],
+  "note_aspects": [
+    {
+      "aspect": "thaumaturge:praecantatio",
+      "amount": 2
+    },
+    {
+      "aspect": "thaumaturge:cognitio",
+      "amount": 2
+    }
+  ],
+  "complexity": 1
+}

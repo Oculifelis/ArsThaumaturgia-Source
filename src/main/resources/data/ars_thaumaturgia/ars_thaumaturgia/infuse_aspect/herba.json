@@ -1,0 +1,6 @@
+{
+  "aspect": "thaumaturge:herba",
+  "effect": "minecraft:saturation",
+  "duration_ticks": 20,
+  "amplifier": 0
+}

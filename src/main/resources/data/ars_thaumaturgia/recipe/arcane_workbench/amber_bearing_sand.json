@@ -1,0 +1,30 @@
+{
+  "type": "thaumaturge:arcane_workbench_shaped",
+  "pattern": [
+    "SSS",
+    "SAS",
+    "SSS"
+  ],
+  "key": {
+    "S": {
+      "item": "minecraft:sand"
+    },
+    "A": {
+      "item": "thaumaturge:amber"
+    }
+  },
+  "vis": 10,
+  "crystals": [
+    {
+      "aspect": "thaumaturge:terra",
+      "amount": 1
+    }
+  ],
+  "research": {
+    "entry": "ars_thaumaturgia:thaumic_sifting"
+  },
+  "result": {
+    "id": "ars_thaumaturgia:amber_bearing_sand",
+    "count": 8
+  }
+}

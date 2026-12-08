@@ -1,0 +1,48 @@
+{
+  "category": "ars_thaumaturgia:ars_thaumaturgia",
+  "name": "research.ars_thaumaturgia.thaumic_sifting.title",
+  "parents": [
+    "ars_thaumaturgia:unlock_ars_thaumaturgia"
+  ],
+  "column": -2,
+  "row": 6,
+  "meta": [],
+  "icons": [
+    "ars_thaumaturgia:amber_bearing_sand"
+  ],
+  "stages": [
+    {
+      "text": "research.ars_thaumaturgia.thaumic_sifting.stage_0",
+      "required_knowledge": [
+        {
+          "type": "observation",
+          "category": "thaumaturge:basics",
+          "amount": 1
+        }
+      ]
+    },
+    {
+      "text": "research.ars_thaumaturgia.thaumic_sifting.stage_1",
+      "recipes": [
+        "ars_thaumaturgia:arcane_workbench/amber_bearing_sand",
+        "ars_thaumaturgia:arcane_workbench/eldritch_gravel",
+        "ars_thaumaturgia:arcane_workbench/ancient_dust"
+      ]
+    }
+  ],
+  "note_aspects": [
+    {
+      "aspect": "thaumaturge:terra",
+      "amount": 3
+    },
+    {
+      "aspect": "thaumaturge:perditio",
+      "amount": 2
+    },
+    {
+      "aspect": "thaumaturge:cognitio",
+      "amount": 2
+    }
+  ],
+  "complexity": 2
+}

@@ -1,0 +1,36 @@
+{
+  "type": "thaumaturge:arcane_workbench_shaped",
+  "pattern": [
+    " G ",
+    "BSB",
+    "SOS"
+  ],
+  "key": {
+    "G": {
+      "item": "ars_nouveau:source_gem"
+    },
+    "B": {
+      "tag": "c:plates/brass"
+    },
+    "S": {
+      "item": "ars_nouveau:sourcestone"
+    },
+    "O": {
+      "tag": "c:plates/thaumium"
+    }
+  },
+  "vis": 40,
+  "crystals": [
+    {
+      "aspect": "thaumaturge:ordo",
+      "amount": 2
+    }
+  ],
+  "research": {
+    "entry": "ars_thaumaturgia:infusion_stabilization"
+  },
+  "result": {
+    "id": "ars_thaumaturgia:source_stabilizer_pylon",
+    "count": 2
+  }
+}

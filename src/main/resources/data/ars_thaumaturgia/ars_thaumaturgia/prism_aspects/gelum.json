@@ -1,0 +1,7 @@
+{
+  "aspect": "thaumaturge:gelum",
+  "effect": "chill",
+  "duration_ticks": 100,
+  "amplifier": 1,
+  "bonus_damage": 1.5
+}
