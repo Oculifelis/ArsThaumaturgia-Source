@@ -1,0 +1,28 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    {
+      "item": "ars_nouveau:purple_archwood_log"
+    },
+    {
+      "item": "thaumaturge:amber"
+    },
+    {
+      "item": "thaumaturge:quicksilver"
+    },
+    {
+      "item": "minecraft:ender_eye"
+    },
+    {
+      "item": "minecraft:glowstone"
+    },
+    {
+      "tag": "c:storage_blocks/source"
+    }
+  ],
+  "result": {
+    "count": 1,
+    "id": "ars_thaumaturgia:ritual_eldritch_scrying"
+  }
+}

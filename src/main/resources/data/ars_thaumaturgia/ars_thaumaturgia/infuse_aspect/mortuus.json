@@ -1,0 +1,6 @@
+{
+  "aspect": "thaumaturge:mortuus",
+  "effect": "minecraft:wither",
+  "duration_ticks": 100,
+  "amplifier": 0
+}

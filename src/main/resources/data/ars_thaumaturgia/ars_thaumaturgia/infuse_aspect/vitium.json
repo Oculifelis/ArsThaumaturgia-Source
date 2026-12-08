@@ -1,0 +1,6 @@
+{
+  "aspect": "thaumaturge:vitium",
+  "effect": "minecraft:nausea",
+  "duration_ticks": 160,
+  "amplifier": 0
+}

@@ -1,0 +1,181 @@
+package com.arsthaumaturgia.compat;
+
+import com.arsthaumaturgia.ArsThaumaturgia;
+import com.arsthaumaturgia.registry.ATCritters;
+import com.arsthaumaturgia.registry.ATRegistry;
+import com.hollingsworth.arsnouveau.api.documentation.ReloadDocumentationEvent;
+import com.hollingsworth.arsnouveau.api.documentation.builder.DocEntryBuilder;
+import com.hollingsworth.arsnouveau.api.registry.DocumentationRegistry;
+import com.hollingsworth.arsnouveau.setup.registry.BlockRegistry;
+import net.minecraft.network.chat.Component;
+
+/**
+ * Mirrors Ars Thaumaturgia entries into Ars Nouveau's Worn Notebook.
+ */
+public final class ATDocumentation {
+    private ATDocumentation() {}
+
+    public static void onAddDocumentation(ReloadDocumentationEvent.AddEntries event) {
+        DocumentationRegistry.registerEntry(
+                DocumentationRegistry.GETTING_STARTED,
+                new DocEntryBuilder(ArsThaumaturgia.MODID, DocumentationRegistry.GETTING_STARTED, "overview", ArsThaumaturgia.id("doc_overview"))
+                        .withTitle(Component.translatable("ars_nouveau.page.ars_thaumaturgia.overview.title"))
+                        .withIcon(ATRegistry.PRISMATIC_VIS_CONDENSER_ITEM.get())
+                        .withTextPage(Component.translatable("ars_nouveau.page.ars_thaumaturgia.overview.text"))
+                        .build()
+        );
+
+        DocumentationRegistry.registerEntry(
+                DocumentationRegistry.SOURCE,
+                new DocEntryBuilder(ArsThaumaturgia.MODID, DocumentationRegistry.SOURCE, "thaumic_sourcelinks", ArsThaumaturgia.id("doc_sourcelinks"))
+                        .withTitle(Component.translatable("ars_nouveau.page.ars_thaumaturgia.sourcelinks.title"))
+                        .withIcon(ATRegistry.AURELIAN_SOURCELINK_ITEM.get())
+                        .withTextPage(Component.translatable("ars_nouveau.page.ars_thaumaturgia.sourcelinks.text"))
+                        .addConnectedSearch(ATRegistry.AURELIAN_SOURCELINK_ITEM.get())
+                        .addConnectedSearch(ATRegistry.ESSENTIA_SOURCELINK_ITEM.get())
+                        .build()
+        );
+
+        DocumentationRegistry.registerEntry(
+                DocumentationRegistry.SOURCE,
+                new DocEntryBuilder(ArsThaumaturgia.MODID, DocumentationRegistry.SOURCE, "infusion_source", ArsThaumaturgia.id("doc_infusion_source"))
+                        .withTitle(Component.translatable("ars_nouveau.page.ars_thaumaturgia.infusion_source.title"))
+                        .withIcon(BlockRegistry.SOURCE_JAR.get().asItem())
+                        .withTextPage(Component.translatable("ars_nouveau.page.ars_thaumaturgia.infusion_source.text"))
+                        .addConnectedSearch(ATRegistry.WAND_ROD_SOURCEWOOD.get())
+                        .addConnectedSearch(ATRegistry.HEX_PRISM_UPGRADE.get())
+                        .build()
+        );
+
+        DocumentationRegistry.registerEntry(
+                DocumentationRegistry.SOURCE,
+                new DocEntryBuilder(ArsThaumaturgia.MODID, DocumentationRegistry.SOURCE, "vis_condenser", ArsThaumaturgia.id("doc_condenser"))
+                        .withTitle(Component.translatable("ars_nouveau.page.ars_thaumaturgia.condenser.title"))
+                        .withIcon(ATRegistry.PRISMATIC_VIS_CONDENSER_ITEM.get())
+                        .withTextPage(Component.translatable("ars_nouveau.page.ars_thaumaturgia.condenser.text"))
+                        .addConnectedSearch(ATRegistry.HEX_PRISMATIC_VIS_CONDENSER_ITEM.get())
+                        .addConnectedSearch(ATRegistry.HEX_PRISM_UPGRADE.get())
+                        .build()
+        );
+
+        DocumentationRegistry.registerEntry(
+                DocumentationRegistry.ENCHANTING,
+                new DocEntryBuilder(ArsThaumaturgia.MODID, DocumentationRegistry.ENCHANTING, "stabilizer_and_prism", ArsThaumaturgia.id("doc_stabilizer"))
+                        .withTitle(Component.translatable("ars_nouveau.page.ars_thaumaturgia.stabilizer.title"))
+                        .withIcon(ATRegistry.SOURCE_STABILIZER_PYLON_ITEM.get())
+                        .withTextPage(Component.translatable("ars_nouveau.page.ars_thaumaturgia.stabilizer.text"))
+                        .addConnectedSearch(ATRegistry.SOURCE_SCRIBING_PRISM_ITEM.get())
+                        .build()
+        );
+
+        DocumentationRegistry.registerEntry(
+                DocumentationRegistry.SPELL_CASTING,
+                new DocEntryBuilder(ArsThaumaturgia.MODID, DocumentationRegistry.SPELL_CASTING, "source_foci", ArsThaumaturgia.id("doc_source_foci"))
+                        .withTitle(Component.translatable("ars_nouveau.page.ars_thaumaturgia.source_foci.title"))
+                        .withIcon(ATRegistry.SOURCE_FOCUS_ARCHMAGE.get())
+                        .withTextPage(Component.translatable("ars_nouveau.page.ars_thaumaturgia.source_foci.text"))
+                        .addConnectedSearch(ATRegistry.SOURCE_FOCUS_NOVICE.get())
+                        .addConnectedSearch(ATRegistry.SOURCE_FOCUS_ADEPT.get())
+                        .addConnectedSearch(ATRegistry.SOURCE_FOCUS_ARCHMAGE.get())
+                        .addConnectedSearch(ATRegistry.THAUMIC_SPELL_PRISM_ITEM.get())
+                        .build()
+        );
+
+        DocumentationRegistry.registerEntry(
+                DocumentationRegistry.ARMOR,
+                new DocEntryBuilder(ArsThaumaturgia.MODID, DocumentationRegistry.ARMOR, "thaumic_threads", ArsThaumaturgia.id("doc_threads"))
+                        .withTitle(Component.translatable("ars_nouveau.page.ars_thaumaturgia.threads.title"))
+                        .withIcon(ATRegistry.RING_DUAL_RESONANCE.get())
+                        .withTextPage(Component.translatable("ars_nouveau.page.ars_thaumaturgia.threads.text"))
+                        .addConnectedSearch(ATRegistry.RING_DUAL_RESONANCE.get())
+                        .addConnectedSearch(ATRegistry.WAND_ROD_SOURCEWOOD.get())
+                        .build()
+        );
+        DocumentationRegistry.registerEntry(
+                DocumentationRegistry.ITEMS,
+                new DocEntryBuilder(ArsThaumaturgia.MODID, DocumentationRegistry.ITEMS, "thaumic_critter_jars", ArsThaumaturgia.id("doc_critter_jars"))
+                        .withTitle(Component.translatable("ars_nouveau.page.ars_thaumaturgia.critter_jars.title"))
+                        .withIcon(com.hollingsworth.arsnouveau.setup.registry.BlockRegistry.MOB_JAR.get())
+                        .withTextPage(Component.translatable("ars_nouveau.page.ars_thaumaturgia.critter_jars.text"))
+                        .build()
+        );
+
+        DocumentationRegistry.registerEntry(
+                DocumentationRegistry.ITEMS,
+                new DocEntryBuilder(ArsThaumaturgia.MODID, DocumentationRegistry.ITEMS, "budding_vis_crystals", ArsThaumaturgia.id("doc_budding_crystals"))
+                        .withTitle(Component.translatable("ars_nouveau.page.ars_thaumaturgia.budding_crystals.title"))
+                        .withIcon(ATCritters.BUDDING.get("praecantatio").get())
+                        .withTextPage(Component.translatable("ars_nouveau.page.ars_thaumaturgia.budding_crystals.text"))
+                        .addConnectedSearch(ATCritters.AMBER_BEARING_SAND_ITEM.get())
+                        .addConnectedSearch(ATCritters.ELDRITCH_GRAVEL_ITEM.get())
+                        .addConnectedSearch(ATCritters.ANCIENT_DUST_ITEM.get())
+                        .build()
+        );
+
+        DocumentationRegistry.registerEntry(
+                DocumentationRegistry.ITEMS,
+                new DocEntryBuilder(ArsThaumaturgia.MODID, DocumentationRegistry.ITEMS, "critter_helpers", ArsThaumaturgia.id("doc_critter_helpers"))
+                        .withTitle(Component.translatable("ars_nouveau.page.ars_thaumaturgia.critter_helpers.title"))
+                        .withIcon(ATCritters.WIXIE_CRUCIBLE_CAP_ITEM.get())
+                        .withTextPage(Component.translatable("ars_nouveau.page.ars_thaumaturgia.critter_helpers.text"))
+                        .addConnectedSearch(ATCritters.WIXIE_CRUCIBLE_CAP_ITEM.get())
+                        .build()
+        );
+
+        DocumentationRegistry.registerEntry(
+                DocumentationRegistry.ITEMS,
+                new DocEntryBuilder(ArsThaumaturgia.MODID, DocumentationRegistry.ITEMS, "sourcewood_golems", ArsThaumaturgia.id("doc_sourcewood_golems"))
+                        .withTitle(Component.translatable("ars_nouveau.page.ars_thaumaturgia.golems.title"))
+                        .withIcon(ATCritters.SEAL_SOURCE_FERRY.get())
+                        .withTextPage(Component.translatable("ars_nouveau.page.ars_thaumaturgia.golems.text"))
+                        .addConnectedSearch(ATCritters.SEAL_SOURCE_FERRY.get())
+                        .addConnectedSearch(ATCritters.GOLEM_MAGE_HAT.get())
+                        .addConnectedSearch(ATCritters.GOLEM_DRYGMY_MASK.get())
+                        .build()
+        );
+
+        DocumentationRegistry.registerEntry(
+                DocumentationRegistry.ITEMS,
+                new DocEntryBuilder(ArsThaumaturgia.MODID, DocumentationRegistry.ITEMS, "archwood_wands", ArsThaumaturgia.id("doc_archwood_wands"))
+                        .withTitle(Component.translatable("ars_nouveau.page.ars_thaumaturgia.wands.title"))
+                        .withIcon(ATRegistry.WAND_ROD_SOURCEWOOD.get())
+                        .withTextPage(Component.translatable("ars_nouveau.page.ars_thaumaturgia.wands.text"))
+                        .addConnectedSearch(ATRegistry.WAND_ROD_SOURCEWOOD.get())
+                        .addConnectedSearch(ATRegistry.STAFF_ROD_SOURCEWOOD.get())
+                        .addConnectedSearch(ATRegistry.WAND_CAP_SOURCE_GEM.get())
+                        .build()
+        );
+
+        DocumentationRegistry.registerEntry(
+                DocumentationRegistry.FAMILIARS,
+                new DocEntryBuilder(ArsThaumaturgia.MODID, DocumentationRegistry.FAMILIARS, "familiar_wisp", ArsThaumaturgia.id("doc_familiar_wisp"))
+                        .withTitle(Component.translatable("ars_nouveau.page.ars_thaumaturgia.familiar_wisp.title"))
+                        .withIcon(ATRegistry.SOURCE_FOCUS_NOVICE.get())
+                        .withTextPage(Component.translatable("ars_nouveau.page.ars_thaumaturgia.familiar_wisp.text"))
+                        .build()
+        );
+
+        var pechScript = com.hollingsworth.arsnouveau.api.registry.FamiliarRegistry.getFamiliarScriptMap().get(ArsThaumaturgia.id("familiar_pech"));
+        DocumentationRegistry.registerEntry(
+                DocumentationRegistry.FAMILIARS,
+                new DocEntryBuilder(ArsThaumaturgia.MODID, DocumentationRegistry.FAMILIARS, "familiar_pech", ArsThaumaturgia.id("doc_familiar_pech"))
+                        .withTitle(Component.translatable("ars_nouveau.page.ars_thaumaturgia.familiar_pech.title"))
+                        .withIcon(pechScript != null ? pechScript : ATRegistry.SOURCE_FOCUS_NOVICE.get())
+                        .withTextPage(Component.translatable("ars_nouveau.page.ars_thaumaturgia.familiar_pech.text"))
+                        .build()
+        );
+
+        var summonRitual = net.minecraft.core.registries.BuiltInRegistries.ITEM.get(
+                net.minecraft.resources.ResourceLocation.fromNamespaceAndPath("ars_nouveau", "ritual_animal_summon"));
+        DocumentationRegistry.registerEntry(
+                DocumentationRegistry.RITUAL_INDEX,
+                new DocEntryBuilder(ArsThaumaturgia.MODID, DocumentationRegistry.RITUAL_INDEX, "thaumic_summoning", ArsThaumaturgia.id("doc_thaumic_summoning"))
+                        .withTitle(Component.translatable("ars_nouveau.page.ars_thaumaturgia.thaumic_summoning.title"))
+                        .withIcon(summonRitual)
+                        .withTextPage(Component.translatable("ars_nouveau.page.ars_thaumaturgia.thaumic_summoning.text"))
+                        .withTextPage(Component.translatable("ars_nouveau.page.ars_thaumaturgia.thaumic_summoning.addons"))
+                        .addConnectedSearch(summonRitual)
+                        .build()
+        );
+    }
+}

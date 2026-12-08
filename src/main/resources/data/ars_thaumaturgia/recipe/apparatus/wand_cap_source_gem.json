@@ -1,0 +1,26 @@
+{
+  "type": "ars_nouveau:enchanting_apparatus",
+  "keepNbtOfReagent": false,
+  "reagent": {
+    "item": "ars_thaumaturgia:wand_cap_source_gem_inert"
+  },
+  "pedestalItems": [
+    {
+      "tag": "c:ingots/brass"
+    },
+    {
+      "tag": "c:ingots/brass"
+    },
+    {
+      "item": "thaumaturge:salis_mundus"
+    },
+    {
+      "item": "ars_nouveau:source_gem"
+    }
+  ],
+  "result": {
+    "id": "ars_thaumaturgia:wand_cap_source_gem",
+    "count": 1
+  },
+  "sourceCost": 1500
+}

@@ -1,0 +1,7 @@
+{
+  "aspect": "thaumaturge:vitium",
+  "effect": "flux_phage",
+  "duration_ticks": 120,
+  "amplifier": 1,
+  "bonus_damage": 3.0
+}

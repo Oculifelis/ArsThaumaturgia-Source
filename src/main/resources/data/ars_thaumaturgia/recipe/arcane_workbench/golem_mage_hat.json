@@ -1,0 +1,34 @@
+{
+  "type": "thaumaturge:arcane_workbench_shaped",
+  "pattern": [
+    " F ",
+    " G ",
+    "FFF"
+  ],
+  "key": {
+    "F": {
+      "item": "ars_nouveau:magebloom_fiber"
+    },
+    "G": {
+      "item": "ars_nouveau:source_gem"
+    }
+  },
+  "vis": 16,
+  "crystals": [
+    {
+      "aspect": "thaumaturge:ordo",
+      "amount": 1
+    },
+    {
+      "aspect": "thaumaturge:aer",
+      "amount": 1
+    }
+  ],
+  "research": {
+    "entry": "ars_thaumaturgia:sourcewood_golems"
+  },
+  "result": {
+    "id": "ars_thaumaturgia:golem_mage_hat",
+    "count": 1
+  }
+}

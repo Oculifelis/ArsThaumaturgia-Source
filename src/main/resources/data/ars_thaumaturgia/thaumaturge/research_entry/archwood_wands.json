@@ -1,0 +1,53 @@
+{
+  "category": "ars_thaumaturgia:ars_thaumaturgia",
+  "name": "research.ars_thaumaturgia.archwood_wands.title",
+  "parents": [
+    "ars_thaumaturgia:source_foci"
+  ],
+  "column": -2,
+  "row": -2,
+  "meta": [],
+  "icons": [
+    "ars_thaumaturgia:wand_rod_sourcewood"
+  ],
+  "stages": [
+    {
+      "text": "research.ars_thaumaturgia.archwood_wands.stage_0",
+      "required_knowledge": [
+        {
+          "type": "observation",
+          "category": "thaumaturge:basics",
+          "amount": 1
+        }
+      ]
+    },
+    {
+      "text": "research.ars_thaumaturgia.archwood_wands.stage_1",
+      "recipes": [
+        "ars_thaumaturgia:arcane_workbench/wand_rod_blazing_archwood",
+        "ars_thaumaturgia:arcane_workbench/wand_rod_cascading_archwood",
+        "ars_thaumaturgia:arcane_workbench/wand_rod_flourishing_archwood",
+        "ars_thaumaturgia:arcane_workbench/wand_rod_vexing_archwood",
+        "ars_thaumaturgia:infusion/wand_rod_sourcewood",
+        "ars_thaumaturgia:infusion/staff_rod_sourcewood",
+        "ars_thaumaturgia:arcane_workbench/wand_cap_source_gem_inert",
+        "ars_thaumaturgia:apparatus/wand_cap_source_gem"
+      ]
+    }
+  ],
+  "note_aspects": [
+    {
+      "aspect": "thaumaturge:herba",
+      "amount": 3
+    },
+    {
+      "aspect": "thaumaturge:praecantatio",
+      "amount": 4
+    },
+    {
+      "aspect": "thaumaturge:potentia",
+      "amount": 3
+    }
+  ],
+  "complexity": 3
+}

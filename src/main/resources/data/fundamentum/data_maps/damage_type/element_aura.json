@@ -1,0 +1,20 @@
+{
+  "values": {
+    "#ars_thaumaturgia:element/source": {
+      "aura": "#ars_thaumaturgia:element/source",
+      "strength": 1,
+      "duration": 140,
+      "decay": 0,
+      "max_stacks": 3,
+      "min_damage": 1
+    },
+    "#ars_thaumaturgia:element/flux": {
+      "aura": "#ars_thaumaturgia:element/flux",
+      "strength": 1,
+      "duration": 140,
+      "decay": 0,
+      "max_stacks": 3,
+      "min_damage": 1
+    }
+  }
+}

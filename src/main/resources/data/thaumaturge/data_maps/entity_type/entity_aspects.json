@@ -1,0 +1,274 @@
+{
+  "values": {
+    "ars_nouveau:starbuncle": [
+      {
+        "aspect": "thaumaturge:bestia",
+        "amount": 8
+      },
+      {
+        "aspect": "thaumaturge:motus",
+        "amount": 12
+      },
+      {
+        "aspect": "thaumaturge:desiderium",
+        "amount": 10
+      },
+      {
+        "aspect": "thaumaturge:praecantatio",
+        "amount": 6
+      }
+    ],
+    "ars_nouveau:drygmy": [
+      {
+        "aspect": "thaumaturge:herba",
+        "amount": 10
+      },
+      {
+        "aspect": "thaumaturge:spiritus",
+        "amount": 12
+      },
+      {
+        "aspect": "thaumaturge:bestia",
+        "amount": 8
+      },
+      {
+        "aspect": "thaumaturge:praecantatio",
+        "amount": 6
+      }
+    ],
+    "ars_nouveau:wixie": [
+      {
+        "aspect": "thaumaturge:alkimia",
+        "amount": 12
+      },
+      {
+        "aspect": "thaumaturge:fabrico",
+        "amount": 10
+      },
+      {
+        "aspect": "thaumaturge:praecantatio",
+        "amount": 12
+      },
+      {
+        "aspect": "thaumaturge:volatus",
+        "amount": 6
+      }
+    ],
+    "ars_nouveau:whirlisprig": [
+      {
+        "aspect": "thaumaturge:herba",
+        "amount": 12
+      },
+      {
+        "aspect": "thaumaturge:aer",
+        "amount": 10
+      },
+      {
+        "aspect": "thaumaturge:victus",
+        "amount": 10
+      },
+      {
+        "aspect": "thaumaturge:praecantatio",
+        "amount": 6
+      }
+    ],
+    "ars_nouveau:amethyst_golem": [
+      {
+        "aspect": "thaumaturge:vitreus",
+        "amount": 16
+      },
+      {
+        "aspect": "thaumaturge:terra",
+        "amount": 10
+      },
+      {
+        "aspect": "thaumaturge:machina",
+        "amount": 10
+      },
+      {
+        "aspect": "thaumaturge:praecantatio",
+        "amount": 8
+      }
+    ],
+    "ars_nouveau:alakarkinos": [
+      {
+        "aspect": "thaumaturge:aqua",
+        "amount": 10
+      },
+      {
+        "aspect": "thaumaturge:terra",
+        "amount": 10
+      },
+      {
+        "aspect": "thaumaturge:bestia",
+        "amount": 8
+      },
+      {
+        "aspect": "thaumaturge:desiderium",
+        "amount": 8
+      }
+    ],
+    "ars_nouveau:bookwyrm": [
+      {
+        "aspect": "thaumaturge:cognitio",
+        "amount": 14
+      },
+      {
+        "aspect": "thaumaturge:praecantatio",
+        "amount": 10
+      },
+      {
+        "aspect": "thaumaturge:volatus",
+        "amount": 8
+      }
+    ],
+    "ars_nouveau:wilden_stalker": [
+      {
+        "aspect": "thaumaturge:bestia",
+        "amount": 12
+      },
+      {
+        "aspect": "thaumaturge:volatus",
+        "amount": 10
+      },
+      {
+        "aspect": "thaumaturge:aversio",
+        "amount": 8
+      },
+      {
+        "aspect": "thaumaturge:tenebrae",
+        "amount": 6
+      }
+    ],
+    "ars_nouveau:wilden_hunter": [
+      {
+        "aspect": "thaumaturge:bestia",
+        "amount": 14
+      },
+      {
+        "aspect": "thaumaturge:aversio",
+        "amount": 10
+      },
+      {
+        "aspect": "thaumaturge:motus",
+        "amount": 8
+      }
+    ],
+    "ars_nouveau:wilden_guardian": [
+      {
+        "aspect": "thaumaturge:bestia",
+        "amount": 14
+      },
+      {
+        "aspect": "thaumaturge:aqua",
+        "amount": 10
+      },
+      {
+        "aspect": "thaumaturge:praemunio",
+        "amount": 12
+      }
+    ],
+    "ars_nouveau:wilden_boss": [
+      {
+        "aspect": "thaumaturge:bestia",
+        "amount": 32
+      },
+      {
+        "aspect": "thaumaturge:praecantatio",
+        "amount": 32
+      },
+      {
+        "aspect": "thaumaturge:aversio",
+        "amount": 24
+      },
+      {
+        "aspect": "thaumaturge:auram",
+        "amount": 20
+      }
+    ],
+    "ars_nouveau:blazing_weald_walker": [
+      {
+        "aspect": "thaumaturge:herba",
+        "amount": 14
+      },
+      {
+        "aspect": "thaumaturge:ignis",
+        "amount": 14
+      },
+      {
+        "aspect": "thaumaturge:spiritus",
+        "amount": 8
+      }
+    ],
+    "ars_nouveau:cascading_weald_walker": [
+      {
+        "aspect": "thaumaturge:herba",
+        "amount": 14
+      },
+      {
+        "aspect": "thaumaturge:aqua",
+        "amount": 14
+      },
+      {
+        "aspect": "thaumaturge:spiritus",
+        "amount": 8
+      }
+    ],
+    "ars_nouveau:flourishing_weald_walker": [
+      {
+        "aspect": "thaumaturge:herba",
+        "amount": 16
+      },
+      {
+        "aspect": "thaumaturge:terra",
+        "amount": 12
+      },
+      {
+        "aspect": "thaumaturge:victus",
+        "amount": 10
+      }
+    ],
+    "ars_nouveau:vexing_weald_walker": [
+      {
+        "aspect": "thaumaturge:herba",
+        "amount": 14
+      },
+      {
+        "aspect": "thaumaturge:aer",
+        "amount": 14
+      },
+      {
+        "aspect": "thaumaturge:praecantatio",
+        "amount": 10
+      }
+    ],
+    "ars_thaumaturgia:familiar_wisp": [
+      {
+        "aspect": "thaumaturge:auram",
+        "amount": 8
+      },
+      {
+        "aspect": "thaumaturge:praecantatio",
+        "amount": 6
+      },
+      {
+        "aspect": "thaumaturge:spiritus",
+        "amount": 4
+      }
+    ],
+    "ars_thaumaturgia:familiar_pech": [
+      {
+        "aspect": "thaumaturge:bestia",
+        "amount": 6
+      },
+      {
+        "aspect": "thaumaturge:praecantatio",
+        "amount": 6
+      },
+      {
+        "aspect": "thaumaturge:permutatio",
+        "amount": 4
+      }
+    ]
+  }
+}

@@ -1,0 +1,60 @@
+modLoader="javafml"
+loaderVersion="[4,)"
+license="${mod_license}"
+
+[[mods]]
+modId="${mod_id}"
+version="${mod_version}"
+displayName="${mod_name}"
+authors="Oculifelis"
+description='''
+Bridges Ars Nouveau and Thaumaturge on NeoForge 1.21.1.
+Binds Ars Nouveau spells into Thaumaturge wand foci, links Source with Aura, Vis, and Essentia, and adds crossover elemental reactions, new glyphs, Archwood wands, and helper jobs for Ars critters and Thaumaturge golems.
+Data-driven tables let packs tune aspect yields, focus pricing, conversions, prisms, and combat reactions.
+'''
+
+[[mixins]]
+config="ars_thaumaturgia.mixins.json"
+
+[[dependencies.${mod_id}]]
+    modId="neoforge"
+    type="required"
+    versionRange="[21.1.259,)"
+    ordering="NONE"
+    side="BOTH"
+[[dependencies.${mod_id}]]
+    modId="minecraft"
+    type="required"
+    versionRange="${minecraft_version_range}"
+    ordering="NONE"
+    side="BOTH"
+[[dependencies.${mod_id}]]
+    modId="thaumaturge"
+    type="required"
+    versionRange="${thaumaturge_version_range}"
+    ordering="AFTER"
+    side="BOTH"
+[[dependencies.${mod_id}]]
+    modId="ars_nouveau"
+    type="required"
+    versionRange="${ars_nouveau_version_range}"
+    ordering="AFTER"
+    side="BOTH"
+[[dependencies.${mod_id}]]
+    modId="fundamentum"
+    type="required"
+    versionRange="${fundamentum_version_range}"
+    ordering="AFTER"
+    side="BOTH"
+[[dependencies.${mod_id}]]
+    modId="jade"
+    type="optional"
+    versionRange="[15.0.0,)"
+    ordering="AFTER"
+    side="BOTH"
+[[dependencies.${mod_id}]]
+    modId="jei"
+    type="optional"
+    versionRange="[19.0.0,)"
+    ordering="AFTER"
+    side="BOTH"

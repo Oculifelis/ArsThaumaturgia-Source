@@ -1,0 +1,6 @@
+{
+  "aspect": "thaumaturge:ordo",
+  "effect": "minecraft:absorption",
+  "duration_ticks": 300,
+  "amplifier": 0
+}

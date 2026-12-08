@@ -1,0 +1,51 @@
+{
+  "category": "ars_thaumaturgia:ars_thaumaturgia",
+  "name": "research.ars_thaumaturgia.thaumic_threads.title",
+  "parents": [
+    "ars_thaumaturgia:infusion_stabilization",
+    "ars_thaumaturgia:source_foci"
+  ],
+  "column": 2,
+  "row": -2,
+  "meta": [],
+  "icons": [
+    "ars_thaumaturgia:ring_dual_resonance"
+  ],
+  "stages": [
+    {
+      "text": "research.ars_thaumaturgia.thaumic_threads.stage_0",
+      "required_knowledge": [
+        {
+          "type": "observation",
+          "category": "thaumaturge:basics",
+          "amount": 1
+        }
+      ]
+    },
+    {
+      "text": "research.ars_thaumaturgia.thaumic_threads.stage_1",
+      "recipes": [
+        "ars_thaumaturgia:apparatus/ring_dual_resonance",
+        "ars_thaumaturgia:apparatus/thread_revealing",
+        "ars_thaumaturgia:apparatus/thread_runic_warding",
+        "ars_thaumaturgia:apparatus/thread_warp_warding",
+        "ars_thaumaturgia:apparatus/thread_aura_siphoning"
+      ]
+    }
+  ],
+  "note_aspects": [
+    {
+      "aspect": "thaumaturge:praemunio",
+      "amount": 3
+    },
+    {
+      "aspect": "thaumaturge:praecantatio",
+      "amount": 3
+    },
+    {
+      "aspect": "thaumaturge:desiderium",
+      "amount": 3
+    }
+  ],
+  "complexity": 3
+}

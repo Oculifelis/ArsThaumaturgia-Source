@@ -1,0 +1,49 @@
+{
+  "category": "ars_thaumaturgia:ars_thaumaturgia",
+  "name": "research.ars_thaumaturgia.source_armaments.title",
+  "parents": [
+    "ars_thaumaturgia:infusion_stabilization",
+    "thaumaturge:base_infusion"
+  ],
+  "column": 4,
+  "row": 1,
+  "meta": [],
+  "icons": [
+    "ars_thaumaturgia:sourcewood_lance"
+  ],
+  "stages": [
+    {
+      "text": "research.ars_thaumaturgia.source_armaments.stage_0",
+      "required_knowledge": [
+        {
+          "type": "observation",
+          "category": "thaumaturge:infusion",
+          "amount": 1
+        }
+      ]
+    },
+    {
+      "text": "research.ars_thaumaturgia.source_armaments.stage_1",
+      "recipes": [
+        "ars_thaumaturgia:infusion/spell_whip",
+        "ars_thaumaturgia:infusion/sourcewood_lance",
+        "ars_thaumaturgia:infusion/void_chakram"
+      ]
+    }
+  ],
+  "note_aspects": [
+    {
+      "aspect": "thaumaturge:aversio",
+      "amount": 3
+    },
+    {
+      "aspect": "thaumaturge:praecantatio",
+      "amount": 2
+    },
+    {
+      "aspect": "thaumaturge:vacuos",
+      "amount": 2
+    }
+  ],
+  "complexity": 3
+}

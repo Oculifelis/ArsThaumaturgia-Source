@@ -1,0 +1,28 @@
+{
+  "trigger": "#fundamentum:element/earth",
+  "aura": "#ars_thaumaturgia:element/flux",
+  "priority": 10,
+  "consume": "all",
+  "apply_trigger_aura": false,
+  "damage": {
+    "multiplier": 1.3,
+    "bonus": 1.0,
+    "per_stack": 0.5
+  },
+  "effects": [
+    {
+      "id": "minecraft:regeneration",
+      "duration": 50,
+      "amplifier": 0,
+      "on": "attacker"
+    }
+  ],
+  "fx": {
+    "particle": {
+      "type": "minecraft:happy_villager"
+    },
+    "count": 12,
+    "spread": 0.5,
+    "speed": 0.05
+  }
+}

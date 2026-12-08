@@ -1,0 +1,135 @@
+{
+  "type": "ars_thaumaturgia:aura_grove",
+  "config": {
+    "trunk": {
+      "type": "minecraft:weighted_state_provider",
+      "entries": [
+        {
+          "weight": 1,
+          "data": {
+            "Name": "ars_nouveau:blue_archwood_log",
+            "Properties": {
+              "axis": "y"
+            }
+          }
+        },
+        {
+          "weight": 1,
+          "data": {
+            "Name": "ars_nouveau:red_archwood_log",
+            "Properties": {
+              "axis": "y"
+            }
+          }
+        },
+        {
+          "weight": 1,
+          "data": {
+            "Name": "ars_nouveau:purple_archwood_log",
+            "Properties": {
+              "axis": "y"
+            }
+          }
+        },
+        {
+          "weight": 1,
+          "data": {
+            "Name": "ars_nouveau:green_archwood_log",
+            "Properties": {
+              "axis": "y"
+            }
+          }
+        }
+      ]
+    },
+    "crown": {
+      "type": "minecraft:weighted_state_provider",
+      "entries": [
+        {
+          "weight": 1,
+          "data": {
+            "Name": "ars_nouveau:blue_archwood_leaves"
+          }
+        },
+        {
+          "weight": 1,
+          "data": {
+            "Name": "ars_nouveau:red_archwood_leaves"
+          }
+        },
+        {
+          "weight": 1,
+          "data": {
+            "Name": "ars_nouveau:purple_archwood_leaves"
+          }
+        },
+        {
+          "weight": 1,
+          "data": {
+            "Name": "ars_nouveau:green_archwood_leaves"
+          }
+        }
+      ]
+    },
+    "flora": {
+      "type": "minecraft:weighted_state_provider",
+      "entries": [
+        {
+          "weight": 3,
+          "data": {
+            "Name": "ars_nouveau:sourceberry_bush",
+            "Properties": {
+              "age": "3"
+            }
+          }
+        },
+        {
+          "weight": 2,
+          "data": {
+            "Name": "ars_nouveau:magebloom_crop",
+            "Properties": {
+              "age": "7"
+            }
+          }
+        }
+      ]
+    },
+    "ruin": {
+      "type": "minecraft:weighted_state_provider",
+      "entries": [
+        {
+          "weight": 3,
+          "data": {
+            "Name": "thaumaturge:stone_ancient"
+          }
+        },
+        {
+          "weight": 2,
+          "data": {
+            "Name": "thaumaturge:stone_ancient_tile"
+          }
+        },
+        {
+          "weight": 2,
+          "data": {
+            "Name": "minecraft:mossy_cobblestone"
+          }
+        }
+      ]
+    },
+    "pedestal": {
+      "Name": "thaumaturge:pedestal_ancient"
+    },
+    "pedestal_item": {
+      "id": "thaumaturge:curio_arcane",
+      "count": 1
+    },
+    "ring_radius": 6,
+    "trunks": 7,
+    "min_trunk_height": 3,
+    "max_trunk_height": 6,
+    "flora_tries": 18,
+    "node_aura": 220,
+    "node_height": 3
+  }
+}

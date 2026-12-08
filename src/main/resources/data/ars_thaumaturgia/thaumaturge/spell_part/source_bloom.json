@@ -1,0 +1,14 @@
+{
+  "aspect": "thaumaturge:lux",
+  "behavior": {
+    "type": "ars_thaumaturgia:source_bloom"
+  },
+  "color": 15450198,
+  "complexity": 2,
+  "fx": "thaumaturge:sparkle",
+  "icon": "ars_thaumaturgia:textures/foci/source_bloom.png",
+  "research": {
+    "entry": "ars_thaumaturgia:source_foci"
+  },
+  "vis": 2.0
+}

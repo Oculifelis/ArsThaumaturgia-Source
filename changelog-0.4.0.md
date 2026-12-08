@@ -1,0 +1,10 @@
+- Added Source costs to some infusions, drawn from nearby Source Jars as the infusion runs
+- Added the Archwood Spell Whip, Sourcewood Lance and Void Chakram
+- Added the Infuse Aspect glyph, which gives an effect based on the target's strongest aspect
+- Added the Glyph Echo focus part, which casts the bound Ars spell a second time
+- Added the Summon Wisp glyph, which calls a friendly Wisp of the local aspect
+- Added the Pech familiar, which gathers dropped items and trades some for Vis Crystals
+- Added the Ritual of Flux Cleansing, Ritual of Warp Soothing and Ritual of Eldritch Scrying
+- Added Summon Animals ritual recipes for taint creatures and Crimson Cult members
+- Added Archwood Aura Groves, rings of old Archwood around a strong Aura Node in Archwood forests
+- Added a Vis and Flux bonus for Aurelian Sourcelinks inside an Aura Grove

@@ -1,0 +1,25 @@
+{
+  "type": "ars_nouveau:glyph",
+  "exp": 55,
+  "inputs": [
+    {
+      "type": "neoforge:components",
+      "items": "thaumaturge:essentia_crystal",
+      "components": {
+        "thaumaturge:crystal_aspect": {
+          "aspect": "thaumaturge:perditio"
+        }
+      }
+    },
+    {
+      "item": "thaumaturge:quicksilver"
+    },
+    {
+      "item": "ars_nouveau:fire_essence"
+    }
+  ],
+  "output": {
+    "id": "ars_thaumaturgia:glyph_flux_lance",
+    "count": 1
+  }
+}

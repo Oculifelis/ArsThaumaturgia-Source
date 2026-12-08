@@ -1,0 +1,125 @@
+package com.arsthaumaturgia.glyph;
+
+import com.arsthaumaturgia.ArsThaumaturgia;
+import com.arsthaumaturgia.fx.ATFx;
+import com.hollingsworth.arsnouveau.api.spell.*;
+import com.hollingsworth.arsnouveau.common.spell.augment.AugmentFortune;
+import com.leclowndu93150.thaumaturge.api.aspect.AspectList;
+import com.leclowndu93150.thaumaturge.api.aspect.IAspect;
+import com.leclowndu93150.thaumaturge.api.aura.AuraHelper;
+import com.leclowndu93150.thaumaturge.api.essentia.EssentiaCrystalAccess;
+import com.leclowndu93150.thaumaturge.api.research.scan.ScanningManager;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Holder;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.Containers;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.phys.BlockHitResult;
+import net.minecraft.world.phys.EntityHitResult;
+
+import javax.annotation.Nonnull;
+import java.util.Set;
+
+/**
+ * Tier 2 Effect: dissolves a harvestable block or weakened mob (<35% HP, cooldown-guarded) into
+ * matching Thaumaturge Vis Crystals of its dominant aspect.
+ */
+public class EffectEssentiaSiphon extends AbstractEffect {
+    public static final EffectEssentiaSiphon INSTANCE = new EffectEssentiaSiphon();
+    private static final String SIPHON_COOLDOWN_TAG = "ars_thaumaturgia_siphon_cd";
+
+    private EffectEssentiaSiphon() {
+        super(ArsThaumaturgia.id("glyph_essentia_siphon"), "Essentia Siphon");
+    }
+
+    @Override
+    public void onResolveBlock(BlockHitResult hit, Level world, LivingEntity shooter, SpellStats stats, SpellContext ctx, SpellResolver resolver) {
+        if (!(world instanceof ServerLevel sl)) return;
+        BlockPos pos = hit.getBlockPos();
+        if (!canBlockBeHarvested(stats, sl, pos)) return;
+
+        BlockState state = sl.getBlockState(pos);
+        ItemStack blockStack = new ItemStack(state.getBlock().asItem());
+        if (blockStack.isEmpty()) return;
+
+        AspectList aspects = ScanningManager.itemAspects(blockStack);
+        Holder<IAspect> dominant = dominantAspect(aspects);
+        if (dominant == null) return;
+
+        int count = 1 + Math.min(2, stats.getBuffCount(AugmentFortune.INSTANCE));
+        sl.destroyBlock(pos, false, shooter);
+        AuraHelper.drainVis(sl, pos, 1.0f, false);
+        Containers.dropItemStack(sl, pos.getX() + 0.5, pos.getY() + 0.5, pos.getZ() + 0.5, EssentiaCrystalAccess.create(dominant, count));
+        ATFx.spawnEssentiaBubbles(sl, pos, dominant.value().color(), 8);
+    }
+
+    @Override
+    public void onResolveEntity(EntityHitResult hit, Level world, LivingEntity shooter, SpellStats stats, SpellContext ctx, SpellResolver resolver) {
+        if (!(world instanceof ServerLevel sl) || !(hit.getEntity() instanceof LivingEntity target)) return;
+        if (target == shooter || target.getHealth() > target.getMaxHealth() * 0.35f) return;
+
+        long now = sl.getGameTime();
+        long until = target.getPersistentData().getLong(SIPHON_COOLDOWN_TAG);
+        if (now < until) return;
+
+        AspectList aspects = ScanningManager.entityAspects(target);
+        Holder<IAspect> dominant = dominantAspect(aspects);
+        if (dominant == null) return;
+
+        target.getPersistentData().putLong(SIPHON_COOLDOWN_TAG, now + 200L);
+        int count = 1 + Math.min(2, stats.getBuffCount(AugmentFortune.INSTANCE));
+        Containers.dropItemStack(sl, target.getX(), target.getY() + 0.5, target.getZ(), EssentiaCrystalAccess.create(dominant, count));
+        ATFx.spawnEssentiaBubbles(sl, target.blockPosition(), dominant.value().color(), 10);
+    }
+
+    private static Holder<IAspect> dominantAspect(AspectList list) {
+        if (list == null || list.isEmpty()) return null;
+        Holder<IAspect> best = null;
+        int bestAmt = -1;
+        for (var entry : list.entries()) {
+            if (entry.amount() > bestAmt) {
+                bestAmt = entry.amount();
+                best = entry.aspect();
+            }
+        }
+        return best;
+    }
+
+    @Override
+    public int getDefaultManaCost() {
+        return 70;
+    }
+
+    @Override
+    public SpellTier defaultTier() {
+        return SpellTier.TWO;
+    }
+
+    @Nonnull
+    @Override
+    protected Set<AbstractAugment> getCompatibleAugments() {
+        return augmentSetOf(AugmentFortune.INSTANCE, AugmentVisTapped.INSTANCE, AugmentWarped.INSTANCE);
+    }
+
+    @Nonnull
+    @Override
+    protected Set<SpellSchool> getSchools() {
+        return setOf(SpellSchools.MANIPULATION, SpellSchools.CONJURATION);
+    }
+
+    @Override
+    public void addAugmentDescriptions(java.util.Map<AbstractAugment, String> map) {
+        super.addAugmentDescriptions(map);
+        map.put(AugmentFortune.INSTANCE, "Increases the number of Vis Crystals extracted.");
+        map.put(AugmentVisTapped.INSTANCE, "Draws local chunk Vis to halve Mana cost.");
+        map.put(AugmentWarped.INSTANCE, "Empowers extraction at the cost of Temporary Warp.");
+    }
+
+    @Override
+    public String getBookDescription() {
+        return "Dissolves a block or extracts from a weakened mob (below 35% HP) to crystallize its dominant Thaumaturge aspect into Vis Crystals.";
+    }
+}

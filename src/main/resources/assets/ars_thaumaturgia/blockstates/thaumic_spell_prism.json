@@ -1,0 +1,27 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "ars_thaumaturgia:block/thaumic_spell_prism"
+    },
+    "facing=south": {
+      "model": "ars_thaumaturgia:block/thaumic_spell_prism",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "ars_thaumaturgia:block/thaumic_spell_prism",
+      "y": 270
+    },
+    "facing=east": {
+      "model": "ars_thaumaturgia:block/thaumic_spell_prism",
+      "y": 90
+    },
+    "facing=up": {
+      "model": "ars_thaumaturgia:block/thaumic_spell_prism",
+      "x": 270
+    },
+    "facing=down": {
+      "model": "ars_thaumaturgia:block/thaumic_spell_prism",
+      "x": 90
+    }
+  }
+}

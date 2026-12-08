@@ -1,0 +1,26 @@
+{
+  "type": "thaumaturge:arcane_workbench_shaped",
+  "pattern": [
+    "GGG",
+    "G G"
+  ],
+  "key": {
+    "G": {
+      "item": "ars_nouveau:source_gem"
+    }
+  },
+  "vis": 30,
+  "crystals": [
+    {
+      "aspect": "thaumaturge:ordo",
+      "amount": 1
+    }
+  ],
+  "research": {
+    "entry": "ars_thaumaturgia:archwood_wands"
+  },
+  "result": {
+    "id": "ars_thaumaturgia:wand_cap_source_gem_inert",
+    "count": 1
+  }
+}

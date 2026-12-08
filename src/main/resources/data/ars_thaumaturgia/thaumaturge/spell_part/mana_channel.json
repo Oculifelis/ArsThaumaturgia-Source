@@ -1,0 +1,15 @@
+{
+  "aspect": "thaumaturge:praecantatio",
+  "behavior": {
+    "type": "ars_thaumaturgia:mana_channel"
+  },
+  "color": 9861375,
+  "complexity": 2,
+  "fx": "thaumaturge:sparkle",
+  "icon": "ars_thaumaturgia:textures/foci/mana_channel.png",
+  "max_per_spell": 1,
+  "research": {
+    "entry": "ars_thaumaturgia:source_foci"
+  },
+  "vis": 0.0
+}

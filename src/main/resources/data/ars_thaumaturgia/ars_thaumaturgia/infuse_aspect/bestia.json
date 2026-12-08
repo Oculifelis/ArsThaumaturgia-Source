@@ -1,0 +1,6 @@
+{
+  "aspect": "thaumaturge:bestia",
+  "effect": "minecraft:strength",
+  "duration_ticks": 100,
+  "amplifier": 0
+}

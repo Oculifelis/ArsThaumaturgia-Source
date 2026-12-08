@@ -1,0 +1,25 @@
+{
+  "loader": "neoforge:separate_transforms",
+  "base": {
+    "parent": "ars_thaumaturgia:item/spell_whip_held"
+  },
+  "perspectives": {
+    "gui": {
+      "parent": "ars_thaumaturgia:item/spell_whip_icon"
+    },
+    "ground": {
+      "parent": "ars_thaumaturgia:item/spell_whip_icon"
+    },
+    "fixed": {
+      "parent": "ars_thaumaturgia:item/spell_whip_icon"
+    }
+  },
+  "overrides": [
+    {
+      "predicate": {
+        "fundamentum:whip_flat_handles": 1
+      },
+      "model": "ars_thaumaturgia:item/spell_whip_grip_item"
+    }
+  ]
+}

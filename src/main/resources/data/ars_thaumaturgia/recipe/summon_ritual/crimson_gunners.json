@@ -1,0 +1,30 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:mod_loaded",
+      "modid": "thaumaturgicbases"
+    }
+  ],
+  "type": "ars_nouveau:summon_ritual",
+  "augment": {
+    "item": "thaumaturgicbases:bloody_cloth"
+  },
+  "count": 3,
+  "mobs": [
+    {
+      "mob": "thaumaturgicbases:crimson_duelist",
+      "weight": 3
+    },
+    {
+      "mob": "thaumaturgicbases:crimson_seer",
+      "weight": 2
+    },
+    {
+      "mob": "thaumaturgicbases:crimson_bloodletter",
+      "weight": 1
+    }
+  ],
+  "source": {
+    "mobSource": "MOB_LIST"
+  }
+}

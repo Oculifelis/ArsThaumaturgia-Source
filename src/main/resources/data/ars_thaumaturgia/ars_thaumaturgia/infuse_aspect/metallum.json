@@ -1,0 +1,6 @@
+{
+  "aspect": "thaumaturge:metallum",
+  "effect": "minecraft:haste",
+  "duration_ticks": 200,
+  "amplifier": 0
+}

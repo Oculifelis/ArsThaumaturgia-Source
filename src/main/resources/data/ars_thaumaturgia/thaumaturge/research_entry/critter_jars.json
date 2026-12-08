@@ -1,0 +1,44 @@
+{
+  "category": "ars_thaumaturgia:ars_thaumaturgia",
+  "name": "research.ars_thaumaturgia.critter_jars.title",
+  "parents": [
+    "ars_thaumaturgia:unlock_ars_thaumaturgia"
+  ],
+  "column": -2,
+  "row": 4,
+  "meta": [],
+  "icons": [
+    "ars_nouveau:mob_jar"
+  ],
+  "stages": [
+    {
+      "text": "research.ars_thaumaturgia.critter_jars.stage_0",
+      "required_knowledge": [
+        {
+          "type": "observation",
+          "category": "thaumaturge:basics",
+          "amount": 1
+        }
+      ]
+    },
+    {
+      "text": "research.ars_thaumaturgia.critter_jars.stage_1",
+      "recipes": []
+    }
+  ],
+  "note_aspects": [
+    {
+      "aspect": "thaumaturge:bestia",
+      "amount": 3
+    },
+    {
+      "aspect": "thaumaturge:alkimia",
+      "amount": 2
+    },
+    {
+      "aspect": "thaumaturge:praecantatio",
+      "amount": 2
+    }
+  ],
+  "complexity": 2
+}

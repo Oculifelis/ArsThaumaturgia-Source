@@ -1,0 +1,48 @@
+{
+  "category": "ars_thaumaturgia:ars_thaumaturgia",
+  "name": "research.ars_thaumaturgia.vis_condenser.title",
+  "parents": [
+    "ars_thaumaturgia:source_bridges",
+    "thaumaturge:base_auromancy"
+  ],
+  "column": 0,
+  "row": 2,
+  "meta": [],
+  "icons": [
+    "ars_thaumaturgia:prismatic_vis_condenser"
+  ],
+  "stages": [
+    {
+      "text": "research.ars_thaumaturgia.vis_condenser.stage_0",
+      "required_knowledge": [
+        {
+          "type": "observation",
+          "category": "thaumaturge:basics",
+          "amount": 1
+        }
+      ]
+    },
+    {
+      "text": "research.ars_thaumaturgia.vis_condenser.stage_1",
+      "recipes": [
+        "ars_thaumaturgia:arcane_workbench/prismatic_vis_condenser",
+        "ars_thaumaturgia:infusion/hex_prism_upgrade"
+      ]
+    }
+  ],
+  "note_aspects": [
+    {
+      "aspect": "thaumaturge:vitreus",
+      "amount": 3
+    },
+    {
+      "aspect": "thaumaturge:praecantatio",
+      "amount": 3
+    },
+    {
+      "aspect": "thaumaturge:ordo",
+      "amount": 2
+    }
+  ],
+  "complexity": 2
+}

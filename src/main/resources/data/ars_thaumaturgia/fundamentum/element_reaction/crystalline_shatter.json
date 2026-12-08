@@ -1,0 +1,28 @@
+{
+  "trigger": "#fundamentum:element/ice",
+  "aura": "#ars_thaumaturgia:element/source",
+  "priority": 12,
+  "consume": "all",
+  "apply_trigger_aura": false,
+  "damage": {
+    "multiplier": 1.35,
+    "bonus": 1.5,
+    "per_stack": 0.5
+  },
+  "effects": [
+    {
+      "id": "minecraft:slowness",
+      "duration": 80,
+      "amplifier": 1,
+      "on": "target"
+    }
+  ],
+  "fx": {
+    "particle": {
+      "type": "minecraft:snowflake"
+    },
+    "count": 14,
+    "spread": 0.4,
+    "speed": 0.04
+  }
+}

@@ -1,0 +1,6 @@
+{
+  "aspect": "thaumaturge:victus",
+  "effect": "minecraft:regeneration",
+  "duration_ticks": 120,
+  "amplifier": 0
+}

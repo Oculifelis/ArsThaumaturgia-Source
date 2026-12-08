@@ -1,0 +1,37 @@
+{
+  "type": "thaumaturge:arcane_workbench_shaped",
+  "pattern": [
+    "SBS",
+    "BMB",
+    "SBS"
+  ],
+  "key": {
+    "S": {
+      "item": "minecraft:sand"
+    },
+    "B": {
+      "item": "minecraft:bone_meal"
+    },
+    "M": {
+      "item": "thaumaturge:salis_mundus"
+    }
+  },
+  "vis": 10,
+  "crystals": [
+    {
+      "aspect": "thaumaturge:terra",
+      "amount": 1
+    },
+    {
+      "aspect": "thaumaturge:ordo",
+      "amount": 1
+    }
+  ],
+  "research": {
+    "entry": "ars_thaumaturgia:thaumic_sifting"
+  },
+  "result": {
+    "id": "ars_thaumaturgia:ancient_dust",
+    "count": 8
+  }
+}

@@ -1,0 +1,21 @@
+{
+  "replace": false,
+  "values": [
+    {
+      "id": "thaumaturge:taint",
+      "required": false
+    },
+    {
+      "id": "thaumaturge:eldritch_spell",
+      "required": false
+    },
+    {
+      "id": "thaumaturge:dissolve",
+      "required": false
+    },
+    {
+      "id": "thaumaturge:tentacle",
+      "required": false
+    }
+  ]
+}

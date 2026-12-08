@@ -1,0 +1,28 @@
+{
+  "trigger": "#ars_thaumaturgia:element/flux",
+  "aura": "#ars_thaumaturgia:element/source",
+  "priority": 20,
+  "exclusive": true,
+  "consume": "all",
+  "apply_trigger_aura": false,
+  "damage": {
+    "multiplier": 1.65,
+    "bonus": 2.0,
+    "per_stack": 1.0
+  },
+  "burst": {
+    "radius": 3.0,
+    "damage": 3.0,
+    "scale": 0.45,
+    "damage_type": "minecraft:magic",
+    "include_target": false
+  },
+  "fx": {
+    "particle": {
+      "type": "minecraft:portal"
+    },
+    "count": 18,
+    "spread": 0.6,
+    "speed": 0.12
+  }
+}

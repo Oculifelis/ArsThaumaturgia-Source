@@ -1,0 +1,16 @@
+{
+  "variants": {
+    "size=0": {
+      "model": "ars_thaumaturgia:block/praecantatio_crystal_cluster_0"
+    },
+    "size=1": {
+      "model": "ars_thaumaturgia:block/praecantatio_crystal_cluster_1"
+    },
+    "size=2": {
+      "model": "ars_thaumaturgia:block/praecantatio_crystal_cluster_2"
+    },
+    "size=3": {
+      "model": "ars_thaumaturgia:block/praecantatio_crystal_cluster_3"
+    }
+  }
+}

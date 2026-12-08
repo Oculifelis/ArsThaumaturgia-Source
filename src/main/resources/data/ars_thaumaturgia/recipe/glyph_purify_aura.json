@@ -1,0 +1,25 @@
+{
+  "type": "ars_nouveau:glyph",
+  "exp": 55,
+  "inputs": [
+    {
+      "item": "thaumaturge:salis_mundus"
+    },
+    {
+      "type": "neoforge:components",
+      "items": "thaumaturge:essentia_crystal",
+      "components": {
+        "thaumaturge:crystal_aspect": {
+          "aspect": "thaumaturge:aqua"
+        }
+      }
+    },
+    {
+      "item": "ars_nouveau:abjuration_essence"
+    }
+  ],
+  "output": {
+    "id": "ars_thaumaturgia:glyph_purify_aura",
+    "count": 1
+  }
+}

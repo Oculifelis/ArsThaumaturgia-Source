@@ -1,0 +1,22 @@
+- Fixed missing names for custom spell parts
+- Fixed missing names and descriptions for custom threads
+- Changed recipes to use Thaumaturge brass instead of gold, and plates for some thaumium
+- Changed the Sourcewood wand core recipe to need a piece of brass
+- Added a Worn Notebook entry for Archwood cores and Source Gem caps
+- Added three tiers of Source Focus for casting Ars Nouveau spells from a Thaumaturge wand.
+- Added focus affinities based on the strongest school in the bound Ars spell.
+- Added eight Ars glyphs and four wand focus parts, including Prism Ray and Fey Snare.
+- Added Source Bloom to fill Source containers and Mana-Channel to spend Mana for a lower Vis cost.
+- Added Archwood and Sourcewood wand cores, a Sourcewood staff core and Source Gem caps.
+- Added a 20% Vis surcharge for Ordo and Perditio and a 20% discount for the other primals on Source Gem caps.
+- Added Aurelian and Essentia Sourcelinks, the Prismatic Vis Condenser and its six-lens Hex upgrade.
+- Added Source Stabilizer Pylons for infusion and the Source Scribing Prism for research.
+- Added the Thaumic Spell Prism to give Ars spell projectiles aspect effects.
+- Added four armor threads and the Ring of Dual Resonance.
+- Added Mob Jar jobs for five Thaumaturge creatures, seven Budding Vis Crystals and a Praecantatio cluster.
+- Added Amber-Bearing Sand, Eldritch Gravel and Ancient Dust for the Alakarkinos to sift.
+- Added Starbuncle essentia deliveries, Wixie Crucible Cap brewing and a Wisp familiar.
+- Added Sourcewood golems, the Source Ferry seal, the Golem Mage Hat and the Drygmy Mask.
+- Added the Source and Flux elements and five elemental reactions.
+- Added Thaumonomicon research and Ars Nouveau notebook entries.
+- Added illustrated Fundamentum guides for making Source, supplying Vis and binding a focus.

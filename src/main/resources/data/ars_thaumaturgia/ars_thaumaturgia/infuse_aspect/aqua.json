@@ -1,0 +1,6 @@
+{
+  "aspect": "thaumaturge:aqua",
+  "effect": "minecraft:water_breathing",
+  "duration_ticks": 400,
+  "amplifier": 0
+}

@@ -1,0 +1,47 @@
+{
+  "type": "thaumaturge:arcane_workbench_shaped",
+  "pattern": [
+    " G ",
+    "BTB",
+    "SJS"
+  ],
+  "key": {
+    "G": {
+      "item": "ars_nouveau:source_gem"
+    },
+    "B": {
+      "tag": "c:plates/brass"
+    },
+    "T": {
+      "item": "thaumaturge:tube"
+    },
+    "J": {
+      "item": "thaumaturge:jar_normal"
+    },
+    "S": {
+      "item": "ars_nouveau:sourcestone"
+    }
+  },
+  "vis": 50,
+  "crystals": [
+    {
+      "aspect": "thaumaturge:aqua",
+      "amount": 1
+    },
+    {
+      "aspect": "thaumaturge:terra",
+      "amount": 1
+    },
+    {
+      "aspect": "thaumaturge:ordo",
+      "amount": 1
+    }
+  ],
+  "research": {
+    "entry": "ars_thaumaturgia:source_bridges"
+  },
+  "result": {
+    "id": "ars_thaumaturgia:essentia_sourcelink",
+    "count": 1
+  }
+}

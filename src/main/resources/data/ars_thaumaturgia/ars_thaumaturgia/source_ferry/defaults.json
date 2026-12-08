@@ -1,0 +1,5 @@
+{
+  "transfer_per_visit": 1000,
+  "scan_ticks": 100,
+  "range": 8
+}

@@ -1,0 +1,6 @@
+{
+  "range": 6,
+  "source_per_pulse": 50,
+  "heal": 2.0,
+  "pulse_ticks": 100
+}

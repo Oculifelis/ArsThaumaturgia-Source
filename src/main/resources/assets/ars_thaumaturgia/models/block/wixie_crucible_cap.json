@@ -1,0 +1,138 @@
+{
+ "parent": "minecraft:block/block",
+ "render_type": "minecraft:cutout",
+ "textures": {
+  "particle": "ars_thaumaturgia:block/wixie_crucible_cap",
+  "lid": "ars_thaumaturgia:block/wixie_crucible_cap"
+ },
+ "elements": [
+  {
+   "from": [
+    1,
+    0,
+    1
+   ],
+   "to": [
+    15,
+    3,
+    15
+   ],
+   "faces": {
+    "north": {
+     "uv": [
+      0.0,
+      8.0,
+      7.0,
+      9.5
+     ],
+     "texture": "#lid"
+    },
+    "south": {
+     "uv": [
+      0.0,
+      8.0,
+      7.0,
+      9.5
+     ],
+     "texture": "#lid"
+    },
+    "east": {
+     "uv": [
+      0.0,
+      8.0,
+      7.0,
+      9.5
+     ],
+     "texture": "#lid"
+    },
+    "west": {
+     "uv": [
+      0.0,
+      8.0,
+      7.0,
+      9.5
+     ],
+     "texture": "#lid"
+    },
+    "up": {
+     "uv": [
+      0.0,
+      0.0,
+      7.0,
+      7.0
+     ],
+     "texture": "#lid"
+    },
+    "down": {
+     "uv": [
+      8.0,
+      0.0,
+      15.0,
+      7.0
+     ],
+     "texture": "#lid",
+     "cullface": "down"
+    }
+   }
+  },
+  {
+   "from": [
+    6,
+    3,
+    6
+   ],
+   "to": [
+    10,
+    6,
+    10
+   ],
+   "faces": {
+    "north": {
+     "uv": [
+      8.0,
+      8.0,
+      10.0,
+      9.5
+     ],
+     "texture": "#lid"
+    },
+    "south": {
+     "uv": [
+      8.0,
+      8.0,
+      10.0,
+      9.5
+     ],
+     "texture": "#lid"
+    },
+    "east": {
+     "uv": [
+      8.0,
+      8.0,
+      10.0,
+      9.5
+     ],
+     "texture": "#lid"
+    },
+    "west": {
+     "uv": [
+      8.0,
+      8.0,
+      10.0,
+      9.5
+     ],
+     "texture": "#lid"
+    },
+    "up": {
+     "uv": [
+      11.0,
+      8.0,
+      13.0,
+      10.0
+     ],
+     "texture": "#lid"
+    }
+   }
+  }
+ ]
+}

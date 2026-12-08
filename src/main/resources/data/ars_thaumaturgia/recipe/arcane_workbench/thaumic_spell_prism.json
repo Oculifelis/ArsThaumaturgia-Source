@@ -1,0 +1,47 @@
+{
+  "type": "thaumaturge:arcane_workbench_shaped",
+  "pattern": [
+    "TPT",
+    "ISI",
+    "TBT"
+  ],
+  "key": {
+    "T": {
+      "tag": "c:plates/thaumium"
+    },
+    "P": {
+      "item": "ars_nouveau:spell_prism"
+    },
+    "I": {
+      "item": "thaumaturge:tube"
+    },
+    "S": {
+      "item": "ars_nouveau:source_gem"
+    },
+    "B": {
+      "tag": "c:plates/brass"
+    }
+  },
+  "vis": 60,
+  "crystals": [
+    {
+      "aspect": "thaumaturge:ordo",
+      "amount": 1
+    },
+    {
+      "aspect": "thaumaturge:ignis",
+      "amount": 1
+    },
+    {
+      "aspect": "thaumaturge:aqua",
+      "amount": 1
+    }
+  ],
+  "research": {
+    "entry": "ars_thaumaturgia:source_foci"
+  },
+  "result": {
+    "id": "ars_thaumaturgia:thaumic_spell_prism",
+    "count": 1
+  }
+}

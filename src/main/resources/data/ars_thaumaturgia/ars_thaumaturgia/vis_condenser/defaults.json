@@ -1,0 +1,6 @@
+{
+  "source_per_vis": 100,
+  "max_centivis_per_second": 200,
+  "jar_search_range": 6,
+  "workbench_range": 8
+}

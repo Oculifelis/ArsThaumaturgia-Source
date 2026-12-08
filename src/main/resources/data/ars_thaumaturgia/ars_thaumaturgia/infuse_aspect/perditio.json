@@ -1,0 +1,6 @@
+{
+  "aspect": "thaumaturge:perditio",
+  "effect": "minecraft:weakness",
+  "duration_ticks": 160,
+  "amplifier": 0
+}

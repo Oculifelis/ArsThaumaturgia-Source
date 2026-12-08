@@ -1,0 +1,33 @@
+{
+  "type": "thaumaturge:arcane_workbench_shaped",
+  "pattern": [
+    "PSP",
+    " P "
+  ],
+  "key": {
+    "P": {
+      "item": "ars_nouveau:archwood_planks"
+    },
+    "S": {
+      "item": "ars_nouveau:drygmy_shard"
+    }
+  },
+  "vis": 16,
+  "crystals": [
+    {
+      "aspect": "thaumaturge:terra",
+      "amount": 1
+    },
+    {
+      "aspect": "thaumaturge:ordo",
+      "amount": 1
+    }
+  ],
+  "research": {
+    "entry": "ars_thaumaturgia:sourcewood_golems"
+  },
+  "result": {
+    "id": "ars_thaumaturgia:golem_drygmy_mask",
+    "count": 1
+  }
+}

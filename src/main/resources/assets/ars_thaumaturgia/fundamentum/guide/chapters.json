@@ -1,0 +1,11 @@
+{
+  "title": "Ars Thaumaturgia",
+  "icon": "ars_thaumaturgia:prismatic_vis_condenser",
+  "chapters": [
+    {
+      "id": "field_guide",
+      "title": "Ars Thaumaturgia",
+      "icon": "ars_thaumaturgia:prismatic_vis_condenser"
+    }
+  ]
+}

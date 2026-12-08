@@ -1,0 +1,7 @@
+{
+  "parent": "fundamentum:shadow",
+  "damage_types": "#ars_thaumaturgia:element/flux",
+  "weapons": "#ars_thaumaturgia:element/flux",
+  "name": "element.ars_thaumaturgia.element.flux",
+  "color": "#7B1FA2"
+}

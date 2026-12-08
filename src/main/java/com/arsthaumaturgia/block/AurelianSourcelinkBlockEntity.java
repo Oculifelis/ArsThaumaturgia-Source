@@ -1,0 +1,156 @@
+package com.arsthaumaturgia.block;
+
+import com.arsthaumaturgia.config.ATConfig;
+import com.arsthaumaturgia.fx.ATFx;
+import com.arsthaumaturgia.registry.ATRegistry;
+import com.hollingsworth.arsnouveau.api.source.ISourceCap;
+import com.hollingsworth.arsnouveau.api.source.ISpecialSourceProvider;
+import com.hollingsworth.arsnouveau.api.util.SourceUtil;
+import com.hollingsworth.arsnouveau.common.capability.SourceStorage;
+import com.leclowndu93150.thaumaturge.api.aura.AuraHelper;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.HolderLookup;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraft.world.level.block.state.BlockState;
+
+import java.util.List;
+
+/**
+ * Draws ambient chunk Aura, burns stray Flux, and captures nearby Infusion/Crucible resonance as Ars Source.
+ */
+public class AurelianSourcelinkBlockEntity extends BlockEntity {
+    public static final int CAPACITY = 1000;
+    private static final int PUSH_RANGE = 6;
+    private static final int PUSH_RATE = 250;
+
+    private final SourceStorage sourceStorage = new SourceStorage(CAPACITY, CAPACITY, CAPACITY) {
+        @Override
+        public void onContentsChanged() {
+            setChanged();
+        }
+    };
+
+    private int tickCounter = 0;
+    private boolean inGrove = false;
+
+    public AurelianSourcelinkBlockEntity(BlockPos pos, BlockState state) {
+        super(ATRegistry.AURELIAN_SOURCELINK_BE.get(), pos, state);
+    }
+
+    public ISourceCap getSourceStorage() {
+        return sourceStorage;
+    }
+
+    public int getSource() {
+        return sourceStorage.getSource();
+    }
+
+    public int getMaxSource() {
+        return sourceStorage.getSourceCapacity();
+    }
+
+    public boolean isOverdriven() {
+        return level != null && level.hasNeighborSignal(worldPosition);
+    }
+
+    public void receiveCatalyticBurst(ServerLevel level, BlockPos craftPos, int amount) {
+        if (amount <= 0) return;
+        int added = sourceStorage.receiveSource(amount, false);
+        if (added > 0) {
+            ATFx.spawnArcBeam(level, craftPos, worldPosition, ATFx.BRASS_GOLD, 10);
+            ATFx.spawnBurst(level, worldPosition, ATFx.SOURCE_VIOLET, ATFx.BRASS_GOLD, 8);
+            pushToNearbyJars(level);
+        }
+    }
+
+    public static void serverTick(Level level, BlockPos pos, BlockState state, AurelianSourcelinkBlockEntity be) {
+        if (!(level instanceof ServerLevel serverLevel)) return;
+        be.tickCounter++;
+
+        if (be.tickCounter % 600 == 1) {
+            be.inGrove = com.arsthaumaturgia.worldgen.ATWorldgen.isInGrove(serverLevel, pos);
+        }
+        if (be.tickCounter % 20 == 0 && be.sourceStorage.getSource() < CAPACITY) {
+            be.harvestAuraOrFlux(serverLevel);
+        }
+        if (be.tickCounter % 10 == 0 && be.sourceStorage.getSource() > 0) {
+            be.pushToNearbyJars(serverLevel);
+        }
+    }
+
+    private void harvestAuraOrFlux(ServerLevel level) {
+        int space = CAPACITY - sourceStorage.getSource();
+        if (space <= 0) return;
+
+        // Prioritize safely scrubbing stray chunk Flux into bonus Source.
+        float flux = AuraHelper.getFlux(level, worldPosition);
+        if (flux >= 0.25f) {
+            float want = Math.min(0.5f, flux);
+            float drained = AuraHelper.drainFlux(level, worldPosition, want, false);
+            if (drained > 0.0f) {
+                int produced = Math.max(1, Math.round(drained * ATConfig.AURELIAN_SOURCE_PER_FLUX.get() * groveFactor()));
+                sourceStorage.receiveSource(produced, false);
+                ATFx.spawnAuraRing(level, worldPosition, ATFx.FLUX_MAGENTA, 8, 0.72, 1.05);
+                return;
+            }
+        }
+
+        // Otherwise draw ambient Vis down to the configured Aura floor (unless redstone-overdriven).
+        float vis = AuraHelper.getVis(level, worldPosition);
+        int base = AuraHelper.getAuraBase(level, worldPosition);
+        float floor = isOverdriven() ? 0.5f : (float) (base * ATConfig.AURELIAN_AURA_FLOOR_RATIO.get());
+        if (vis > floor + 0.1f) {
+            float maxDrain = Math.min(0.5f, vis - floor);
+            float drained = AuraHelper.drainVis(level, worldPosition, maxDrain, false);
+            if (drained > 0.0f) {
+                int produced = Math.max(1, Math.round(drained * ATConfig.AURELIAN_SOURCE_PER_VIS.get() * groveFactor()));
+                sourceStorage.receiveSource(produced, false);
+                ATFx.spawnAuraRing(level, worldPosition, isOverdriven() ? ATFx.BRASS_GOLD : ATFx.SOURCE_VIOLET, 6, 0.65, 1.0);
+            }
+        }
+    }
+
+    /** True when the last check found this Sourcelink inside an Aura Grove. */
+    public boolean isInGrove() {
+        return inGrove;
+    }
+
+    private float groveFactor() {
+        return inGrove ? ATConfig.AURELIAN_GROVE_MULTIPLIER.get().floatValue() : 1.0f;
+    }
+
+    private void pushToNearbyJars(ServerLevel level) {
+        int available = Math.min(PUSH_RATE, sourceStorage.getSource());
+        if (available <= 0) return;
+
+        List<ISpecialSourceProvider> targets = SourceUtil.canGiveSource(worldPosition, level, PUSH_RANGE);
+        for (ISpecialSourceProvider provider : targets) {
+            if (provider.getCurrentPos().equals(worldPosition)) continue;
+            var tile = provider.getSource();
+            int before = tile.getSource();
+            tile.addSource(available);
+            int accepted = Math.max(0, tile.getSource() - before);
+            if (accepted > 0) {
+                sourceStorage.extractSource(accepted, false);
+                ATFx.spawnSourceStream(level, worldPosition, provider.getCurrentPos(), ATFx.SOURCE_VIOLET);
+                available -= accepted;
+                if (available <= 0) break;
+            }
+        }
+    }
+
+    @Override
+    protected void saveAdditional(CompoundTag tag, HolderLookup.Provider registries) {
+        super.saveAdditional(tag, registries);
+        tag.putInt("Source", sourceStorage.getSource());
+    }
+
+    @Override
+    protected void loadAdditional(CompoundTag tag, HolderLookup.Provider registries) {
+        super.loadAdditional(tag, registries);
+        sourceStorage.setSource(tag.getInt("Source"));
+    }
+}

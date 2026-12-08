@@ -1,0 +1,15 @@
+{
+  "entity": "thaumaturge:cultist_cleric",
+  "interval": 100,
+  "crystal_interval": 1200,
+  "source_cost": 300,
+  "crystals": [
+    {
+      "aspect": "thaumaturge:alienis",
+      "count": 1
+    }
+  ],
+  "repair": 1,
+  "repair_source": 10,
+  "warp_radius": 8
+}

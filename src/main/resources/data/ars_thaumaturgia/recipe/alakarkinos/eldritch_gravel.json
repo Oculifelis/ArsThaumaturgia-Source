@@ -1,0 +1,6 @@
+{
+  "type": "ars_nouveau:alakarkinos_conversion",
+  "input": "ars_thaumaturgia:eldritch_gravel",
+  "table": "ars_thaumaturgia:gameplay/sifting/eldritch_gravel",
+  "weight": 100
+}

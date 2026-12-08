@@ -1,0 +1,12 @@
+{
+  "entity": "thaumaturge:pech",
+  "interval": 100,
+  "crystal_interval": 1200,
+  "source_cost": 0,
+  "barter_loot": "ars_thaumaturgia:gameplay/pech_jar_barter",
+  "currency": [
+    "minecraft:gold_nugget",
+    "thaumaturge:nugget_quicksilver"
+  ],
+  "barter_source": 50
+}

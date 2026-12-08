@@ -1,0 +1,11 @@
+{
+  "behavior": {
+    "type": "ars_thaumaturgia:ars_spell_bridge"
+  },
+  "color": 11889663,
+  "complexity": 2,
+  "fx": "thaumaturge:sparkle",
+  "hidden": true,
+  "icon": "ars_thaumaturgia:textures/foci/ars_cast.png",
+  "vis": 1.0
+}

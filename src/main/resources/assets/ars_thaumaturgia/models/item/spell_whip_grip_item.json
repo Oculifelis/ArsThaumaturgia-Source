@@ -1,0 +1,17 @@
+{
+  "loader": "neoforge:separate_transforms",
+  "base": {
+    "parent": "ars_thaumaturgia:item/spell_whip_grip"
+  },
+  "perspectives": {
+    "gui": {
+      "parent": "ars_thaumaturgia:item/spell_whip_icon"
+    },
+    "ground": {
+      "parent": "ars_thaumaturgia:item/spell_whip_icon"
+    },
+    "fixed": {
+      "parent": "ars_thaumaturgia:item/spell_whip_icon"
+    }
+  }
+}
