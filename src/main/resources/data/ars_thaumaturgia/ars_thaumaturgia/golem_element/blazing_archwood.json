@@ -1,0 +1,10 @@
+{
+  "material": "ars_thaumaturgia:blazing_archwood",
+  "element": "#fundamentum:element/fire",
+  "aura_strength": 1.0,
+  "aura_ticks": 140,
+  "passive": "burn",
+  "passive_strength": 3.0,
+  "passive_ticks": 60,
+  "heal_radius": 6
+}

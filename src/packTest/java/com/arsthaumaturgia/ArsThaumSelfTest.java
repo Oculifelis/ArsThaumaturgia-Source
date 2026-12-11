@@ -68,6 +68,7 @@ public final class ArsThaumSelfTest {
             SpellGameplaySelfTest.run(server.overworld(), failures);
             InfusionSourceSelfTest.run(server.overworld(), failures);
             ThematicSelfTest.run(server.overworld(), failures);
+            CrossoverSelfTest.run(server.overworld(), failures);
         } catch (Throwable t) {
             failures.add("Uncaught exception: " + t.getClass().getSimpleName() + ": " + t.getMessage());
             ArsThaumaturgia.LOGGER.error("SelfTest failed with exception", t);

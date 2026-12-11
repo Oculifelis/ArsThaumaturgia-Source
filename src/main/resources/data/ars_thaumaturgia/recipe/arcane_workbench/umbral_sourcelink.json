@@ -1,0 +1,45 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:mod_loaded",
+      "modid": "taintedmagic"
+    }
+  ],
+  "type": "thaumaturge:arcane_workbench_shaped",
+  "pattern": [
+    "SFS",
+    "WLW",
+    "SFS"
+  ],
+  "key": {
+    "S": {
+      "item": "taintedmagic:shadowmetal_ingot"
+    },
+    "F": {
+      "item": "taintedmagic:fluxed_shard"
+    },
+    "W": {
+      "item": "taintedmagic:warped_shard"
+    },
+    "L": {
+      "item": "ars_nouveau:alchemical_sourcelink"
+    }
+  },
+  "vis": 60,
+  "crystals": [
+    {
+      "aspect": "thaumaturge:perditio",
+      "amount": 6
+    },
+    {
+      "aspect": "thaumaturge:ordo",
+      "amount": 4
+    }
+  ],
+  "research": {
+    "entry": "ars_thaumaturgia:source_bridges"
+  },
+  "result": {
+    "id": "ars_thaumaturgia:umbral_sourcelink"
+  }
+}

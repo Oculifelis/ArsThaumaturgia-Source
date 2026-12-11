@@ -1,0 +1,40 @@
+{
+  "type": "thaumaturge:arcane_workbench_shaped",
+  "pattern": [
+    "GBG",
+    "SJS",
+    "S S"
+  ],
+  "key": {
+    "G": {
+      "item": "minecraft:gold_ingot"
+    },
+    "B": {
+      "item": "ars_nouveau:source_gem_block"
+    },
+    "S": {
+      "item": "ars_nouveau:sourcestone"
+    },
+    "J": {
+      "item": "ars_nouveau:source_jar"
+    }
+  },
+  "vis": 40,
+  "crystals": [
+    {
+      "aspect": "thaumaturge:ordo",
+      "amount": 4
+    },
+    {
+      "aspect": "thaumaturge:terra",
+      "amount": 4
+    }
+  ],
+  "research": {
+    "entry": "ars_thaumaturgia:archwood_golems"
+  },
+  "result": {
+    "id": "ars_thaumaturgia:sourcestone_bulwark",
+    "count": 1
+  }
+}

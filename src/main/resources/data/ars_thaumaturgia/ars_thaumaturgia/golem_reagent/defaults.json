@@ -1,0 +1,7 @@
+{
+  "pulse_ticks": 40,
+  "brazier_range": 8,
+  "store_range": 6,
+  "max_per_ritual": 8,
+  "items": "#ars_thaumaturgia:reagent_core_items"
+}

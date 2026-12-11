@@ -14,12 +14,17 @@
     "InfusionSourceMixin",
     "InfusionSurgeMixin",
     "MobJarResearchMixin",
+    "NodeManipulatorMixin",
+    "RitualCandleMixin",
+    "SaplingBoostMixin",
     "ScribesTileMixin",
+    "SoulSiphonMixin",
     "SourceFocusSpellMixin",
     "SourceFocusValidationMixin",
     "SummonRitualMobsMixin",
     "ThaumaturgeSpellEngineMixin",
-    "ThaumaturgeSpellPricingMixin"
+    "ThaumaturgeSpellPricingMixin",
+    "VolcanicFeederMixin"
   ],
   "injectors": {
     "defaultRequire": 1

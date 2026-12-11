@@ -1,0 +1,10 @@
+{
+  "material": "ars_thaumaturgia:flourishing_archwood",
+  "element": "#fundamentum:element/earth",
+  "aura_strength": 1.0,
+  "aura_ticks": 140,
+  "passive": "heal",
+  "passive_strength": 2.0,
+  "passive_ticks": 40,
+  "heal_radius": 6
+}

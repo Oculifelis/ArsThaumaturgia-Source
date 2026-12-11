@@ -1,0 +1,42 @@
+{
+  "values": {
+    "ars_thaumaturgia:deep_reserve": {
+      "value": {
+        "aqua": 15,
+        "ordo": 15,
+        "terra": 10
+      },
+      "required": false
+    },
+    "ars_thaumaturgia:wellspring": {
+      "value": {
+        "aqua": 20,
+        "aer": 10,
+        "ordo": 10
+      },
+      "required": false
+    },
+    "ars_nouveau:mana_boost": {
+      "value": {
+        "aqua": 12,
+        "ordo": 10
+      },
+      "required": false
+    },
+    "ars_nouveau:mana_regen": {
+      "value": {
+        "aqua": 10,
+        "aer": 10
+      },
+      "required": false
+    },
+    "ars_nouveau:reactive": {
+      "value": {
+        "perditio": 12,
+        "ignis": 10,
+        "aer": 8
+      },
+      "required": false
+    }
+  }
+}

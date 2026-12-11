@@ -1,0 +1,13 @@
+{
+  "replace": false,
+  "values": [
+    {
+      "id": "thaumaturgicexploration:meteor_boots",
+      "required": false
+    },
+    {
+      "id": "thaumaturgicexploration:comet_boots",
+      "required": false
+    }
+  ]
+}

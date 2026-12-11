@@ -54,6 +54,8 @@ public class ArsThaumaturgia {
         com.arsthaumaturgia.spell.GlyphEchoBehavior.init(NeoForge.EVENT_BUS);
         com.arsthaumaturgia.glyph.EffectSummonWisp.init(NeoForge.EVENT_BUS);
         ATCritterTables.bootstrap();
+        com.arsthaumaturgia.data.ATGolemTables.bootstrap();
+        com.arsthaumaturgia.data.ATCrossoverTables.bootstrap();
         ATCritters.register(modBus);
         FamiliarRegistry.registerFamiliar(new WispFamiliarHolder());
         FamiliarRegistry.registerFamiliar(new com.arsthaumaturgia.critter.PechFamiliarHolder());
@@ -65,6 +67,8 @@ public class ArsThaumaturgia {
             modBus.addListener(com.arsthaumaturgia.client.GolemAccessoryRenderers::register);
         }
         CritterEvents.register(NeoForge.EVENT_BUS);
+        com.arsthaumaturgia.critter.ArchwoodGolemEvents.register(NeoForge.EVENT_BUS);
+        com.arsthaumaturgia.compat.OptionalCompat.init(modBus, NeoForge.EVENT_BUS);
 
         modBus.addListener(this::registerCapabilities);
         modBus.addListener(this::registerWorkbenchVisSources);
@@ -105,6 +109,7 @@ public class ArsThaumaturgia {
     private void registerAttributes(EntityAttributeCreationEvent event) {
         event.put(ATCritters.FAMILIAR_WISP.get(), FamiliarEntity.attributes().build());
         event.put(ATCritters.FAMILIAR_PECH.get(), FamiliarEntity.attributes().build());
+        event.put(ATCritters.SOURCESTONE_BULWARK.get(), com.arsthaumaturgia.critter.SourcestoneBulwark.attributes().build());
     }
 
     private void registerWorkbenchVisSources(RegisterWorkbenchVisSourcesEvent event) {

@@ -1,0 +1,71 @@
+{
+  "parent": "ars_thaumaturgia:block/thauminite_source_jar/jar0",
+  "overrides": [
+    {
+      "predicate": {
+        "ars_nouveau:source": 0.01
+      },
+      "model": "ars_thaumaturgia:block/thauminite_source_jar/jar_sliver"
+    },
+    {
+      "predicate": {
+        "ars_nouveau:source": 0.1
+      },
+      "model": "ars_thaumaturgia:block/thauminite_source_jar/jar10"
+    },
+    {
+      "predicate": {
+        "ars_nouveau:source": 0.2
+      },
+      "model": "ars_thaumaturgia:block/thauminite_source_jar/jar20"
+    },
+    {
+      "predicate": {
+        "ars_nouveau:source": 0.3
+      },
+      "model": "ars_thaumaturgia:block/thauminite_source_jar/jar30"
+    },
+    {
+      "predicate": {
+        "ars_nouveau:source": 0.4
+      },
+      "model": "ars_thaumaturgia:block/thauminite_source_jar/jar40"
+    },
+    {
+      "predicate": {
+        "ars_nouveau:source": 0.5
+      },
+      "model": "ars_thaumaturgia:block/thauminite_source_jar/jar50"
+    },
+    {
+      "predicate": {
+        "ars_nouveau:source": 0.6
+      },
+      "model": "ars_thaumaturgia:block/thauminite_source_jar/jar60"
+    },
+    {
+      "predicate": {
+        "ars_nouveau:source": 0.7
+      },
+      "model": "ars_thaumaturgia:block/thauminite_source_jar/jar70"
+    },
+    {
+      "predicate": {
+        "ars_nouveau:source": 0.8
+      },
+      "model": "ars_thaumaturgia:block/thauminite_source_jar/jar80"
+    },
+    {
+      "predicate": {
+        "ars_nouveau:source": 0.9
+      },
+      "model": "ars_thaumaturgia:block/thauminite_source_jar/jar90"
+    },
+    {
+      "predicate": {
+        "ars_nouveau:source": 1.0
+      },
+      "model": "ars_thaumaturgia:block/thauminite_source_jar/jar100"
+    }
+  ]
+}

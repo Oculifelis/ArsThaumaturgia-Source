@@ -1,0 +1,18 @@
+{
+  "replace": false,
+  "values": [
+    "thaumaturge:traveller_boots",
+    {
+      "id": "thaumaturgicexploration:meteor_boots",
+      "required": false
+    },
+    {
+      "id": "thaumaturgicexploration:comet_boots",
+      "required": false
+    },
+    {
+      "id": "ars_thaumaturgia:shadowmetal_spell_katana",
+      "required": false
+    }
+  ]
+}

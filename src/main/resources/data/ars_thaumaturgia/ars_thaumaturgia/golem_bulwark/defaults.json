@@ -1,0 +1,7 @@
+{
+  "ward_radius": 24,
+  "jar_range": 8,
+  "source_per_pulse": 100,
+  "pulse_ticks": 100,
+  "taunt_radius": 16
+}

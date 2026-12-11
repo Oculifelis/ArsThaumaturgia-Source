@@ -1,0 +1,25 @@
+{
+  "replace": false,
+  "values": [
+    {
+      "id": "ars_nouveau:source_lamp",
+      "required": false
+    },
+    {
+      "id": "ars_nouveau:sconce",
+      "required": false
+    },
+    {
+      "id": "ars_nouveau:archwood_sconce",
+      "required": false
+    },
+    {
+      "id": "ars_nouveau:sourcestone_sconce",
+      "required": false
+    },
+    {
+      "id": "ars_nouveau:polished_sconce",
+      "required": false
+    }
+  ]
+}

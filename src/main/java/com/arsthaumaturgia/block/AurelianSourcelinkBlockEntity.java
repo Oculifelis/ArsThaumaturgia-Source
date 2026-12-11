@@ -35,6 +35,7 @@ public class AurelianSourcelinkBlockEntity extends BlockEntity {
 
     private int tickCounter = 0;
     private boolean inGrove = false;
+    private boolean nearSourcebloom = false;
 
     public AurelianSourcelinkBlockEntity(BlockPos pos, BlockState state) {
         super(ATRegistry.AURELIAN_SOURCELINK_BE.get(), pos, state);
@@ -72,6 +73,7 @@ public class AurelianSourcelinkBlockEntity extends BlockEntity {
 
         if (be.tickCounter % 600 == 1) {
             be.inGrove = com.arsthaumaturgia.worldgen.ATWorldgen.isInGrove(serverLevel, pos);
+            be.nearSourcebloom = SourcebloomNodes.near(serverLevel, pos);
         }
         if (be.tickCounter % 20 == 0 && be.sourceStorage.getSource() < CAPACITY) {
             be.harvestAuraOrFlux(serverLevel);
@@ -119,7 +121,9 @@ public class AurelianSourcelinkBlockEntity extends BlockEntity {
     }
 
     private float groveFactor() {
-        return inGrove ? ATConfig.AURELIAN_GROVE_MULTIPLIER.get().floatValue() : 1.0f;
+        float f = inGrove ? ATConfig.AURELIAN_GROVE_MULTIPLIER.get().floatValue() : 1.0f;
+        if (nearSourcebloom) f *= com.arsthaumaturgia.data.ATCrossoverTables.f("sourcebloom", "multiplier", 2.0f);
+        return f;
     }
 
     private void pushToNearbyJars(ServerLevel level) {

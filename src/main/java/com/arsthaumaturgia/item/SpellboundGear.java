@@ -1,0 +1,156 @@
+package com.arsthaumaturgia.item;
+
+import com.arsthaumaturgia.ArsThaumaturgia;
+import com.arsthaumaturgia.data.ATCrossoverTables;
+import com.arsthaumaturgia.fx.ATFx;
+import com.arsthaumaturgia.registry.ATRegistry;
+import com.arsthaumaturgia.spell.VisBackedSpellResolver;
+import com.google.gson.JsonElement;
+import com.google.gson.JsonObject;
+import com.hollingsworth.arsnouveau.api.registry.SpellCasterRegistry;
+import com.hollingsworth.arsnouveau.api.spell.AbstractCaster;
+import com.hollingsworth.arsnouveau.api.spell.Spell;
+import com.hollingsworth.arsnouveau.api.spell.SpellContext;
+import com.hollingsworth.arsnouveau.common.block.ScribesBlock;
+import com.hollingsworth.arsnouveau.common.block.tile.ScribesTile;
+import com.leclowndu93150.thaumaturge.api.aura.AuraHelper;
+import net.minecraft.ChatFormatting;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.network.chat.Component;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
+import net.minecraft.tags.TagKey;
+import net.minecraft.world.InteractionResult;
+import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.BlockHitResult;
+import net.minecraft.world.phys.EntityHitResult;
+import net.minecraft.world.phys.HitResult;
+import net.minecraft.world.phys.Vec3;
+import net.neoforged.bus.api.EventPriority;
+import net.neoforged.bus.api.IEventBus;
+import net.neoforged.neoforge.event.entity.living.LivingFallEvent;
+import net.neoforged.neoforge.event.entity.player.ItemTooltipEvent;
+import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent;
+
+/**
+ * Gear in {@code ars_thaumaturgia:spellbound_gear} takes an Ars spell at the Scribe's Table, like a Source Focus.
+ * What sets the spell off is data: {@code ars_thaumaturgia/crossover/spellbound_gear.json} maps an item id to a
+ * trigger ({@code land}, {@code smash_land}, {@code full_sprint}). The spell is paid in Vis from the aura.
+ */
+public final class SpellboundGear {
+    public static final TagKey<Item> TAG = TagKey.create(Registries.ITEM, ArsThaumaturgia.id("spellbound_gear"));
+    static final String F = "spellbound_gear";
+
+    private SpellboundGear() {}
+
+    public static void init(IEventBus gameBus) {
+        gameBus.addListener(EventPriority.HIGH, SpellboundGear::onScribe);
+        gameBus.addListener(SpellboundGear::onTooltip);
+        gameBus.addListener(SpellboundGear::onFall);
+    }
+
+    /** The trigger name for this item, or "" when data gives it none. */
+    public static String trigger(ItemStack stack) {
+        JsonObject t = ATCrossoverTables.obj(F, "triggers");
+        if (t == null) return "";
+        JsonElement e = t.get(BuiltInRegistries.ITEM.getKey(stack.getItem()).toString());
+        return e != null && e.isJsonPrimitive() ? e.getAsString() : "";
+    }
+
+    public static Spell spell(ItemStack stack) {
+        if (stack.isEmpty() || !stack.is(TAG)) return null;
+        Spell s = stack.get(ATRegistry.BOUND_ARS_SPELL.get());
+        return s == null || s.isEmpty() ? null : s;
+    }
+
+    static void onScribe(PlayerInteractEvent.RightClickBlock event) {
+        if (!(event.getLevel().getBlockState(event.getPos()).getBlock() instanceof ScribesBlock)) return;
+        if (!(event.getLevel().getBlockEntity(event.getPos()) instanceof ScribesTile tile)) return;
+        ScribesTile logic = tile.getLogicTile();
+        if (logic == null) return;
+        ItemStack onTable = logic.getStack();
+        if (onTable.isEmpty() || !onTable.is(TAG)) return;
+        AbstractCaster<?> caster = SpellCasterRegistry.from(event.getItemStack());
+        if (caster == null) return;
+        Spell spell = caster.getSpell();
+        if (spell == null || spell.isEmpty()) return;
+        if (!event.getLevel().isClientSide) {
+            ItemStack bound = onTable.copy();
+            bound.set(ATRegistry.BOUND_ARS_SPELL.get(), spell);
+            logic.setStack(bound);
+            event.getEntity().displayClientMessage(
+                    Component.translatable("message.ars_thaumaturgia.gear_inscribed", bound.getHoverName()), true);
+            event.getLevel().playSound(null, event.getPos(), SoundEvents.BOOK_PAGE_TURN, SoundSource.BLOCKS, 1.0F, 1.0F);
+        }
+        event.setCanceled(true);
+        event.setCancellationResult(InteractionResult.SUCCESS);
+    }
+
+    static void onTooltip(ItemTooltipEvent event) {
+        Spell s = spell(event.getItemStack());
+        if (s == null) return;
+        event.getToolTip().add(Component.translatable("tooltip.ars_thaumaturgia.gear_inscribed", s.getDisplayString())
+                .withStyle(ChatFormatting.LIGHT_PURPLE));
+    }
+
+    /** Gear with the "land" trigger casts when the wearer lands from a fall of at least {@code land_min_fall}. */
+    static void onFall(LivingFallEvent event) {
+        if (!(event.getEntity() instanceof ServerPlayer player)) return;
+        ItemStack boots = player.getItemBySlot(EquipmentSlot.FEET);
+        if (!"land".equals(trigger(boots))) return;
+        if (event.getDistance() < ATCrossoverTables.f(F, "land_min_fall", 4.0F)) return;
+        castAtFeet(player, boots);
+    }
+
+    /** Casts the gear's spell on the block under the wearer. */
+    public static boolean castAtFeet(ServerPlayer player, ItemStack gear) {
+        BlockPos below = player.blockPosition().below();
+        return cast(player, gear, new BlockHitResult(Vec3.atCenterOf(below), Direction.UP, below, false));
+    }
+
+    /** Casts the gear's spell on the nearest living thing in front of the wearer, else the block ahead. */
+    public static boolean castAhead(ServerPlayer player, ItemStack gear) {
+        Vec3 look = player.getLookAngle();
+        double reach = ATCrossoverTables.f(F, "ahead_reach", 4.0F);
+        Vec3 at = player.position().add(look.x * reach, 0.5, look.z * reach);
+        LivingEntity target = player.level().getEntitiesOfClass(LivingEntity.class, new AABB(at, at).inflate(reach * 0.75),
+                e -> e != player && e.isAlive()).stream()
+                .min((a, b) -> Double.compare(a.distanceToSqr(player), b.distanceToSqr(player))).orElse(null);
+        HitResult hit = target != null ? new EntityHitResult(target)
+                : new BlockHitResult(at, Direction.UP, BlockPos.containing(at), false);
+        return cast(player, gear, hit);
+    }
+
+    public static boolean cast(ServerPlayer player, ItemStack gear, HitResult hit) {
+        Spell spell = spell(gear);
+        if (spell == null || player.getCooldowns().isOnCooldown(gear.getItem())) return false;
+        ServerLevel level = player.serverLevel();
+        float vis = Math.max(1.0F, spell.getCost() / ATCrossoverTables.f(F, "mana_per_vis", 25.0F));
+        if (!player.getAbilities().instabuild) {
+            if (AuraHelper.drainVis(level, player.blockPosition(), vis, true) < vis) return false;
+            AuraHelper.drainVis(level, player.blockPosition(), vis, false);
+        }
+        player.getCooldowns().addCooldown(gear.getItem(), ATCrossoverTables.i(F, "cooldown", 20));
+        SpellContext ctx = SpellContext.fromEntity(spell, player, gear);
+        if (spell.getCastMethod() != null) ctx.setCurrentIndex(1);
+        new VisBackedSpellResolver(ctx).onResolveEffect(level, hit);
+        BlockPos to = hit instanceof EntityHitResult e ? e.getEntity().blockPosition() : BlockPos.containing(hit.getLocation());
+        ATFx.spawnArcBeam(level, player.blockPosition().above(), to.above(), spell.color(), 6);
+        return true;
+    }
+
+    /** True when the player wears boots holding a spell. */
+    public static boolean wearing(Player player) {
+        return spell(player.getItemBySlot(EquipmentSlot.FEET)) != null;
+    }
+}

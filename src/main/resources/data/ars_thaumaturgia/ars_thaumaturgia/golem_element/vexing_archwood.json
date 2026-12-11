@@ -1,0 +1,10 @@
+{
+  "material": "ars_thaumaturgia:vexing_archwood",
+  "element": "#fundamentum:element/air",
+  "aura_strength": 1.0,
+  "aura_ticks": 140,
+  "passive": "knockback",
+  "passive_strength": 0.8,
+  "passive_ticks": 0,
+  "heal_radius": 6
+}

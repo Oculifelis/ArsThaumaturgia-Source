@@ -1,0 +1,12 @@
+{
+  "triggers": {
+    "thaumaturge:traveller_boots": "land",
+    "thaumaturgicexploration:meteor_boots": "smash_land",
+    "thaumaturgicexploration:comet_boots": "full_sprint",
+    "ars_thaumaturgia:shadowmetal_spell_katana": "hit"
+  },
+  "land_min_fall": 4.0,
+  "ahead_reach": 4.0,
+  "mana_per_vis": 25.0,
+  "cooldown": 20
+}

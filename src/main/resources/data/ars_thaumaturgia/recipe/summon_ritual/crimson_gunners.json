@@ -12,15 +12,15 @@
   "count": 3,
   "mobs": [
     {
-      "mob": "thaumaturgicbases:crimson_duelist",
+      "mob": "thaumaturge:cultist_knight",
       "weight": 3
     },
     {
-      "mob": "thaumaturgicbases:crimson_seer",
+      "mob": "thaumaturge:cultist_ranger",
       "weight": 2
     },
     {
-      "mob": "thaumaturgicbases:crimson_bloodletter",
+      "mob": "thaumaturge:cultist_cleric",
       "weight": 1
     }
   ],

@@ -1,0 +1,65 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:mod_loaded",
+      "modid": "thaumaturgicbases"
+    }
+  ],
+  "type": "thaumaturge:arcane_workbench_shaped",
+  "crystals": [
+    {
+      "aspect": "thaumaturge:aer",
+      "amount": 3
+    },
+    {
+      "aspect": "thaumaturge:terra",
+      "amount": 3
+    },
+    {
+      "aspect": "thaumaturge:ignis",
+      "amount": 3
+    },
+    {
+      "aspect": "thaumaturge:aqua",
+      "amount": 3
+    },
+    {
+      "aspect": "thaumaturge:ordo",
+      "amount": 3
+    },
+    {
+      "aspect": "thaumaturge:perditio",
+      "amount": 3
+    }
+  ],
+  "key": {
+    "C": {
+      "item": "ars_thaumaturgia:wand_cap_source_gem"
+    },
+    "I": {
+      "item": "thaumaturgicbases:thauminite_ingot"
+    },
+    "N": {
+      "item": "ars_nouveau:source_gem"
+    }
+  },
+  "pattern": [
+    "CIC",
+    "INI",
+    "N N"
+  ],
+  "research": {
+    "entry": "ars_thaumaturgia:archwood_wands"
+  },
+  "result": {
+    "id": "ars_thaumaturgia:source_gem_casting_bracelet",
+    "components": {
+      "thaumaturge:wand_parts": {
+        "cap": "ars_thaumaturgia:bracelet_source_gem",
+        "rod": "ars_thaumaturgia:bracelet_source_gem",
+        "sceptre": false
+      }
+    }
+  },
+  "vis": 25
+}
