@@ -102,7 +102,7 @@ final class CritterSelfTest {
                 "infusion/budding_terra_crystal", "infusion/budding_ordo_crystal", "infusion/budding_perditio_crystal",
                 "infusion/budding_praecantatio_crystal", "arcane_workbench/amber_bearing_sand", "arcane_workbench/eldritch_gravel",
                 "arcane_workbench/ancient_dust", "alakarkinos/amber_bearing_sand", "alakarkinos/eldritch_gravel",
-                "alakarkinos/ancient_dust", "arcane_workbench/wixie_crucible_cap", "crucible/seal_source_ferry",
+                "alakarkinos/ancient_dust", "arcane_workbench/wixie_crucible_cap", "crucible/seal_source_ferry", "crucible/seal_ritual",
                 "arcane_workbench/golem_mage_hat", "arcane_workbench/golem_drygmy_mask")) {
             if (recipes.byKey(ArsThaumaturgia.id(id)).isEmpty()) failures.add("Missing recipe: " + id);
         }
@@ -238,6 +238,8 @@ final class CritterSelfTest {
         if (!traitReg.containsKey(ArsThaumaturgia.id("source_fed"))) failures.add("Missing golem trait source_fed");
         if (!matReg.containsKey(ArsThaumaturgia.id("sourcewood"))) failures.add("Missing golem material sourcewood");
         if (!sealReg.containsKey(ArsThaumaturgia.id("source_ferry"))) failures.add("Missing seal source_ferry");
+        if (!sealReg.containsKey(ArsThaumaturgia.id("ritual"))) failures.add("Missing seal ritual");
+        if (!traitReg.containsKey(ArsThaumaturgia.id("kiln_keeper"))) failures.add("Missing golem trait kiln_keeper");
         if (GolemAccessories.forItem(new ItemStack(ATCritters.GOLEM_MAGE_HAT.get())).isEmpty()) failures.add("Mage Hat not mapped to a golem accessory");
         if (GolemAccessories.forItem(new ItemStack(ATCritters.GOLEM_DRYGMY_MASK.get())).isEmpty()) failures.add("Drygmy Mask not mapped to a golem accessory");
         for (var acc : List.of(ATCritters.MAGE_HAT, ATCritters.DRYGMY_MASK)) {
@@ -316,17 +318,174 @@ final class CritterSelfTest {
             }
         }
 
+        // 7b. Kiln Keeper trait (Blazing Archwood) and the Ritual seal
+        kilnAndRitual(level, failures);
+
         // 8. Wisp familiar
         if (!FamiliarRegistry.getFamiliarHolderMap().containsKey(ArsThaumaturgia.id("familiar_wisp"))) failures.add("Wisp familiar not registered");
         if (ATCritters.FAMILIAR_WISP.get().create(level) == null) failures.add("Wisp familiar entity cannot be created");
 
         // 9. New blocks and items present
         for (String id : List.of("praecantatio_crystal_cluster", "amber_bearing_sand", "eldritch_gravel", "ancient_dust", "wixie_crucible_cap",
-                "seal_source_ferry", "golem_mage_hat", "golem_drygmy_mask")) {
+                "seal_source_ferry", "seal_ritual", "golem_mage_hat", "golem_drygmy_mask")) {
             if (BuiltInRegistries.ITEM.get(ArsThaumaturgia.id(id)) == Items.AIR) failures.add("Missing item: " + id);
         }
         Block cluster = ATCritters.PRAECANTATIO_CLUSTER.get();
         if (cluster.getLootTable().location().getPath().isEmpty()) failures.add("Praecantatio cluster has no loot table");
+    }
+
+    private static void kilnAndRitual(ServerLevel level, List<String> failures) {
+        EntityThaumaturgeGolem golem = TTEntities.THAUMATURGE_GOLEM.get().create(level);
+        if (golem == null) { failures.add("Could not create a Blazing golem"); return; }
+        golem.setProperties(GolemProperties.createDefault().withMaterial(ATCritters.BLAZING_ARCHWOOD.get()));
+        if (!golem.properties().hasTrait(ATCritters.KILN_KEEPER.get())) failures.add("Blazing Archwood golem lacks Kiln Keeper");
+        // Near spawn so the dropped fuel can actually enter the world.
+        BlockPos gp = level.getSharedSpawnPos().atY(level.getMaxBuildHeight() - 30).west(12);
+        golem.moveTo(gp.getX() + 0.5, gp.getY(), gp.getZ() + 0.5);
+        BlockPos furnace = gp.east(2), chest = gp.west(2), link = gp.north(2);
+        place(level, furnace, Blocks.FURNACE.defaultBlockState());
+        place(level, chest, Blocks.CHEST.defaultBlockState());
+        place(level, link, BlockRegistry.VOLCANIC_BLOCK.get().defaultBlockState());
+        var chestInv = level.getCapability(net.neoforged.neoforge.capabilities.Capabilities.ItemHandler.BLOCK, chest, null);
+        var fuelInv = level.getCapability(net.neoforged.neoforge.capabilities.Capabilities.ItemHandler.BLOCK, furnace, Direction.NORTH);
+        if (chestInv == null || fuelInv == null) {
+            failures.add("Kiln test blocks expose no item handler");
+        } else {
+            chestInv.insertItem(0, new ItemStack(Items.DIRT, 4), false);
+            chestInv.insertItem(1, new ItemStack(Items.COAL, 16), false);
+            var found = com.arsthaumaturgia.critter.KilnKeeperWork.scan(level, golem, com.arsthaumaturgia.data.ATGolemTables.kiln());
+            var linkTile = level.getBlockEntity(link);
+            ArsThaumaturgia.LOGGER.info("SELFTEST kiln scan: targets={} stores={} link={} coalValue={}", found.get(0), found.get(1), linkTile,
+                    linkTile instanceof com.hollingsworth.arsnouveau.common.block.tile.VolcanicSourcelinkTile v ? v.getSourceValue(new ItemStack(Items.COAL)) : -1);
+            com.arsthaumaturgia.critter.KilnKeeperWork.pulse(level, golem);
+            com.arsthaumaturgia.critter.KilnKeeperWork.pulse(level, golem);
+            ArsThaumaturgia.LOGGER.info("SELFTEST kiln after pulse: fuel={} chest0={} chest1={}", fuelInv.getStackInSlot(0), chestInv.getStackInSlot(0), chestInv.getStackInSlot(1));
+            int inFurnace = fuelInv.getStackInSlot(0).is(Items.COAL) ? fuelInv.getStackInSlot(0).getCount() : 0;
+            int keep = com.arsthaumaturgia.data.ATGolemTables.kiln().keepStocked();
+            if (inFurnace != keep) failures.add("Kiln Keeper put " + inFurnace + " coal in the furnace, wanted " + keep);
+            com.arsthaumaturgia.critter.KilnKeeperWork.pulse(level, golem);
+            com.arsthaumaturgia.critter.KilnKeeperWork.pulse(level, golem);
+            com.arsthaumaturgia.critter.KilnKeeperWork.pulse(level, golem);
+            var box = new net.minecraft.world.phys.AABB(link).inflate(1.0);
+            var drops = level.getEntitiesOfClass(net.minecraft.world.entity.item.ItemEntity.class, box, e -> e.getItem().is(Items.COAL));
+            if (drops.size() != 1) failures.add("Kiln Keeper dropped " + drops.size() + " coal on the Volcanic Sourcelink, wanted 1");
+            if (chestInv.getStackInSlot(1).getCount() != 16 - keep - 1 || chestInv.getStackInSlot(0).getCount() != 4) {
+                failures.add("Kiln Keeper took the wrong items from the chest: coal left " + chestInv.getStackInSlot(1).getCount());
+            }
+            drops.forEach(Entity::discard);
+        }
+        for (BlockPos b : List.of(furnace, chest, link)) level.removeBlock(b, false);
+
+        // Ritual seal: filter picks the tablet, the golem fetches it, sets it in the brazier and starts it.
+        var tablets = com.hollingsworth.arsnouveau.api.registry.RitualRegistry.getRitualItemMap();
+        ResourceLocation healing = tablets.keySet().stream().filter(k -> k.getPath().contains("restoration") || k.getPath().contains("healing")).findFirst().orElse(null);
+        ResourceLocation other = tablets.keySet().stream().filter(k -> !k.equals(healing)).findFirst().orElse(null);
+        if (healing == null || other == null) { failures.add("No Ars ritual tablets to test the Ritual seal with"); return; }
+        BlockPos brazier = new BlockPos(104, 90, 10);
+        BlockPos store = brazier.east(2);
+        golem.moveTo(brazier.getX() - 0.5, brazier.getY(), brazier.getZ() + 0.5);
+        place(level, brazier, BlockRegistry.RITUAL_BLOCK.get().defaultBlockState());
+        place(level, store, Blocks.CHEST.defaultBlockState());
+        var storeInv = level.getCapability(net.neoforged.neoforge.capabilities.Capabilities.ItemHandler.BLOCK, store, null);
+        if (storeInv == null || com.arsthaumaturgia.critter.RitualSealBehavior.brazier(level, brazier) == null) {
+            failures.add("Ritual seal test: no brazier tile or chest handler");
+            return;
+        }
+        storeInv.insertItem(0, new ItemStack(tablets.get(other)), false);
+        storeInv.insertItem(1, new ItemStack(tablets.get(healing)), false);
+        var sealPos = new SealPos(brazier, Direction.UP);
+        var seal = SealEntity.place(sealPos, ArsThaumaturgia.id("ritual"), ATCritters.RITUAL.get(), golem.getUUID());
+        seal.filter().ifPresentOrElse(f -> f.setStack(0, new ItemStack(tablets.get(healing))), () -> failures.add("Ritual seal has no filter slot"));
+        var cfg = ATCritterTables.ritualSeal();
+        if (!brazier.equals(com.arsthaumaturgia.critter.RitualSealBehavior.findBrazier(level, seal, cfg))) failures.add("Ritual seal did not find its brazier");
+        if (!store.equals(com.arsthaumaturgia.critter.RitualSealBehavior.findStore(level, seal, brazier, healing, cfg))) failures.add("Ritual seal did not find the tablet chest");
+        place(level, brazier.north(), Blocks.REDSTONE_BLOCK.defaultBlockState());
+        if (!com.arsthaumaturgia.critter.RitualSealBehavior.powered(level, seal)) failures.add("Ritual seal does not see redstone power");
+        level.removeBlock(brazier.north(), false);
+        var fetch = Task.atBlock(sealPos, store);
+        fetch.setData(com.arsthaumaturgia.critter.RitualSealBehavior.STAGE_FETCH);
+        seal.behavior().completeTask(level, seal, golem, fetch);
+        if (!healing.equals(com.arsthaumaturgia.critter.RitualSealBehavior.carried(golem)) || !storeInv.getStackInSlot(1).isEmpty()
+                || storeInv.getStackInSlot(0).isEmpty()) {
+            failures.add("Ritual seal fetched the wrong tablet: carried " + com.arsthaumaturgia.critter.RitualSealBehavior.carried(golem));
+        }
+        var set = Task.atBlock(sealPos, brazier);
+        set.setData(com.arsthaumaturgia.critter.RitualSealBehavior.STAGE_SET);
+        seal.behavior().completeTask(level, seal, golem, set);
+        var tile = com.arsthaumaturgia.critter.RitualSealBehavior.brazier(level, brazier);
+        if (tile == null || tile.ritual == null || !healing.equals(tile.ritual.getRegistryName())) {
+            failures.add("Ritual seal did not set the ritual in the brazier");
+        } else if (!tile.ritual.isRunning()) {
+            failures.add("Ritual seal set " + healing + " but did not start it");
+        }
+        if (com.arsthaumaturgia.critter.RitualSealBehavior.carried(golem) != null) failures.add("Ritual seal golem still carries a tablet");
+        level.removeBlock(brazier, false);
+        level.removeBlock(store, false);
+
+        // Reagent Core addon: a brazier holding Overgrowth gets a bone block from the chest beside it.
+        if (ATCritters.REAGENT_CORE.get() == null) failures.add("Reagent Core addon is not registered");
+        BlockPos rb = new BlockPos(110, 90, 10);
+        BlockPos rc = rb.east(2);
+        place(level, rb, BlockRegistry.RITUAL_BLOCK.get().defaultBlockState());
+        place(level, rc, Blocks.CHEST.defaultBlockState());
+        var rTile = com.arsthaumaturgia.critter.RitualSealBehavior.brazier(level, rb);
+        var rInv = level.getCapability(net.neoforged.neoforge.capabilities.Capabilities.ItemHandler.BLOCK, rc, null);
+        if (rTile == null || rInv == null) {
+            failures.add("Reagent Core test: no brazier tile or chest handler");
+        } else {
+            rTile.setRitual(ResourceLocation.fromNamespaceAndPath("ars_nouveau", "ritual_overgrowth"));
+            rInv.insertItem(0, new ItemStack(Items.DIRT, 4), false);
+            rInv.insertItem(1, new ItemStack(Items.BONE_BLOCK, 3), false);
+            var rcfg = com.arsthaumaturgia.data.ATGolemTables.reagent();
+            int given = rTile.ritual == null ? -1 : com.arsthaumaturgia.critter.ReagentCoreAbility.pulse(level, rb.west(3), rcfg);
+            if (rTile.ritual == null) failures.add("Reagent Core test: Overgrowth ritual did not set");
+            else if (given != 1 || rTile.ritual.getConsumedItems().size() != 1 || rInv.getStackInSlot(1).getCount() != 2 || rInv.getStackInSlot(0).getCount() != 4) {
+                failures.add("Reagent Core gave " + given + " items, consumed " + rTile.ritual.getConsumedItems().size() + ", bone blocks left " + rInv.getStackInSlot(1).getCount());
+            } else if (com.arsthaumaturgia.critter.ReagentCoreAbility.pulse(level, rb.west(3), rcfg) != 0) {
+                failures.add("Reagent Core fed Overgrowth a second bone block it does not take");
+            }
+        }
+        level.removeBlock(rb, false);
+        level.removeBlock(rc, false);
+
+        // Sourcestone Bulwark: very high health; wards and taunts only while a nearby Source Jar pays its upkeep.
+        BlockPos bp = new BlockPos(116, 90, 10);
+        var bulwark = ATCritters.SOURCESTONE_BULWARK.get().create(level);
+        if (bulwark == null) { failures.add("Sourcestone Bulwark entity did not create"); return; }
+        bulwark.moveTo(bp.getX() + 0.5, bp.getY(), bp.getZ() + 0.5);
+        level.addFreshEntity(bulwark);
+        if (bulwark.getMaxHealth() < 300) failures.add("Sourcestone Bulwark health " + bulwark.getMaxHealth() + ", wanted very high");
+        if (bulwark.getBbHeight() < 2.4f) failures.add("Sourcestone Bulwark is " + bulwark.getBbHeight() + " tall, wanted 2.5");
+        var bcfg = com.arsthaumaturgia.data.ATGolemTables.bulwark();
+        com.arsthaumaturgia.critter.ArchwoodGolemEvents.clearWards();
+        if (com.arsthaumaturgia.critter.ArchwoodGolemEvents.bulwarkPulse(level, bulwark, bcfg)) failures.add("Sourcestone Bulwark warded with no Source");
+        BlockPos bj = bp.east(3);
+        place(level, bj, BlockRegistry.SOURCE_JAR.get().defaultBlockState());
+        ISourceCap bjCap = level.getCapability(CapabilityRegistry.SOURCE_CAPABILITY, bj, null);
+        if (bjCap != null) bjCap.receiveSource(1000, false);
+        var zombie = EntityType.ZOMBIE.create(level);
+        if (zombie != null) { zombie.moveTo(bp.getX() + 6.5, bp.getY(), bp.getZ() + 0.5); level.addFreshEntity(zombie); }
+        if (!com.arsthaumaturgia.critter.ArchwoodGolemEvents.bulwarkPulse(level, bulwark, bcfg)) failures.add("Sourcestone Bulwark did not draw Source from the jar");
+        if (!com.arsthaumaturgia.critter.ArchwoodGolemEvents.isWarded(level, bp.offset(bcfg.wardRadius() - 2, 0, 0))) failures.add("Sourcestone Bulwark ward does not cover its radius");
+        if (com.arsthaumaturgia.critter.ArchwoodGolemEvents.isWarded(level, bp.offset(bcfg.wardRadius() + 4, 0, 0))) failures.add("Sourcestone Bulwark ward reaches too far");
+        if (zombie != null && zombie.getTarget() != bulwark) failures.add("Sourcestone Bulwark did not taunt the zombie");
+        if (zombie != null) zombie.discard();
+        bulwark.discard();
+        if (com.arsthaumaturgia.critter.ArchwoodGolemEvents.isWarded(level, bp)) failures.add("Sourcestone Bulwark ward outlived the Bulwark");
+        level.removeBlock(bj, false);
+
+        // Set down from its item through the real use path, as a player would.
+        BlockPos floor = new BlockPos(122, 89, 10);
+        place(level, floor, net.minecraft.world.level.block.Blocks.STONE.defaultBlockState());
+        var placer = net.neoforged.neoforge.common.util.FakePlayerFactory.getMinecraft(level);
+        placer.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, new net.minecraft.world.item.ItemStack(ATCritters.SOURCESTONE_BULWARK_ITEM.get()));
+        var hit = new net.minecraft.world.phys.BlockHitResult(net.minecraft.world.phys.Vec3.atCenterOf(floor), net.minecraft.core.Direction.UP, floor, false);
+        var res = placer.getMainHandItem().useOn(new net.minecraft.world.item.context.UseOnContext(placer, net.minecraft.world.InteractionHand.MAIN_HAND, hit));
+        var placed = level.getEntitiesOfClass(com.arsthaumaturgia.critter.SourcestoneBulwark.class, new net.minecraft.world.phys.AABB(floor).inflate(3));
+        ArsThaumaturgia.LOGGER.info("SELFTEST bulwark item use: result={} placed={} left={}", res, placed.size(), placer.getMainHandItem());
+        if (placed.isEmpty()) failures.add("Sourcestone Bulwark item did not set one down (" + res + ")");
+        placed.forEach(net.minecraft.world.entity.Entity::discard);
+        placer.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, net.minecraft.world.item.ItemStack.EMPTY);
     }
 
     private static int amount(IEssentiaStorage s, Holder<IAspect> aspect) {

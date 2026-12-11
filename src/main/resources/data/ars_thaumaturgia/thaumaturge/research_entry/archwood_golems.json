@@ -1,0 +1,43 @@
+{
+  "category": "ars_thaumaturgia:ars_thaumaturgia",
+  "name": "research.ars_thaumaturgia.archwood_golems.title",
+  "parents": [
+    "ars_thaumaturgia:sourcewood_golems"
+  ],
+  "column": 0,
+  "row": 8,
+  "meta": [],
+  "icons": [
+    "ars_nouveau:red_archwood_log"
+  ],
+  "stages": [
+    {
+      "text": "research.ars_thaumaturgia.archwood_golems.stage_0",
+      "required_knowledge": [
+        {
+          "type": "observation",
+          "category": "thaumaturge:golemancy",
+          "amount": 1
+        }
+      ]
+    },
+    {
+      "text": "research.ars_thaumaturgia.archwood_golems.stage_1"
+    }
+  ],
+  "note_aspects": [
+    {
+      "aspect": "thaumaturge:machina",
+      "amount": 3
+    },
+    {
+      "aspect": "thaumaturge:herba",
+      "amount": 3
+    },
+    {
+      "aspect": "thaumaturge:praemunio",
+      "amount": 2
+    }
+  ],
+  "complexity": 2
+}

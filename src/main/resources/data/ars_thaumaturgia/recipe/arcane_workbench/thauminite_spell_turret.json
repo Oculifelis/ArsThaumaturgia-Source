@@ -1,0 +1,42 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:mod_loaded",
+      "modid": "thaumaturgicbases"
+    }
+  ],
+  "type": "thaumaturge:arcane_workbench_shaped",
+  "pattern": [
+    "TPT",
+    "PCP",
+    "TPT"
+  ],
+  "key": {
+    "T": {
+      "item": "thaumaturgicbases:thauminite_ingot"
+    },
+    "P": {
+      "item": "ars_nouveau:source_gem_block"
+    },
+    "C": {
+      "item": "ars_nouveau:spell_turret"
+    }
+  },
+  "vis": 60,
+  "crystals": [
+    {
+      "aspect": "thaumaturge:ignis",
+      "amount": 6
+    },
+    {
+      "aspect": "thaumaturge:ordo",
+      "amount": 6
+    }
+  ],
+  "research": {
+    "entry": "ars_thaumaturgia:source_armaments"
+  },
+  "result": {
+    "id": "ars_thaumaturgia:thauminite_spell_turret"
+  }
+}

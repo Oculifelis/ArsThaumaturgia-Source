@@ -43,6 +43,10 @@ public final class ATCritterTables {
         public static final SourceFerryConfig DEFAULT = new SourceFerryConfig(1000, 100, 8);
     }
 
+    public record RitualSealConfig(int scanTicks, int brazierRange, int storeRange) {
+        public static final RitualSealConfig DEFAULT = new RitualSealConfig(10, 3, 6);
+    }
+
     public record WispFamiliarConfig(float visDiscount, float manaRegenBonus, float visRefund, int manaRefund) {
         public static final WispFamiliarConfig DEFAULT = new WispFamiliarConfig(0.10f, 0.15f, 0.5f, 10);
     }
@@ -85,6 +89,12 @@ public final class ATCritterTables {
                     clampInt(o, "range", 8, 1, 16)))
             .synced()
             .builtins(() -> single(obj("transfer_per_visit", 1000, "scan_ticks", 100, "range", 8)));
+
+    public static final DataTable<RitualSealConfig> RITUAL_SEAL = DataTables
+            .register(ArsThaumaturgia.id("ritual_seal"), "ars_thaumaturgia/ritual_seal", o -> new RitualSealConfig(
+                    clampInt(o, "scan_ticks", 10, 1, 1200), clampInt(o, "brazier_range", 3, 0, 8), clampInt(o, "store_range", 6, 1, 16)))
+            .synced()
+            .builtins(() -> single(obj("scan_ticks", 10, "brazier_range", 3, "store_range", 6)));
 
     public static final DataTable<WispFamiliarConfig> WISP_FAMILIAR = DataTables
             .register(ArsThaumaturgia.id("wisp_familiar"), "ars_thaumaturgia/wisp_familiar", o -> new WispFamiliarConfig(
@@ -262,6 +272,11 @@ public final class ATCritterTables {
     public static SourceFerryConfig sourceFerry() {
         SourceFerryConfig c = SOURCE_FERRY.get(ArsThaumaturgia.id("defaults"));
         return c != null ? c : SourceFerryConfig.DEFAULT;
+    }
+
+    public static RitualSealConfig ritualSeal() {
+        RitualSealConfig c = RITUAL_SEAL.get(ArsThaumaturgia.id("defaults"));
+        return c != null ? c : RitualSealConfig.DEFAULT;
     }
 
     public static WispFamiliarConfig wispFamiliar() {

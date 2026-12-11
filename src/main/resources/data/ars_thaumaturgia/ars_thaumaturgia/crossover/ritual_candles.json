@@ -1,0 +1,6 @@
+{
+  "radius": 3,
+  "max_candles": 8,
+  "discount_per_candle": 0.05,
+  "range_per_candle": 1
+}

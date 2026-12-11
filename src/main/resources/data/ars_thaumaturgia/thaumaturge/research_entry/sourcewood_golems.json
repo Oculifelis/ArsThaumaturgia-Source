@@ -26,6 +26,7 @@
       "text": "research.ars_thaumaturgia.sourcewood_golems.stage_1",
       "recipes": [
         "ars_thaumaturgia:crucible/seal_source_ferry",
+        "ars_thaumaturgia:crucible/seal_ritual",
         "ars_thaumaturgia:arcane_workbench/golem_mage_hat",
         "ars_thaumaturgia:arcane_workbench/golem_drygmy_mask"
       ]

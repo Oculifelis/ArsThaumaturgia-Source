@@ -1,0 +1,29 @@
+{
+  "values": [
+    "minecraft:bone_meal",
+    "minecraft:redstone",
+    "minecraft:glowstone_dust",
+    "minecraft:lapis_block",
+    "minecraft:gunpowder",
+    "minecraft:bone_block",
+    "#c:seeds",
+    "#c:gems/source",
+    "ars_nouveau:source_gem",
+    {
+      "id": "ars_nouveau:magebloom",
+      "required": false
+    },
+    {
+      "id": "ars_nouveau:wilden_horn",
+      "required": false
+    },
+    {
+      "id": "ars_nouveau:wilden_spike",
+      "required": false
+    },
+    {
+      "id": "ars_nouveau:wilden_wing",
+      "required": false
+    }
+  ]
+}

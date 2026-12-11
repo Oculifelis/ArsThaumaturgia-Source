@@ -1,0 +1,9 @@
+{
+  "replace": false,
+  "values": [
+    {
+      "id": "thaumaturgicexploration:everburn_urn",
+      "required": false
+    }
+  ]
+}

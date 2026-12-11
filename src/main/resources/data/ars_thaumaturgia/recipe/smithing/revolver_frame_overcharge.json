@@ -1,0 +1,42 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:mod_loaded",
+      "modid": "thaumaturgicbases"
+    }
+  ],
+  "type": "minecraft:smithing_transform",
+  "template": {
+    "item": "ars_thaumaturgia:revolver_frame_overcharge"
+  },
+  "base": {
+    "type": "neoforge:difference",
+    "base": {
+      "item": "thaumaturgicbases:revolver"
+    },
+    "subtracted": {
+      "type": "neoforge:components",
+      "items": [
+        "thaumaturgicbases:revolver"
+      ],
+      "components": {
+        "thaumaturgicbases:revolver_frame": {
+          "upgrade": "ars_thaumaturgia:overcharge",
+          "level": 1
+        }
+      }
+    }
+  },
+  "addition": {
+    "item": "thaumaturge:salis_mundus"
+  },
+  "result": {
+    "id": "thaumaturgicbases:revolver",
+    "components": {
+      "thaumaturgicbases:revolver_frame": {
+        "upgrade": "ars_thaumaturgia:overcharge",
+        "level": 1
+      }
+    }
+  }
+}

@@ -1,0 +1,42 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:mod_loaded",
+      "modid": "thaumaturgicbases"
+    }
+  ],
+  "type": "thaumaturge:arcane_workbench_shaped",
+  "pattern": [
+    "PTP",
+    "TRT",
+    "PTP"
+  ],
+  "key": {
+    "T": {
+      "item": "thaumaturgicbases:thauminite_ingot"
+    },
+    "P": {
+      "item": "ars_nouveau:source_gem"
+    },
+    "R": {
+      "item": "ars_nouveau:relay"
+    }
+  },
+  "vis": 40,
+  "crystals": [
+    {
+      "aspect": "thaumaturge:aer",
+      "amount": 4
+    },
+    {
+      "aspect": "thaumaturge:ordo",
+      "amount": 4
+    }
+  ],
+  "research": {
+    "entry": "ars_thaumaturgia:source_bridges"
+  },
+  "result": {
+    "id": "ars_thaumaturgia:thauminite_relay"
+  }
+}

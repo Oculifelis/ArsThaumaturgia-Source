@@ -1,0 +1,10 @@
+{
+  "material": "ars_thaumaturgia:cascading_archwood",
+  "element": "#fundamentum:element/water",
+  "aura_strength": 1.0,
+  "aura_ticks": 140,
+  "passive": "slow",
+  "passive_strength": 1.0,
+  "passive_ticks": 60,
+  "heal_radius": 6
+}

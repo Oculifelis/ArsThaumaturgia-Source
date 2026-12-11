@@ -55,6 +55,8 @@ public final class ATCritters {
     public static final DeferredRegister<EntityType<?>> ENTITIES = DeferredRegister.create(Registries.ENTITY_TYPE, ArsThaumaturgia.MODID);
     public static final DeferredRegister<GolemTrait> GOLEM_TRAITS = DeferredRegister.create(GolemTrait.REGISTRY_KEY, ArsThaumaturgia.MODID);
     public static final DeferredRegister<GolemMaterial> GOLEM_MATERIALS = DeferredRegister.create(GolemMaterial.REGISTRY_KEY, ArsThaumaturgia.MODID);
+    public static final DeferredRegister<com.leclowndu93150.thaumaturge.api.golems.parts.GolemAddon> GOLEM_ADDONS =
+            DeferredRegister.create(com.leclowndu93150.thaumaturge.api.golems.parts.GolemAddon.REGISTRY_KEY, ArsThaumaturgia.MODID);
     public static final DeferredRegister<SealType> SEALS = DeferredRegister.create(SealType.REGISTRY_KEY, ArsThaumaturgia.MODID);
 
     private static final List<DeferredItem<? extends Item>> TAB_ITEMS = new ArrayList<>();
@@ -119,10 +121,66 @@ public final class ATCritters {
                     () -> new ItemStack(TTItems.MECHANISM_SIMPLE.get()),
                     List.of(SOURCE_FED)));
 
+    // Archwood and Sourcestone golems
+    public static final DeferredHolder<GolemTrait, GolemTrait> TIDEBOUND = GOLEM_TRAITS.register("tidebound",
+            () -> new GolemTrait(ArsThaumaturgia.id("textures/misc/golem/tag_tidebound.png"), null));
+    public static final DeferredHolder<GolemTrait, GolemTrait> VERDANT = GOLEM_TRAITS.register("verdant",
+            () -> new GolemTrait(ArsThaumaturgia.id("textures/misc/golem/tag_verdant.png"), null));
+    public static final DeferredHolder<GolemTrait, GolemTrait> GUSTING = GOLEM_TRAITS.register("gusting",
+            () -> new GolemTrait(ArsThaumaturgia.id("textures/misc/golem/tag_gusting.png"), null));
+    public static final DeferredHolder<GolemTrait, GolemTrait> ELEMENTAL = GOLEM_TRAITS.register("elemental",
+            () -> new GolemTrait(ArsThaumaturgia.id("textures/misc/golem/tag_elemental.png"), null));
+    public static final DeferredHolder<GolemTrait, GolemTrait> BULWARK = GOLEM_TRAITS.register("bulwark",
+            () -> new GolemTrait(ArsThaumaturgia.id("textures/misc/golem/tag_bulwark.png"), null));
+    public static final DeferredHolder<GolemTrait, GolemTrait> KILN_KEEPER = GOLEM_TRAITS.register("kiln_keeper",
+            () -> new GolemTrait(ArsThaumaturgia.id("textures/misc/golem/tag_kiln_keeper.png"), null));
+    public static final ResourceLocation ARCHWOOD_GOLEMS_RESEARCH = ArsThaumaturgia.id("archwood_golems");
+    public static final DeferredHolder<GolemMaterial, GolemMaterial> BLAZING_ARCHWOOD = archwood("blazing_archwood", "red_archwood_log", 0xC8432B,
+            () -> new ItemStack(BlockRegistry.BLAZING_LOG.get()), List.of(com.leclowndu93150.thaumaturge.registry.TTGolemTraits.FIREPROOF, KILN_KEEPER, ELEMENTAL));
+    public static final DeferredHolder<GolemMaterial, GolemMaterial> CASCADING_ARCHWOOD = archwood("cascading_archwood", "blue_archwood_log", 0x3C6FD1,
+            () -> new ItemStack(BlockRegistry.CASCADING_LOG.get()), List.of(TIDEBOUND, ELEMENTAL));
+    public static final DeferredHolder<GolemMaterial, GolemMaterial> FLOURISHING_ARCHWOOD = archwood("flourishing_archwood", "green_archwood_log", 0x4E9A3A,
+            () -> new ItemStack(BlockRegistry.FLOURISHING_LOG.get()), List.of(VERDANT, ELEMENTAL));
+    public static final DeferredHolder<GolemMaterial, GolemMaterial> VEXING_ARCHWOOD = archwood("vexing_archwood", "purple_archwood_log", 0x8C4FC4,
+            () -> new ItemStack(BlockRegistry.VEXING_LOG.get()), List.of(com.leclowndu93150.thaumaturge.registry.TTGolemTraits.LIGHT, GUSTING, ELEMENTAL));
+    public static final DeferredHolder<GolemMaterial, GolemMaterial> SOURCESTONE = GOLEM_MATERIALS.register("sourcestone",
+            () -> new GolemMaterial(List.of(ARCHWOOD_GOLEMS_RESEARCH),
+                    ResourceLocation.fromNamespaceAndPath("ars_nouveau", "textures/block/sourcestone_large_bricks.png"),
+                    0xB48BD6, 28, 12, 3,
+                    () -> new ItemStack(net.minecraft.core.registries.BuiltInRegistries.ITEM.get(ResourceLocation.fromNamespaceAndPath("ars_nouveau", "sourcestone"))),
+                    () -> new ItemStack(TTItems.MECHANISM_COMPLEX.get()),
+                    List.of(com.leclowndu93150.thaumaturge.registry.TTGolemTraits.HEAVY, com.leclowndu93150.thaumaturge.registry.TTGolemTraits.ARMORED, BULWARK)));
+
+    private static DeferredHolder<GolemMaterial, GolemMaterial> archwood(String name, String log, int color, Supplier<ItemStack> base,
+                                                                        List<net.minecraft.core.Holder<GolemTrait>> traits) {
+        return GOLEM_MATERIALS.register(name, () -> new GolemMaterial(List.of(ARCHWOOD_GOLEMS_RESEARCH),
+                ResourceLocation.fromNamespaceAndPath("ars_nouveau", "textures/block/" + log + ".png"),
+                color, 12, 3, 2, base, () -> new ItemStack(TTItems.MECHANISM_SIMPLE.get()), traits));
+    }
+
+    // Reagent Core golem addon: feeds augments to Ars Ritual Braziers from nearby chests
+    public static final DeferredHolder<com.leclowndu93150.thaumaturge.api.golems.parts.GolemAddon, com.leclowndu93150.thaumaturge.api.golems.parts.GolemAddon> REAGENT_CORE =
+            GOLEM_ADDONS.register("reagent_core", () -> new com.leclowndu93150.thaumaturge.api.golems.parts.GolemAddon(
+                    List.of(SOURCEWOOD_RESEARCH), ArsThaumaturgia.id("textures/misc/golem/addon_reagent_core.png"),
+                    new com.leclowndu93150.thaumaturge.api.golems.parts.GolemPartModel(ArsThaumaturgia.id("models/mesh/golem_reagent_core.ttmesh"),
+                            ArsThaumaturgia.id("textures/block/brass_filigree.png"),
+                            com.leclowndu93150.thaumaturge.api.golems.parts.GolemPartModel.AttachPoint.BODY),
+                    List.of(com.leclowndu93150.thaumaturge.api.golems.parts.GolemComponent.of(
+                                    () -> new ItemStack(net.minecraft.core.registries.BuiltInRegistries.ITEM.get(ResourceLocation.fromNamespaceAndPath("ars_nouveau", "source_gem")), 2)),
+                            com.leclowndu93150.thaumaturge.api.golems.parts.GolemComponent.of(() -> new ItemStack(net.minecraft.world.item.Items.GLASS_BOTTLE)),
+                            com.leclowndu93150.thaumaturge.api.golems.parts.GolemComponent.mechanism()),
+                    com.arsthaumaturgia.critter.ReagentCoreAbility.INSTANCE, List.of()));
+
     public static final DeferredItem<ItemSealPlacer> SEAL_SOURCE_FERRY = tab(ITEMS.register("seal_source_ferry",
             () -> new ItemSealPlacer(ArsThaumaturgia.id("source_ferry"), new Item.Properties())));
     public static final DeferredHolder<SealType, SealType> SOURCE_FERRY = SEALS.register("source_ferry",
             () -> SealType.builder(SourceFerrySealBehavior::new).area().placer(SEAL_SOURCE_FERRY).build());
+    public static final DeferredItem<ItemSealPlacer> SEAL_RITUAL = tab(ITEMS.register("seal_ritual",
+            () -> new ItemSealPlacer(ArsThaumaturgia.id("ritual"), new Item.Properties())));
+    public static final DeferredHolder<SealType, SealType> RITUAL = SEALS.register("ritual",
+            () -> SealType.builder(com.arsthaumaturgia.critter.RitualSealBehavior::new)
+                    .filter(1, com.leclowndu93150.thaumaturge.api.golems.seals.SealFilterMode.PLAIN)
+                    .area().placer(SEAL_RITUAL).build());
 
     public static final ResourceLocation MAGE_HAT_ID = ArsThaumaturgia.id("mage_hat");
     public static final ResourceLocation DRYGMY_MASK_ID = ArsThaumaturgia.id("drygmy_mask");
@@ -139,6 +197,13 @@ public final class ATCritters {
             () -> EntityType.Builder.<com.arsthaumaturgia.critter.FamiliarPech>of(com.arsthaumaturgia.critter.FamiliarPech::new, MobCategory.CREATURE).sized(0.5f, 0.7f).clientTrackingRange(10)
                     .build(ArsThaumaturgia.id("familiar_pech").toString()));
 
+    // Sourcestone Bulwark: standalone guardian set down from its item
+    public static final DeferredHolder<EntityType<?>, EntityType<com.arsthaumaturgia.critter.SourcestoneBulwark>> SOURCESTONE_BULWARK = ENTITIES.register("sourcestone_bulwark",
+            () -> EntityType.Builder.<com.arsthaumaturgia.critter.SourcestoneBulwark>of(com.arsthaumaturgia.critter.SourcestoneBulwark::new, MobCategory.MISC)
+                    .sized(1.4f, 2.55f).clientTrackingRange(10).build(ArsThaumaturgia.id("sourcestone_bulwark").toString()));
+    public static final DeferredItem<com.arsthaumaturgia.critter.SourcestoneBulwarkItem> SOURCESTONE_BULWARK_ITEM = tab(ITEMS.register("sourcestone_bulwark",
+            () -> new com.arsthaumaturgia.critter.SourcestoneBulwarkItem(new Item.Properties().stacksTo(1))));
+
     private ATCritters() {}
 
     private static <T extends Item> DeferredItem<T> tab(DeferredItem<T> item) {
@@ -153,14 +218,16 @@ public final class ATCritters {
         ENTITIES.register(modBus);
         GOLEM_TRAITS.register(modBus);
         GOLEM_MATERIALS.register(modBus);
+        GOLEM_ADDONS.register(modBus);
         SEALS.register(modBus);
         modBus.addListener(ATCritters::fillTab);
     }
 
     /** Golem accessories have their own registry map in Thaumaturge. Called from common setup. */
     public static void registerAccessories() {
-        GolemAccessories.register(MAGE_HAT);
-        GolemAccessories.register(DRYGMY_MASK);
+        for (GolemAccessory accessory : new GolemAccessory[] {MAGE_HAT, DRYGMY_MASK}) {
+            if (GolemAccessories.get(accessory.id()) == null) GolemAccessories.register(accessory);
+        }
     }
 
     private static void fillTab(BuildCreativeModeTabContentsEvent event) {

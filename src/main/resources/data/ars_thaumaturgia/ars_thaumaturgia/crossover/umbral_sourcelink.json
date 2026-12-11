@@ -1,0 +1,13 @@
+{
+  "interval": 20,
+  "range": 4,
+  "items": {
+    "taintedmagic:fluxed_shard": 150,
+    "taintedmagic:warped_shard": 250
+  },
+  "block_tags": [
+    "thaumaturge:taint_blocks"
+  ],
+  "source_per_block": 40,
+  "block_tries": 8
+}

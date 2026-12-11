@@ -1,0 +1,15 @@
+{
+  "pulse_ticks": 40,
+  "radius": 6,
+  "seal_range": 16,
+  "keep_stocked": 8,
+  "items_per_pulse": 8,
+  "fuels": [
+    "minecraft:coal",
+    "minecraft:charcoal",
+    "minecraft:coal_block",
+    "minecraft:blaze_rod",
+    "ars_nouveau:red_archwood_log"
+  ],
+  "targets": "#ars_thaumaturgia:golem_kiln_targets"
+}

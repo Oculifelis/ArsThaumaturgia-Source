@@ -1,0 +1,9 @@
+{
+  "jar_capacity": 40000,
+  "relay_range": 60,
+  "relay_transfer": 3000,
+  "turret_shots": 2,
+  "turret_delay": 2,
+  "turret_cost_divisor": 2,
+  "mana_per_vis": 25
+}

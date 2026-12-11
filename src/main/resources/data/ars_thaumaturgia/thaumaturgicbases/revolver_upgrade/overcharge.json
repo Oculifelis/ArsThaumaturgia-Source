@@ -1,0 +1,26 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:mod_loaded",
+      "modid": "thaumaturgicbases"
+    }
+  ],
+  "slot": "frame",
+  "frame": {
+    "item": "ars_thaumaturgia:revolver_frame_overcharge",
+    "damage": 22.0,
+    "speed": 4.0,
+    "delay": 5,
+    "shots": 2,
+    "life": 200,
+    "burn": 0.0
+  },
+  "musket": {
+    "damage": 32.0,
+    "speed": 5.5,
+    "delay": 15,
+    "shots": 1,
+    "life": 200,
+    "burn": 0.0
+  }
+}

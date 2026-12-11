@@ -1,0 +1,14 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:mod_loaded",
+      "modid": "thaumaturgicbases"
+    }
+  ],
+  "color": 11558112,
+  "steps": [
+    {
+      "ticks": 12000
+    }
+  ]
+}

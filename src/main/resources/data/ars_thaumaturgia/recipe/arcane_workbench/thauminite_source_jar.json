@@ -1,0 +1,39 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:mod_loaded",
+      "modid": "thaumaturgicbases"
+    }
+  ],
+  "type": "thaumaturge:arcane_workbench_shaped",
+  "pattern": [
+    "TTT",
+    "TJT",
+    "TTT"
+  ],
+  "key": {
+    "T": {
+      "item": "thaumaturgicbases:thauminite_ingot"
+    },
+    "J": {
+      "item": "ars_nouveau:source_jar"
+    }
+  },
+  "vis": 40,
+  "crystals": [
+    {
+      "aspect": "thaumaturge:aqua",
+      "amount": 4
+    },
+    {
+      "aspect": "thaumaturge:ordo",
+      "amount": 4
+    }
+  ],
+  "research": {
+    "entry": "ars_thaumaturgia:source_bridges"
+  },
+  "result": {
+    "id": "ars_thaumaturgia:thauminite_source_jar"
+  }
+}

@@ -1,0 +1,19 @@
+{
+  "mana_reload_cost": 60,
+  "overcharge_full_fraction": 1.0,
+  "overcharge_mana_cost": 40,
+  "sigil_bonus": 0.5,
+  "sigil_mark_ticks": 200,
+  "glyph_every": 2,
+  "glyph_ticks": 60,
+  "glyph_knockback": 1.2,
+  "glyph_harm": 4.0,
+  "glyphs": [
+    "ignite",
+    "freeze",
+    "snare",
+    "knockback",
+    "gravity",
+    "harm"
+  ]
+}

@@ -7,4 +7,5 @@ out/
 *.iml
 *.log
 libs/*.jar
+libs/optional/
 DECISIONS.md

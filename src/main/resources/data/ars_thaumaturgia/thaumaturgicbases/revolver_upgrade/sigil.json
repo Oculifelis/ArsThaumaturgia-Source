@@ -1,0 +1,26 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:mod_loaded",
+      "modid": "thaumaturgicbases"
+    }
+  ],
+  "slot": "frame",
+  "frame": {
+    "item": "ars_thaumaturgia:revolver_frame_sigil",
+    "damage": 15.0,
+    "speed": 3.2,
+    "delay": 10,
+    "shots": 3,
+    "life": 200,
+    "burn": 0.0
+  },
+  "musket": {
+    "damage": 24.0,
+    "speed": 4.5,
+    "delay": 30,
+    "shots": 1,
+    "life": 200,
+    "burn": 0.0
+  }
+}

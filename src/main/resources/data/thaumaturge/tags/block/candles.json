@@ -1,0 +1,69 @@
+{
+  "replace": false,
+  "values": [
+    {
+      "id": "thaumaturgicexploration:floating_candle_white",
+      "required": false
+    },
+    {
+      "id": "thaumaturgicexploration:floating_candle_orange",
+      "required": false
+    },
+    {
+      "id": "thaumaturgicexploration:floating_candle_magenta",
+      "required": false
+    },
+    {
+      "id": "thaumaturgicexploration:floating_candle_light_blue",
+      "required": false
+    },
+    {
+      "id": "thaumaturgicexploration:floating_candle_yellow",
+      "required": false
+    },
+    {
+      "id": "thaumaturgicexploration:floating_candle_lime",
+      "required": false
+    },
+    {
+      "id": "thaumaturgicexploration:floating_candle_pink",
+      "required": false
+    },
+    {
+      "id": "thaumaturgicexploration:floating_candle_gray",
+      "required": false
+    },
+    {
+      "id": "thaumaturgicexploration:floating_candle_light_gray",
+      "required": false
+    },
+    {
+      "id": "thaumaturgicexploration:floating_candle_cyan",
+      "required": false
+    },
+    {
+      "id": "thaumaturgicexploration:floating_candle_purple",
+      "required": false
+    },
+    {
+      "id": "thaumaturgicexploration:floating_candle_blue",
+      "required": false
+    },
+    {
+      "id": "thaumaturgicexploration:floating_candle_brown",
+      "required": false
+    },
+    {
+      "id": "thaumaturgicexploration:floating_candle_green",
+      "required": false
+    },
+    {
+      "id": "thaumaturgicexploration:floating_candle_red",
+      "required": false
+    },
+    {
+      "id": "thaumaturgicexploration:floating_candle_black",
+      "required": false
+    }
+  ]
+}

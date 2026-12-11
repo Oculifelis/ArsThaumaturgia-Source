@@ -129,6 +129,7 @@ public final class ATDocumentation {
                         .withIcon(ATCritters.SEAL_SOURCE_FERRY.get())
                         .withTextPage(Component.translatable("ars_nouveau.page.ars_thaumaturgia.golems.text"))
                         .addConnectedSearch(ATCritters.SEAL_SOURCE_FERRY.get())
+                        .addConnectedSearch(ATCritters.SEAL_RITUAL.get())
                         .addConnectedSearch(ATCritters.GOLEM_MAGE_HAT.get())
                         .addConnectedSearch(ATCritters.GOLEM_DRYGMY_MASK.get())
                         .build()

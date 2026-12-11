@@ -1,0 +1,10 @@
+{
+  "pulse_ticks": 40,
+  "self_radius": 4,
+  "seal_range": 16,
+  "bonemeal_source": 200,
+  "bonemeal_per_pulse": 2,
+  "pickup_radius": 4.0,
+  "guard_knockback": 0.8,
+  "water_lift": 0.12
+}

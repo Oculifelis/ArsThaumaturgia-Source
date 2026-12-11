@@ -1090,6 +1090,16 @@
         "amount": 3
       }
     ],
+    "ars_thaumaturgia:seal_ritual": [
+      {
+        "aspect": "thaumaturge:praecantatio",
+        "amount": 5
+      },
+      {
+        "aspect": "thaumaturge:ignis",
+        "amount": 5
+      }
+    ],
     "ars_thaumaturgia:seal_source_ferry": [
       {
         "aspect": "thaumaturge:praecantatio",
@@ -1563,6 +1573,30 @@
         "aspect": "thaumaturge:metallum",
         "amount": 6
       }
-    ]
+    ],
+    "#ars_thaumaturgia:aspects/shadowmetal_spell_katana": {
+      "value": [
+        {
+          "aspect": "thaumaturge:aversio",
+          "amount": 14
+        },
+        {
+          "aspect": "thaumaturge:tenebrae",
+          "amount": 12
+        },
+        {
+          "aspect": "thaumaturge:praecantatio",
+          "amount": 12
+        },
+        {
+          "aspect": "thaumaturge:metallum",
+          "amount": 8
+        },
+        {
+          "aspect": "thaumaturge:vitium",
+          "amount": 4
+        }
+      ]
+    }
   }
 }
