@@ -1,4 +1,10 @@
 {
+  "neoforge:conditions": [
+    {
+      "type": "ars_thaumaturgia:feature",
+      "feature": "machines"
+    }
+  ],
   "type": "thaumaturge:infusion",
   "catalyst": {
     "item": "ars_nouveau:source_gem_block"

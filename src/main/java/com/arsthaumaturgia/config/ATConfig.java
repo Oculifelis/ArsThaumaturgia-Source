@@ -17,7 +17,59 @@ public final class ATConfig {
     public static final ModConfigSpec.DoubleValue INFUSION_SOURCE_MULTIPLIER;
     public static final ModConfigSpec.IntValue INFUSION_SOURCE_RANGE;
 
+    /** Feature switches, read once at game start (file ars_thaumaturgia-common.toml). */
+    public static final ModConfigSpec FEATURES_SPEC;
+    public static final String FEATURES_FILE = "ars_thaumaturgia-common.toml";
+    public static final ModConfigSpec.BooleanValue MACHINES;
+    public static final ModConfigSpec.BooleanValue GLYPHS;
+    public static final ModConfigSpec.BooleanValue RITUALS;
+    public static final ModConfigSpec.BooleanValue WEAPONS;
+    public static final ModConfigSpec.BooleanValue ROBES;
+    public static final ModConfigSpec.BooleanValue COMPAT_BASES;
+    public static final ModConfigSpec.BooleanValue COMPAT_TAINTED;
+    public static final ModConfigSpec.BooleanValue COMPAT_EXPLORATION;
+    public static final ModConfigSpec.BooleanValue COMPAT_TINKERER;
+    public static final ModConfigSpec.BooleanValue COMPAT_JADE;
+    public static final ModConfigSpec.BooleanValue COMPAT_JEI;
+
     static {
+        ModConfigSpec.Builder f = new ModConfigSpec.Builder();
+        f.comment("Feature groups. Read once when the game starts, so a change needs a restart.",
+                "A switched-off group registers no blocks, items or block entities and runs none of its code.",
+                "Its recipes, loot tables and research pages are left out too.",
+                "A server and every player joining it need the same switches.",
+                "Aspect values, focus pricing, conversions, prism colors, reactions and other tables are datapack JSON,",
+                "so datapacks control those and they have no switch here.")
+                .push("features");
+        MACHINES = f.comment("The Aurelian and Essentia Sourcelinks, Prismatic and Hex Prismatic Vis Condensers, Hex Prism Upgrade,",
+                        "Source Stabilizer Pylon, Source Scribing Prism and Thaumic Spell Prism.")
+                .define("machines", true);
+        GLYPHS = f.comment("The crossover Ars Nouveau glyphs (Aspectize, Seal Command, Essentia Siphon, Purify Aura, Flux Lance,",
+                        "Runic Ward, Vis-Tapped, Warped, Infuse Aspect and Summon Wisp).")
+                .define("glyphs", true);
+        RITUALS = f.comment("The Rituals of Flux Cleansing, Warp Soothing and Eldritch Scrying.")
+                .define("rituals", true);
+        WEAPONS = f.comment("The Spell Whip, Sourcewood Lance and Void Chakram.")
+                .define("weapons", true);
+        ROBES = f.comment("The Brass Mage Robes armour set (Magister Circlet, robe, leggings and boots).")
+                .define("robes", true);
+        f.pop();
+        f.comment("Crossovers with other mods. Each one only runs when its mod is installed and its switch is on.").push("compat");
+        COMPAT_BASES = f.comment("Thaumaturgic Bases: thauminite Source jar, relay and spell turret, the casting bracelet, gun frames and node focus.")
+                .define("thaumaturgicbases", true);
+        COMPAT_TAINTED = f.comment("Tainted Magic: the Umbral Sourcelink and Shadowmetal Spell Katana.")
+                .define("taintedmagic", true);
+        COMPAT_EXPLORATION = f.comment("Thaumaturgic Exploration crossover effects.")
+                .define("thaumaturgicexploration", true);
+        COMPAT_TINKERER = f.comment("Thaumaturgic Tinkerer: Soul Siphon on mob jars, crop and enchanter hooks, and the Deep Reserve and Wellspring enchantments.")
+                .define("thaumaturgictinkerer", true);
+        COMPAT_JADE = f.comment("Jade tooltips for the machines.")
+                .define("jade", true);
+        COMPAT_JEI = f.comment("JEI ingredient aliases.")
+                .define("jei", true);
+        f.pop();
+        FEATURES_SPEC = f.build();
+
         ModConfigSpec.Builder b = new ModConfigSpec.Builder();
 
         b.push("progression");

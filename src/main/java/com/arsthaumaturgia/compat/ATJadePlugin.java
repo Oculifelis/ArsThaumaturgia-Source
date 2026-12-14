@@ -20,6 +20,7 @@ public class ATJadePlugin implements IWailaPlugin {
 
     @Override
     public void register(IWailaCommonRegistration registration) {
+        if (!com.arsthaumaturgia.config.ATFeatures.COMPAT_JADE.on() || !com.arsthaumaturgia.config.ATFeatures.MACHINES.on()) return;
         registration.registerBlockDataProvider(ServerProvider.INSTANCE, AurelianSourcelinkBlockEntity.class);
         registration.registerBlockDataProvider(ServerProvider.INSTANCE, EssentiaSourcelinkBlockEntity.class);
         registration.registerBlockDataProvider(ServerProvider.INSTANCE, PrismaticVisCondenserBlockEntity.class);
@@ -30,6 +31,7 @@ public class ATJadePlugin implements IWailaPlugin {
 
     @Override
     public void registerClient(IWailaClientRegistration registration) {
+        if (!com.arsthaumaturgia.config.ATFeatures.COMPAT_JADE.on() || !com.arsthaumaturgia.config.ATFeatures.MACHINES.on()) return;
         registration.registerBlockComponent(ClientProvider.INSTANCE, AurelianSourcelinkBlock.class);
         registration.registerBlockComponent(ClientProvider.INSTANCE, EssentiaSourcelinkBlock.class);
         registration.registerBlockComponent(ClientProvider.INSTANCE, PrismaticVisCondenserBlock.class);

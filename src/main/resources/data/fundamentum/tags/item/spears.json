@@ -1,1 +1,8 @@
-{"values":["ars_thaumaturgia:sourcewood_lance"]}
+{
+  "values": [
+    {
+      "id": "ars_thaumaturgia:sourcewood_lance",
+      "required": false
+    }
+  ]
+}

@@ -22,7 +22,7 @@ public final class ArsBlockHooks {
     /** Containment Jar tick: the Soul Siphon runs only when Thaumic Tinkerer is installed. */
     public static void mobJarTick(com.hollingsworth.arsnouveau.common.block.tile.MobJarTile jar) {
         if (jar.getLevel() == null || jar.getLevel().isClientSide) return;
-        if (!com.arsthaumaturgia.compat.OptionalCompat.loaded(com.arsthaumaturgia.compat.OptionalCompat.TINKERER)) return;
+        if (!com.arsthaumaturgia.compat.OptionalCompat.active(com.arsthaumaturgia.compat.OptionalCompat.TINKERER)) return;
         com.arsthaumaturgia.compat.tinkerer.SoulSiphon.tick(jar);
     }
 

@@ -1,4 +1,10 @@
 {
+  "neoforge:conditions": [
+    {
+      "type": "ars_thaumaturgia:feature",
+      "feature": "machines"
+    }
+  ],
   "type": "thaumaturge:arcane_workbench_shaped",
   "pattern": [
     "BGB",

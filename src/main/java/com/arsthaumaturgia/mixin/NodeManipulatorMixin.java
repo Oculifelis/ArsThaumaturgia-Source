@@ -21,6 +21,7 @@ public abstract class NodeManipulatorMixin {
     @Inject(method = "finish", at = @At("HEAD"), require = 0)
     private void ars_thaumaturgia$markSourcebloom(CallbackInfo ci) {
         if (focus == null || focus.isEmpty()) return;
+        if (!com.arsthaumaturgia.compat.OptionalCompat.active(com.arsthaumaturgia.compat.OptionalCompat.BASES)) return;
         ResourceLocation id = com.arsthaumaturgia.compat.bases.BasesCompat.focusId(focus);
         if (id == null || !id.equals(com.arsthaumaturgia.ArsThaumaturgia.id("sourcebloom"))) return;
         BlockEntity self = (BlockEntity) (Object) this;

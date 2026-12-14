@@ -1,13 +1,34 @@
 {
   "replace": false,
   "values": [
-    "ars_thaumaturgia:aurelian_sourcelink",
-    "ars_thaumaturgia:essentia_sourcelink",
-    "ars_thaumaturgia:prismatic_vis_condenser",
-    "ars_thaumaturgia:hex_prismatic_vis_condenser",
-    "ars_thaumaturgia:source_stabilizer_pylon",
-    "ars_thaumaturgia:source_scribing_prism",
-    "ars_thaumaturgia:thaumic_spell_prism",
+    {
+      "id": "ars_thaumaturgia:aurelian_sourcelink",
+      "required": false
+    },
+    {
+      "id": "ars_thaumaturgia:essentia_sourcelink",
+      "required": false
+    },
+    {
+      "id": "ars_thaumaturgia:prismatic_vis_condenser",
+      "required": false
+    },
+    {
+      "id": "ars_thaumaturgia:hex_prismatic_vis_condenser",
+      "required": false
+    },
+    {
+      "id": "ars_thaumaturgia:source_stabilizer_pylon",
+      "required": false
+    },
+    {
+      "id": "ars_thaumaturgia:source_scribing_prism",
+      "required": false
+    },
+    {
+      "id": "ars_thaumaturgia:thaumic_spell_prism",
+      "required": false
+    },
     "ars_thaumaturgia:budding_aer_crystal",
     "ars_thaumaturgia:budding_ignis_crystal",
     "ars_thaumaturgia:budding_aqua_crystal",

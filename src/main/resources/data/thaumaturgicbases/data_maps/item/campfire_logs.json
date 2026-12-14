@@ -3,6 +3,10 @@
     {
       "type": "neoforge:mod_loaded",
       "modid": "thaumaturgicbases"
+    },
+    {
+      "type": "ars_thaumaturgia:feature",
+      "feature": "compat_thaumaturgicbases"
     }
   ],
   "replace": false,

@@ -4,6 +4,12 @@ import com.arsthaumaturgia.block.WorkbenchVisBridge;
 import com.arsthaumaturgia.compat.ATDocumentation;
 import com.arsthaumaturgia.compat.ATEvents;
 import com.arsthaumaturgia.config.ATConfig;
+import com.arsthaumaturgia.config.ATFeatures;
+import com.arsthaumaturgia.config.FeatureCondition;
+import com.mojang.serialization.MapCodec;
+import net.neoforged.neoforge.common.conditions.ICondition;
+import net.neoforged.neoforge.registries.DeferredRegister;
+import net.neoforged.neoforge.registries.NeoForgeRegistries;
 import com.arsthaumaturgia.critter.CritterEvents;
 import com.arsthaumaturgia.critter.CritterJarBehaviors;
 import com.arsthaumaturgia.critter.EssentiaCourierBehavior;
@@ -40,19 +46,26 @@ import org.slf4j.LoggerFactory;
 public class ArsThaumaturgia {
     public static final String MODID = "ars_thaumaturgia";
     public static final Logger LOGGER = LoggerFactory.getLogger("ArsThaumaturgia");
+    private static final DeferredRegister<MapCodec<? extends ICondition>> CONDITIONS =
+            DeferredRegister.create(NeoForgeRegistries.Keys.CONDITION_CODECS, MODID);
 
     public ArsThaumaturgia(IEventBus modBus, ModContainer container) {
+        container.registerConfig(ModConfig.Type.STARTUP, ATConfig.FEATURES_SPEC, ATConfig.FEATURES_FILE);
         container.registerConfig(ModConfig.Type.SERVER, ATConfig.SERVER_SPEC);
+        CONDITIONS.register("feature", () -> FeatureCondition.CODEC);
+        CONDITIONS.register(modBus);
 
         ATDataTables.bootstrap();
         ATRegistry.register(modBus);
         com.arsthaumaturgia.worldgen.ATWorldgen.register(modBus);
-        ATGlyphs.registerAll();
+        if (ATFeatures.GLYPHS.on()) {
+            ATGlyphs.registerAll();
+            com.arsthaumaturgia.glyph.EffectSummonWisp.init(NeoForge.EVENT_BUS);
+        }
         ATPerks.registerAll();
-        com.arsthaumaturgia.ritual.ATRituals.registerAll();
-        com.arsthaumaturgia.weapon.ATWeapons.init(NeoForge.EVENT_BUS);
+        if (ATFeatures.RITUALS.on()) com.arsthaumaturgia.ritual.ATRituals.registerAll();
+        if (ATFeatures.WEAPONS.on()) com.arsthaumaturgia.weapon.ATWeapons.init(NeoForge.EVENT_BUS);
         com.arsthaumaturgia.spell.GlyphEchoBehavior.init(NeoForge.EVENT_BUS);
-        com.arsthaumaturgia.glyph.EffectSummonWisp.init(NeoForge.EVENT_BUS);
         ATCritterTables.bootstrap();
         com.arsthaumaturgia.data.ATGolemTables.bootstrap();
         com.arsthaumaturgia.data.ATCrossoverTables.bootstrap();
@@ -86,6 +99,8 @@ public class ArsThaumaturgia {
     }
 
     private void registerCapabilities(RegisterCapabilitiesEvent event) {
+        event.registerBlockEntity(EssentiaCapabilities.TRANSPORT, BlockRegistry.MOB_JAR_TILE.get(), (be, dir) -> SlimeJarEssentia.of(be));
+        if (!ATFeatures.MACHINES.on()) return;
         event.registerBlockEntity(CapabilityRegistry.SOURCE_CAPABILITY, ATRegistry.AURELIAN_SOURCELINK_BE.get(), (be, dir) -> be.getSourceStorage());
         event.registerBlockEntity(CapabilityRegistry.SOURCE_CAPABILITY, ATRegistry.ESSENTIA_SOURCELINK_BE.get(), (be, dir) -> be.getSourceStorage());
         event.registerBlockEntity(CapabilityRegistry.SOURCE_CAPABILITY, ATRegistry.PRISMATIC_VIS_CONDENSER_BE.get(), (be, dir) -> be.getSourceStorage());
@@ -94,7 +109,6 @@ public class ArsThaumaturgia {
 
         event.registerBlockEntity(EssentiaCapabilities.TRANSPORT, ATRegistry.ESSENTIA_SOURCELINK_BE.get(), (be, dir) -> be);
         event.registerBlockEntity(EssentiaCapabilities.TRANSPORT, ATRegistry.THAUMIC_SPELL_PRISM_BE.get(), (be, dir) -> be);
-        event.registerBlockEntity(EssentiaCapabilities.TRANSPORT, BlockRegistry.MOB_JAR_TILE.get(), (be, dir) -> SlimeJarEssentia.of(be));
         event.registerBlockEntity(VisRelayCapabilities.SOURCE, ATRegistry.PRISMATIC_VIS_CONDENSER_BE.get(), (be, ctx) -> be);
     }
 

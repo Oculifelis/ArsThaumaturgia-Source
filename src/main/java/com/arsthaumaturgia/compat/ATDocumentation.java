@@ -20,12 +20,12 @@ public final class ATDocumentation {
                 DocumentationRegistry.GETTING_STARTED,
                 new DocEntryBuilder(ArsThaumaturgia.MODID, DocumentationRegistry.GETTING_STARTED, "overview", ArsThaumaturgia.id("doc_overview"))
                         .withTitle(Component.translatable("ars_nouveau.page.ars_thaumaturgia.overview.title"))
-                        .withIcon(ATRegistry.PRISMATIC_VIS_CONDENSER_ITEM.get())
+                        .withIcon(ATRegistry.SOURCE_FOCUS_ARCHMAGE.get())
                         .withTextPage(Component.translatable("ars_nouveau.page.ars_thaumaturgia.overview.text"))
                         .build()
         );
 
-        DocumentationRegistry.registerEntry(
+        if (com.arsthaumaturgia.config.ATFeatures.MACHINES.on()) DocumentationRegistry.registerEntry(
                 DocumentationRegistry.SOURCE,
                 new DocEntryBuilder(ArsThaumaturgia.MODID, DocumentationRegistry.SOURCE, "thaumic_sourcelinks", ArsThaumaturgia.id("doc_sourcelinks"))
                         .withTitle(Component.translatable("ars_nouveau.page.ars_thaumaturgia.sourcelinks.title"))
@@ -43,11 +43,10 @@ public final class ATDocumentation {
                         .withIcon(BlockRegistry.SOURCE_JAR.get().asItem())
                         .withTextPage(Component.translatable("ars_nouveau.page.ars_thaumaturgia.infusion_source.text"))
                         .addConnectedSearch(ATRegistry.WAND_ROD_SOURCEWOOD.get())
-                        .addConnectedSearch(ATRegistry.HEX_PRISM_UPGRADE.get())
                         .build()
         );
 
-        DocumentationRegistry.registerEntry(
+        if (com.arsthaumaturgia.config.ATFeatures.MACHINES.on()) DocumentationRegistry.registerEntry(
                 DocumentationRegistry.SOURCE,
                 new DocEntryBuilder(ArsThaumaturgia.MODID, DocumentationRegistry.SOURCE, "vis_condenser", ArsThaumaturgia.id("doc_condenser"))
                         .withTitle(Component.translatable("ars_nouveau.page.ars_thaumaturgia.condenser.title"))
@@ -58,7 +57,7 @@ public final class ATDocumentation {
                         .build()
         );
 
-        DocumentationRegistry.registerEntry(
+        if (com.arsthaumaturgia.config.ATFeatures.MACHINES.on()) DocumentationRegistry.registerEntry(
                 DocumentationRegistry.ENCHANTING,
                 new DocEntryBuilder(ArsThaumaturgia.MODID, DocumentationRegistry.ENCHANTING, "stabilizer_and_prism", ArsThaumaturgia.id("doc_stabilizer"))
                         .withTitle(Component.translatable("ars_nouveau.page.ars_thaumaturgia.stabilizer.title"))
@@ -68,18 +67,15 @@ public final class ATDocumentation {
                         .build()
         );
 
-        DocumentationRegistry.registerEntry(
-                DocumentationRegistry.SPELL_CASTING,
-                new DocEntryBuilder(ArsThaumaturgia.MODID, DocumentationRegistry.SPELL_CASTING, "source_foci", ArsThaumaturgia.id("doc_source_foci"))
+        DocEntryBuilder foci = new DocEntryBuilder(ArsThaumaturgia.MODID, DocumentationRegistry.SPELL_CASTING, "source_foci", ArsThaumaturgia.id("doc_source_foci"))
                         .withTitle(Component.translatable("ars_nouveau.page.ars_thaumaturgia.source_foci.title"))
                         .withIcon(ATRegistry.SOURCE_FOCUS_ARCHMAGE.get())
                         .withTextPage(Component.translatable("ars_nouveau.page.ars_thaumaturgia.source_foci.text"))
                         .addConnectedSearch(ATRegistry.SOURCE_FOCUS_NOVICE.get())
                         .addConnectedSearch(ATRegistry.SOURCE_FOCUS_ADEPT.get())
-                        .addConnectedSearch(ATRegistry.SOURCE_FOCUS_ARCHMAGE.get())
-                        .addConnectedSearch(ATRegistry.THAUMIC_SPELL_PRISM_ITEM.get())
-                        .build()
-        );
+                        .addConnectedSearch(ATRegistry.SOURCE_FOCUS_ARCHMAGE.get());
+        if (com.arsthaumaturgia.config.ATFeatures.MACHINES.on()) foci.addConnectedSearch(ATRegistry.THAUMIC_SPELL_PRISM_ITEM.get());
+        DocumentationRegistry.registerEntry(DocumentationRegistry.SPELL_CASTING, foci.build());
 
         DocumentationRegistry.registerEntry(
                 DocumentationRegistry.ARMOR,
@@ -89,6 +85,18 @@ public final class ATDocumentation {
                         .withTextPage(Component.translatable("ars_nouveau.page.ars_thaumaturgia.threads.text"))
                         .addConnectedSearch(ATRegistry.RING_DUAL_RESONANCE.get())
                         .addConnectedSearch(ATRegistry.WAND_ROD_SOURCEWOOD.get())
+                        .build()
+        );
+        if (com.arsthaumaturgia.config.ATFeatures.ROBES.on()) DocumentationRegistry.registerEntry(
+                DocumentationRegistry.ARMOR,
+                new DocEntryBuilder(ArsThaumaturgia.MODID, DocumentationRegistry.ARMOR, "brass_mage_robes", ArsThaumaturgia.id("doc_brass_mage_robes"))
+                        .withTitle(Component.translatable("ars_nouveau.page.ars_thaumaturgia.brass_mage_robes.title"))
+                        .withIcon(ATRegistry.BRASS_MAGE_CIRCLET.get())
+                        .withTextPage(Component.translatable("ars_nouveau.page.ars_thaumaturgia.brass_mage_robes.text"))
+                        .addConnectedSearch(ATRegistry.BRASS_MAGE_CIRCLET.get())
+                        .addConnectedSearch(ATRegistry.BRASS_MAGE_ROBE.get())
+                        .addConnectedSearch(ATRegistry.BRASS_MAGE_LEGGINGS.get())
+                        .addConnectedSearch(ATRegistry.BRASS_MAGE_BOOTS.get())
                         .build()
         );
         DocumentationRegistry.registerEntry(

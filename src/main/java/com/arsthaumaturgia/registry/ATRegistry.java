@@ -1,6 +1,7 @@
 package com.arsthaumaturgia.registry;
 
 import com.arsthaumaturgia.ArsThaumaturgia;
+import com.arsthaumaturgia.config.ATFeatures;
 import com.arsthaumaturgia.block.*;
 import com.arsthaumaturgia.item.*;
 import com.arsthaumaturgia.spell.*;
@@ -38,6 +39,8 @@ public final class ATRegistry {
     public static final DeferredRegister.Items ITEMS = DeferredRegister.createItems(ArsThaumaturgia.MODID);
     public static final DeferredRegister<BlockEntityType<?>> BLOCK_ENTITIES = DeferredRegister.create(Registries.BLOCK_ENTITY_TYPE, ArsThaumaturgia.MODID);
     public static final DeferredRegister<CreativeModeTab> TABS = DeferredRegister.create(Registries.CREATIVE_MODE_TAB, ArsThaumaturgia.MODID);
+    public static final DeferredRegister<net.minecraft.world.item.ArmorMaterial> ARMOR_MATERIALS =
+            DeferredRegister.create(Registries.ARMOR_MATERIAL, ArsThaumaturgia.MODID);
     public static final DeferredRegister.DataComponents DATA_COMPONENTS = DeferredRegister.createDataComponents(Registries.DATA_COMPONENT_TYPE, ArsThaumaturgia.MODID);
 
     public static final DeferredRegister<SpellBehaviorType<?>> SPELL_BEHAVIORS =
@@ -46,6 +49,24 @@ public final class ATRegistry {
             DeferredRegister.create(WandRod.REGISTRY_KEY, ArsThaumaturgia.MODID);
     public static final DeferredRegister<WandCap> WAND_CAPS =
             DeferredRegister.create(WandCap.REGISTRY_KEY, ArsThaumaturgia.MODID);
+
+    // --- Feature-gated registration: a switched-off group leaves an unbound holder (isBound() is false) ---
+
+    private static <B extends net.minecraft.world.level.block.Block> DeferredBlock<B> block(ATFeatures group, String name, Supplier<B> factory) {
+        return group.on() ? BLOCKS.register(name, factory) : DeferredBlock.createBlock(ArsThaumaturgia.id(name));
+    }
+
+    private static <I extends Item> DeferredItem<I> item(ATFeatures group, String name, Supplier<I> factory) {
+        return group.on() ? ITEMS.register(name, factory) : DeferredItem.createItem(ArsThaumaturgia.id(name));
+    }
+
+    private static <T extends BlockEntityType<?>> DeferredHolder<BlockEntityType<?>, T> blockEntity(ATFeatures group, String name, Supplier<T> factory) {
+        return group.on() ? BLOCK_ENTITIES.register(name, factory) : DeferredHolder.create(Registries.BLOCK_ENTITY_TYPE, ArsThaumaturgia.id(name));
+    }
+
+    private static void accept(CreativeModeTab.Output output, DeferredItem<? extends Item> item) {
+        if (item.isBound()) output.accept(item.get());
+    }
 
     // --- Data Components ---
 
@@ -123,53 +144,53 @@ public final class ATRegistry {
     // --- Blocks ---
 
     public static final DeferredBlock<AurelianSourcelinkBlock> AURELIAN_SOURCELINK =
-            BLOCKS.register("aurelian_sourcelink", () -> new AurelianSourcelinkBlock(arcaneBrassProps()));
+            block(ATFeatures.MACHINES, "aurelian_sourcelink", () -> new AurelianSourcelinkBlock(arcaneBrassProps()));
 
     public static final DeferredBlock<EssentiaSourcelinkBlock> ESSENTIA_SOURCELINK =
-            BLOCKS.register("essentia_sourcelink", () -> new EssentiaSourcelinkBlock(arcaneBrassProps()));
+            block(ATFeatures.MACHINES, "essentia_sourcelink", () -> new EssentiaSourcelinkBlock(arcaneBrassProps()));
 
     public static final DeferredBlock<PrismaticVisCondenserBlock> PRISMATIC_VIS_CONDENSER =
-            BLOCKS.register("prismatic_vis_condenser", () -> new PrismaticVisCondenserBlock(false, arcaneBrassProps()));
+            block(ATFeatures.MACHINES, "prismatic_vis_condenser", () -> new PrismaticVisCondenserBlock(false, arcaneBrassProps()));
 
     public static final DeferredBlock<PrismaticVisCondenserBlock> HEX_PRISMATIC_VIS_CONDENSER =
-            BLOCKS.register("hex_prismatic_vis_condenser", () -> new PrismaticVisCondenserBlock(true, arcaneBrassProps().lightLevel(s -> 9)));
+            block(ATFeatures.MACHINES, "hex_prismatic_vis_condenser", () -> new PrismaticVisCondenserBlock(true, arcaneBrassProps().lightLevel(s -> 9)));
 
     public static final DeferredBlock<SourceStabilizerPylonBlock> SOURCE_STABILIZER_PYLON =
-            BLOCKS.register("source_stabilizer_pylon", () -> new SourceStabilizerPylonBlock(arcaneBrassProps()));
+            block(ATFeatures.MACHINES, "source_stabilizer_pylon", () -> new SourceStabilizerPylonBlock(arcaneBrassProps()));
 
     public static final DeferredBlock<SourceScribingPrismBlock> SOURCE_SCRIBING_PRISM =
-            BLOCKS.register("source_scribing_prism", () -> new SourceScribingPrismBlock(arcaneBrassProps().noOcclusion().strength(1.5f, 4.0f)));
+            block(ATFeatures.MACHINES, "source_scribing_prism", () -> new SourceScribingPrismBlock(arcaneBrassProps().noOcclusion().strength(1.5f, 4.0f)));
 
     public static final DeferredBlock<ThaumicSpellPrismBlock> THAUMIC_SPELL_PRISM =
-            BLOCKS.register("thaumic_spell_prism", () -> new ThaumicSpellPrismBlock(arcaneBrassProps().lightLevel(s -> 8)));
+            block(ATFeatures.MACHINES, "thaumic_spell_prism", () -> new ThaumicSpellPrismBlock(arcaneBrassProps().lightLevel(s -> 8)));
 
     // --- Block Items ---
 
     public static final DeferredItem<Item> AURELIAN_SOURCELINK_ITEM =
-            ITEMS.register("aurelian_sourcelink", () -> new ATTooltipBlockItem(AURELIAN_SOURCELINK.get(), new Item.Properties(), "tooltip.ars_thaumaturgia.aurelian_sourcelink"));
+            item(ATFeatures.MACHINES, "aurelian_sourcelink", () -> new ATTooltipBlockItem(AURELIAN_SOURCELINK.get(), new Item.Properties(), "tooltip.ars_thaumaturgia.aurelian_sourcelink"));
 
     public static final DeferredItem<Item> ESSENTIA_SOURCELINK_ITEM =
-            ITEMS.register("essentia_sourcelink", () -> new ATTooltipBlockItem(ESSENTIA_SOURCELINK.get(), new Item.Properties(), "tooltip.ars_thaumaturgia.essentia_sourcelink"));
+            item(ATFeatures.MACHINES, "essentia_sourcelink", () -> new ATTooltipBlockItem(ESSENTIA_SOURCELINK.get(), new Item.Properties(), "tooltip.ars_thaumaturgia.essentia_sourcelink"));
 
     public static final DeferredItem<Item> PRISMATIC_VIS_CONDENSER_ITEM =
-            ITEMS.register("prismatic_vis_condenser", () -> new ATTooltipBlockItem(PRISMATIC_VIS_CONDENSER.get(), new Item.Properties(), "tooltip.ars_thaumaturgia.prismatic_vis_condenser"));
+            item(ATFeatures.MACHINES, "prismatic_vis_condenser", () -> new ATTooltipBlockItem(PRISMATIC_VIS_CONDENSER.get(), new Item.Properties(), "tooltip.ars_thaumaturgia.prismatic_vis_condenser"));
 
     public static final DeferredItem<Item> HEX_PRISMATIC_VIS_CONDENSER_ITEM =
-            ITEMS.register("hex_prismatic_vis_condenser", () -> new ATTooltipBlockItem(HEX_PRISMATIC_VIS_CONDENSER.get(), new Item.Properties().rarity(Rarity.UNCOMMON), "tooltip.ars_thaumaturgia.hex_prismatic_vis_condenser"));
+            item(ATFeatures.MACHINES, "hex_prismatic_vis_condenser", () -> new ATTooltipBlockItem(HEX_PRISMATIC_VIS_CONDENSER.get(), new Item.Properties().rarity(Rarity.UNCOMMON), "tooltip.ars_thaumaturgia.hex_prismatic_vis_condenser"));
 
     public static final DeferredItem<Item> SOURCE_STABILIZER_PYLON_ITEM =
-            ITEMS.register("source_stabilizer_pylon", () -> new ATTooltipBlockItem(SOURCE_STABILIZER_PYLON.get(), new Item.Properties(), "tooltip.ars_thaumaturgia.source_stabilizer_pylon"));
+            item(ATFeatures.MACHINES, "source_stabilizer_pylon", () -> new ATTooltipBlockItem(SOURCE_STABILIZER_PYLON.get(), new Item.Properties(), "tooltip.ars_thaumaturgia.source_stabilizer_pylon"));
 
     public static final DeferredItem<Item> SOURCE_SCRIBING_PRISM_ITEM =
-            ITEMS.register("source_scribing_prism", () -> new ATTooltipBlockItem(SOURCE_SCRIBING_PRISM.get(), new Item.Properties(), "tooltip.ars_thaumaturgia.source_scribing_prism"));
+            item(ATFeatures.MACHINES, "source_scribing_prism", () -> new ATTooltipBlockItem(SOURCE_SCRIBING_PRISM.get(), new Item.Properties(), "tooltip.ars_thaumaturgia.source_scribing_prism"));
 
     public static final DeferredItem<Item> THAUMIC_SPELL_PRISM_ITEM =
-            ITEMS.register("thaumic_spell_prism", () -> new ATTooltipBlockItem(THAUMIC_SPELL_PRISM.get(), new Item.Properties().rarity(Rarity.UNCOMMON), "tooltip.ars_thaumaturgia.thaumic_spell_prism"));
+            item(ATFeatures.MACHINES, "thaumic_spell_prism", () -> new ATTooltipBlockItem(THAUMIC_SPELL_PRISM.get(), new Item.Properties().rarity(Rarity.UNCOMMON), "tooltip.ars_thaumaturgia.thaumic_spell_prism"));
 
     // --- 0.1 & 0.2 Items ---
 
     public static final DeferredItem<HexPrismUpgradeItem> HEX_PRISM_UPGRADE =
-            ITEMS.register("hex_prism_upgrade", () -> new HexPrismUpgradeItem(new Item.Properties().rarity(Rarity.UNCOMMON)));
+            item(ATFeatures.MACHINES, "hex_prism_upgrade", () -> new HexPrismUpgradeItem(new Item.Properties().rarity(Rarity.UNCOMMON)));
 
     public static final DeferredItem<SourceFocusItem> SOURCE_FOCUS_NOVICE =
             ITEMS.register("source_focus_novice", () -> new SourceFocusItem(1, new Item.Properties()));
@@ -204,37 +225,66 @@ public final class ATRegistry {
 
     // --- Weapons (Fundamentum whip, spear and thrown types) ---
     public static final DeferredItem<com.arsthaumaturgia.weapon.SpellWhipItem> SPELL_WHIP =
-            ITEMS.register("spell_whip", () -> new com.arsthaumaturgia.weapon.SpellWhipItem(new Item.Properties().stacksTo(1).rarity(Rarity.UNCOMMON)));
+            item(ATFeatures.WEAPONS, "spell_whip", () -> new com.arsthaumaturgia.weapon.SpellWhipItem(new Item.Properties().stacksTo(1).rarity(Rarity.UNCOMMON)));
     public static final DeferredItem<com.arsthaumaturgia.weapon.SourcewoodLanceItem> SOURCEWOOD_LANCE =
-            ITEMS.register("sourcewood_lance", () -> new com.arsthaumaturgia.weapon.SourcewoodLanceItem(new Item.Properties()
+            item(ATFeatures.WEAPONS, "sourcewood_lance", () -> new com.arsthaumaturgia.weapon.SourcewoodLanceItem(new Item.Properties()
                     .durability(500).rarity(Rarity.UNCOMMON).attributes(net.minecraft.world.item.TridentItem.createAttributes())));
     public static final DeferredItem<com.arsthaumaturgia.weapon.VoidChakramItem> VOID_CHAKRAM =
-            ITEMS.register("void_chakram", () -> new com.arsthaumaturgia.weapon.VoidChakramItem(new Item.Properties()
+            item(ATFeatures.WEAPONS, "void_chakram", () -> new com.arsthaumaturgia.weapon.VoidChakramItem(new Item.Properties()
                     .durability(400).rarity(Rarity.UNCOMMON)));
+
+    // --- Brass Mage Robes (light tier, same defense as Ars Nouveau's apprentice robes; stats in the mage_robes table) ---
+    public static final DeferredHolder<net.minecraft.world.item.ArmorMaterial, net.minecraft.world.item.ArmorMaterial> BRASS_MAGE_MATERIAL =
+            ATFeatures.ROBES.on() ? ARMOR_MATERIALS.register("brass_mage", () -> new net.minecraft.world.item.ArmorMaterial(
+                    Map.of(net.minecraft.world.item.ArmorItem.Type.HELMET, 2,
+                            net.minecraft.world.item.ArmorItem.Type.CHESTPLATE, 5,
+                            net.minecraft.world.item.ArmorItem.Type.LEGGINGS, 4,
+                            net.minecraft.world.item.ArmorItem.Type.BOOTS, 1,
+                            net.minecraft.world.item.ArmorItem.Type.BODY, 4),
+                    30,
+                    net.minecraft.sounds.SoundEvents.ARMOR_EQUIP_LEATHER,
+                    () -> net.minecraft.world.item.crafting.Ingredient.of(net.minecraft.core.registries.BuiltInRegistries.ITEM.get(
+                            net.minecraft.resources.ResourceLocation.parse("ars_nouveau:magebloom_fiber"))),
+                    java.util.List.of(new net.minecraft.world.item.ArmorMaterial.Layer(ArsThaumaturgia.id("brass_mage"))),
+                    0.0f, 0.0f))
+            : DeferredHolder.create(Registries.ARMOR_MATERIAL, ArsThaumaturgia.id("brass_mage"));
+
+    public static final DeferredItem<BrassMageRobeItem> BRASS_MAGE_CIRCLET = item(ATFeatures.ROBES, "brass_mage_circlet", () -> new BrassMageRobeItem(
+            BRASS_MAGE_MATERIAL, net.minecraft.world.item.ArmorItem.Type.HELMET,
+            new Item.Properties().durability(net.minecraft.world.item.ArmorItem.Type.HELMET.getDurability(15)).rarity(Rarity.UNCOMMON)));
+    public static final DeferredItem<BrassMageRobeItem> BRASS_MAGE_ROBE = item(ATFeatures.ROBES, "brass_mage_robe", () -> new BrassMageRobeItem(
+            BRASS_MAGE_MATERIAL, net.minecraft.world.item.ArmorItem.Type.CHESTPLATE,
+            new Item.Properties().durability(net.minecraft.world.item.ArmorItem.Type.CHESTPLATE.getDurability(15)).rarity(Rarity.UNCOMMON)));
+    public static final DeferredItem<BrassMageRobeItem> BRASS_MAGE_LEGGINGS = item(ATFeatures.ROBES, "brass_mage_leggings", () -> new BrassMageRobeItem(
+            BRASS_MAGE_MATERIAL, net.minecraft.world.item.ArmorItem.Type.LEGGINGS,
+            new Item.Properties().durability(net.minecraft.world.item.ArmorItem.Type.LEGGINGS.getDurability(15)).rarity(Rarity.UNCOMMON)));
+    public static final DeferredItem<BrassMageRobeItem> BRASS_MAGE_BOOTS = item(ATFeatures.ROBES, "brass_mage_boots", () -> new BrassMageRobeItem(
+            BRASS_MAGE_MATERIAL, net.minecraft.world.item.ArmorItem.Type.BOOTS,
+            new Item.Properties().durability(net.minecraft.world.item.ArmorItem.Type.BOOTS.getDurability(15)).rarity(Rarity.UNCOMMON)));
 
     // --- Block Entities ---
 
     public static final Supplier<BlockEntityType<AurelianSourcelinkBlockEntity>> AURELIAN_SOURCELINK_BE =
-            BLOCK_ENTITIES.register("aurelian_sourcelink", () -> BlockEntityType.Builder.of(AurelianSourcelinkBlockEntity::new, AURELIAN_SOURCELINK.get()).build(null));
+            blockEntity(ATFeatures.MACHINES, "aurelian_sourcelink", () -> BlockEntityType.Builder.of(AurelianSourcelinkBlockEntity::new, AURELIAN_SOURCELINK.get()).build(null));
 
     public static final Supplier<BlockEntityType<EssentiaSourcelinkBlockEntity>> ESSENTIA_SOURCELINK_BE =
-            BLOCK_ENTITIES.register("essentia_sourcelink", () -> BlockEntityType.Builder.of(EssentiaSourcelinkBlockEntity::new, ESSENTIA_SOURCELINK.get()).build(null));
+            blockEntity(ATFeatures.MACHINES, "essentia_sourcelink", () -> BlockEntityType.Builder.of(EssentiaSourcelinkBlockEntity::new, ESSENTIA_SOURCELINK.get()).build(null));
 
     public static final Supplier<BlockEntityType<PrismaticVisCondenserBlockEntity>> PRISMATIC_VIS_CONDENSER_BE =
-            BLOCK_ENTITIES.register("prismatic_vis_condenser", () -> BlockEntityType.Builder.of(
+            blockEntity(ATFeatures.MACHINES, "prismatic_vis_condenser", () -> BlockEntityType.Builder.of(
                     PrismaticVisCondenserBlockEntity::new,
                     PRISMATIC_VIS_CONDENSER.get(),
                     HEX_PRISMATIC_VIS_CONDENSER.get()
             ).build(null));
 
     public static final Supplier<BlockEntityType<SourceStabilizerPylonBlockEntity>> SOURCE_STABILIZER_PYLON_BE =
-            BLOCK_ENTITIES.register("source_stabilizer_pylon", () -> BlockEntityType.Builder.of(SourceStabilizerPylonBlockEntity::new, SOURCE_STABILIZER_PYLON.get()).build(null));
+            blockEntity(ATFeatures.MACHINES, "source_stabilizer_pylon", () -> BlockEntityType.Builder.of(SourceStabilizerPylonBlockEntity::new, SOURCE_STABILIZER_PYLON.get()).build(null));
 
     public static final Supplier<BlockEntityType<SourceScribingPrismBlockEntity>> SOURCE_SCRIBING_PRISM_BE =
-            BLOCK_ENTITIES.register("source_scribing_prism", () -> BlockEntityType.Builder.of(SourceScribingPrismBlockEntity::new, SOURCE_SCRIBING_PRISM.get()).build(null));
+            blockEntity(ATFeatures.MACHINES, "source_scribing_prism", () -> BlockEntityType.Builder.of(SourceScribingPrismBlockEntity::new, SOURCE_SCRIBING_PRISM.get()).build(null));
 
     public static final Supplier<BlockEntityType<ThaumicSpellPrismBlockEntity>> THAUMIC_SPELL_PRISM_BE =
-            BLOCK_ENTITIES.register("thaumic_spell_prism", () -> BlockEntityType.Builder.of(ThaumicSpellPrismBlockEntity::new, THAUMIC_SPELL_PRISM.get()).build(null));
+            blockEntity(ATFeatures.MACHINES, "thaumic_spell_prism", () -> BlockEntityType.Builder.of(ThaumicSpellPrismBlockEntity::new, THAUMIC_SPELL_PRISM.get()).build(null));
 
     // --- Creative Tab ---
 
@@ -243,36 +293,41 @@ public final class ATRegistry {
                     .title(Component.translatable("itemGroup." + ArsThaumaturgia.MODID))
                     .icon(() -> new ItemStack(SOURCE_FOCUS_ARCHMAGE.get()))
                     .displayItems((params, output) -> {
-                        output.accept(AURELIAN_SOURCELINK_ITEM.get());
-                        output.accept(ESSENTIA_SOURCELINK_ITEM.get());
-                        output.accept(PRISMATIC_VIS_CONDENSER_ITEM.get());
-                        output.accept(HEX_PRISMATIC_VIS_CONDENSER_ITEM.get());
-                        output.accept(HEX_PRISM_UPGRADE.get());
-                        output.accept(SOURCE_STABILIZER_PYLON_ITEM.get());
-                        output.accept(SOURCE_SCRIBING_PRISM_ITEM.get());
-                        output.accept(THAUMIC_SPELL_PRISM_ITEM.get());
+                        accept(output, AURELIAN_SOURCELINK_ITEM);
+                        accept(output, ESSENTIA_SOURCELINK_ITEM);
+                        accept(output, PRISMATIC_VIS_CONDENSER_ITEM);
+                        accept(output, HEX_PRISMATIC_VIS_CONDENSER_ITEM);
+                        accept(output, HEX_PRISM_UPGRADE);
+                        accept(output, SOURCE_STABILIZER_PYLON_ITEM);
+                        accept(output, SOURCE_SCRIBING_PRISM_ITEM);
+                        accept(output, THAUMIC_SPELL_PRISM_ITEM);
 
-                        output.accept(SOURCE_FOCUS_NOVICE.get());
-                        output.accept(SOURCE_FOCUS_ADEPT.get());
-                        output.accept(SOURCE_FOCUS_ARCHMAGE.get());
+                        accept(output, SOURCE_FOCUS_NOVICE);
+                        accept(output, SOURCE_FOCUS_ADEPT);
+                        accept(output, SOURCE_FOCUS_ARCHMAGE);
 
-                        output.accept(WAND_ROD_BLAZING_ARCHWOOD.get());
-                        output.accept(WAND_ROD_CASCADING_ARCHWOOD.get());
-                        output.accept(WAND_ROD_FLOURISHING_ARCHWOOD.get());
-                        output.accept(WAND_ROD_VEXING_ARCHWOOD.get());
-                        output.accept(WAND_ROD_SOURCEWOOD.get());
-                        output.accept(STAFF_ROD_SOURCEWOOD.get());
-                        output.accept(WAND_CAP_SOURCE_GEM_INERT.get());
-                        output.accept(WAND_CAP_SOURCE_GEM.get());
-                        output.accept(RING_DUAL_RESONANCE.get());
-                        output.accept(SPELL_WHIP.get());
-                        output.accept(SOURCEWOOD_LANCE.get());
-                        output.accept(VOID_CHAKRAM.get());
+                        accept(output, WAND_ROD_BLAZING_ARCHWOOD);
+                        accept(output, WAND_ROD_CASCADING_ARCHWOOD);
+                        accept(output, WAND_ROD_FLOURISHING_ARCHWOOD);
+                        accept(output, WAND_ROD_VEXING_ARCHWOOD);
+                        accept(output, WAND_ROD_SOURCEWOOD);
+                        accept(output, STAFF_ROD_SOURCEWOOD);
+                        accept(output, WAND_CAP_SOURCE_GEM_INERT);
+                        accept(output, WAND_CAP_SOURCE_GEM);
+                        accept(output, RING_DUAL_RESONANCE);
+                        accept(output, SPELL_WHIP);
+                        accept(output, SOURCEWOOD_LANCE);
+                        accept(output, VOID_CHAKRAM);
+                        accept(output, BRASS_MAGE_CIRCLET);
+                        accept(output, BRASS_MAGE_ROBE);
+                        accept(output, BRASS_MAGE_LEGGINGS);
+                        accept(output, BRASS_MAGE_BOOTS);
                     })
                     .build()
     );
 
     public static void register(IEventBus modBus) {
+        ARMOR_MATERIALS.register(modBus);
         DATA_COMPONENTS.register(modBus);
         SPELL_BEHAVIORS.register(modBus);
         WAND_RODS.register(modBus);

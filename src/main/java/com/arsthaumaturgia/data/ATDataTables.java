@@ -37,6 +37,9 @@ public final class ATDataTables {
     /** What Infuse Aspect gives for an aspect: a mob effect (or none) and optional seconds of fire. */
     public record InfuseAspectEffect(ResourceLocation aspect, ResourceLocation effect, int durationTicks, int amplifier, int igniteSeconds) {}
 
+    /** Stats for one Brass Mage Robes piece: armour, toughness, Ars max mana and regen, and the spell cost discount. */
+    public record MageRobeStats(ResourceLocation item, int armor, float toughness, int maxMana, int manaRegen, int discount) {}
+
     public record PrismAspectEffect(ResourceLocation aspect, String effect, int durationTicks, int amplifier, float bonusDamage) {}
 
     public static final DataTable<AspectSourceValue> ASPECT_SOURCE_VALUES = DataTables
@@ -72,6 +75,48 @@ public final class ATDataTables {
             .keyField("recipe")
             .synced()
             .builtins(ATDataTables::defaultInfusionSource);
+
+    public static final DataTable<MageRobeStats> MAGE_ROBES = DataTables
+            .register(ArsThaumaturgia.id("mage_robes"), "ars_thaumaturgia/mage_robes", ATDataTables::decodeMageRobe)
+            .keyField("item")
+            .synced()
+            .builtins(ATDataTables::defaultMageRobes);
+
+    private static MageRobeStats decodeMageRobe(JsonObject obj) {
+        ResourceLocation item = ResourceLocation.parse(obj.get("item").getAsString());
+        int armor = obj.has("armor") ? Math.max(0, obj.get("armor").getAsInt()) : 0;
+        float toughness = obj.has("toughness") ? Math.max(0.0f, obj.get("toughness").getAsFloat()) : 0.0f;
+        int mana = obj.has("max_mana") ? Math.max(0, obj.get("max_mana").getAsInt()) : 0;
+        int regen = obj.has("mana_regen") ? Math.max(0, obj.get("mana_regen").getAsInt()) : 0;
+        int discount = obj.has("discount") ? Math.max(0, obj.get("discount").getAsInt()) : 0;
+        return new MageRobeStats(item, armor, toughness, mana, regen, discount);
+    }
+
+    /** Built-in stats, matching the JSON files shipped in data/ars_thaumaturgia/ars_thaumaturgia/mage_robes. */
+    private static Map<ResourceLocation, JsonObject> defaultMageRobes() {
+        Map<ResourceLocation, JsonObject> map = new HashMap<>();
+        putMageRobe(map, "brass_mage_circlet", 2);
+        putMageRobe(map, "brass_mage_robe", 5);
+        putMageRobe(map, "brass_mage_leggings", 4);
+        putMageRobe(map, "brass_mage_boots", 1);
+        return map;
+    }
+
+    private static void putMageRobe(Map<ResourceLocation, JsonObject> map, String item, int armor) {
+        ResourceLocation id = ArsThaumaturgia.id(item);
+        JsonObject o = new JsonObject();
+        o.addProperty("item", id.toString());
+        o.addProperty("armor", armor);
+        o.addProperty("toughness", 0);
+        o.addProperty("max_mana", 30);
+        o.addProperty("mana_regen", 1);
+        o.addProperty("discount", 2);
+        map.put(id, o);
+    }
+
+    public static MageRobeStats mageRobe(ResourceLocation itemId) {
+        return MAGE_ROBES.get(itemId);
+    }
 
     private static InfusionSourceCost decodeInfusionSource(JsonObject obj) {
         ResourceLocation recipe = ResourceLocation.parse(obj.get("recipe").getAsString());

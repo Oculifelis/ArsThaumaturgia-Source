@@ -1,0 +1,39 @@
+- Added the Brass Mage Robes, a light armor set that adds mana and lowers spell costs
+- Added config switches for machines, glyphs, rituals, weapons, robes and each compat module
+- Added an issue tracker link to the mod info
+
+- Added three tiers of Source Focus for casting Ars Nouveau spells from a Thaumaturge wand
+- Added focus affinities based on the strongest school in the bound Ars spell
+- Added ten Ars glyphs, including Flux Lance, Purify Aura, Infuse Aspect and Summon Wisp
+- Added the Prism Ray, Fey Snare, Source Bloom, Mana-Channel and Glyph Echo wand focus parts
+- Added Archwood and Sourcewood wand cores, a Sourcewood staff core and Source Gem caps
+- Added the Archwood Spell Whip, Sourcewood Lance and Void Chakram
+- Added four armor threads and the Ring of Dual Resonance
+- Added Boots of the Traveller that hold an Ars spell and cast it on a hard landing
+- Added Aurelian and Essentia Sourcelinks, the Prismatic Vis Condenser and its six-lens Hex upgrade
+- Added Source costs to some infusions, drawn from nearby Source Jars
+- Added Source Stabilizer Pylons for infusion and the Source Scribing Prism for research
+- Added the Thaumic Spell Prism to give Ars spell projectiles aspect effects
+- Added the Ritual of Flux Cleansing, Ritual of Warp Soothing and Ritual of Eldritch Scrying
+- Added Summon Animals ritual recipes for taint creatures and Crimson Cult members
+- Added candles that lower a Ritual Brazier's Source cost
+- Added Archwood Aura Groves around strong Aura Nodes in Archwood forests
+- Added Mob Jar jobs for five Thaumaturge creatures, seven Budding Vis Crystals and a Praecantatio cluster
+- Added Amber-Bearing Sand, Eldritch Gravel and Ancient Dust for the Alakarkinos to sift
+- Added Starbuncle essentia deliveries, Wixie Crucible Cap brewing, and Wisp and Pech familiars
+- Added Sourcewood golems, the Source Ferry seal, the Golem Mage Hat and the Drygmy Mask
+- Added Blazing, Cascading, Flourishing and Vexing Archwood golems, each with its own element and work
+- Added Sourcestone golems that ward off monster spawns while fed Source
+- Added the Sourcestone Bulwark guardian
+- Added the Kiln Keeper golem trait, the Ritual seal and the Reagent Core golem part
+- Added the Source and Flux elements and five elemental reactions
+- Added Thaumonomicon research, Ars Nouveau notebook entries and illustrated guides
+- Added Thauminite Source Jars, Relays and Spell Turrets with Thaumaturgic Bases
+- Added a Source Gem Casting Bracelet and a Sourcebloom Node Focus with Thaumaturgic Bases
+- Added three revolver frames with Thaumaturgic Bases
+- Added the Umbral Sourcelink and Shadowmetal Spell Katana with Tainted Thaumaturgy
+- Added Source through Transvector Interfaces and Infused Grain with Thaumaturgic Tinkerer
+- Added faster saplings on Infused Farmland and Soul Siphon jars with Thaumaturgic Tinkerer
+- Added spell books and Mage armor on the Osmotic Enchanter with Thaumaturgic Tinkerer
+- Added spells and thread slots on Meteor and Comet Boots with Thaumaturgic Exploration
+- Added Source from Everburn Urns with Thaumaturgic Exploration
