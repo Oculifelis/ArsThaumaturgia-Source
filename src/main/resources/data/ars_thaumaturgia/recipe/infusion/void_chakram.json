@@ -1,4 +1,10 @@
 {
+  "neoforge:conditions": [
+    {
+      "type": "ars_thaumaturgia:feature",
+      "feature": "weapons"
+    }
+  ],
   "type": "thaumaturge:infusion",
   "catalyst": {
     "item": "thaumaturge:ingot_void"

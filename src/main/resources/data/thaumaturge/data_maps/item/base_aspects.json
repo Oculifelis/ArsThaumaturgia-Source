@@ -730,122 +730,186 @@
         "amount": 16
       }
     ],
-    "ars_thaumaturgia:aurelian_sourcelink": [
-      {
-        "aspect": "thaumaturge:auram",
-        "amount": 16
-      },
-      {
-        "aspect": "thaumaturge:praecantatio",
-        "amount": 18
-      },
-      {
-        "aspect": "thaumaturge:potentia",
-        "amount": 12
-      }
-    ],
-    "ars_thaumaturgia:essentia_sourcelink": [
-      {
-        "aspect": "thaumaturge:alkimia",
-        "amount": 16
-      },
-      {
-        "aspect": "thaumaturge:praecantatio",
-        "amount": 16
-      },
-      {
-        "aspect": "thaumaturge:permutatio",
-        "amount": 10
-      }
-    ],
-    "ars_thaumaturgia:prismatic_vis_condenser": [
-      {
-        "aspect": "thaumaturge:vitreus",
-        "amount": 16
-      },
-      {
-        "aspect": "thaumaturge:praecantatio",
-        "amount": 20
-      },
-      {
-        "aspect": "thaumaturge:ordo",
-        "amount": 12
-      }
-    ],
-    "ars_thaumaturgia:hex_prismatic_vis_condenser": [
-      {
-        "aspect": "thaumaturge:vitreus",
-        "amount": 28
-      },
-      {
-        "aspect": "thaumaturge:praecantatio",
-        "amount": 36
-      },
-      {
-        "aspect": "thaumaturge:auram",
-        "amount": 20
-      },
-      {
-        "aspect": "thaumaturge:ordo",
-        "amount": 18
-      }
-    ],
-    "ars_thaumaturgia:source_stabilizer_pylon": [
-      {
-        "aspect": "thaumaturge:ordo",
-        "amount": 18
-      },
-      {
-        "aspect": "thaumaturge:praemunio",
-        "amount": 12
-      },
-      {
-        "aspect": "thaumaturge:praecantatio",
-        "amount": 14
-      }
-    ],
-    "ars_thaumaturgia:source_scribing_prism": [
-      {
-        "aspect": "thaumaturge:cognitio",
-        "amount": 16
-      },
-      {
-        "aspect": "thaumaturge:vitreus",
-        "amount": 10
-      },
-      {
-        "aspect": "thaumaturge:praecantatio",
-        "amount": 12
-      }
-    ],
-    "ars_thaumaturgia:hex_prism_upgrade": [
-      {
-        "aspect": "thaumaturge:desiderium",
-        "amount": 16
-      },
-      {
-        "aspect": "thaumaturge:praecantatio",
-        "amount": 20
-      },
-      {
-        "aspect": "thaumaturge:ordo",
-        "amount": 12
-      }
-    ],
-    "ars_thaumaturgia:thaumic_spell_prism": [
-      {
-        "aspect": "thaumaturge:vitreus",
-        "amount": 16
-      },
-      {
-        "aspect": "thaumaturge:permutatio",
-        "amount": 14
-      },
-      {
-        "aspect": "thaumaturge:praecantatio",
-        "amount": 18
-      }
-    ],
+    "ars_thaumaturgia:aurelian_sourcelink": {
+      "neoforge:conditions": [
+        {
+          "type": "ars_thaumaturgia:feature",
+          "feature": "machines"
+        }
+      ],
+      "neoforge:value": [
+        {
+          "aspect": "thaumaturge:auram",
+          "amount": 16
+        },
+        {
+          "aspect": "thaumaturge:praecantatio",
+          "amount": 18
+        },
+        {
+          "aspect": "thaumaturge:potentia",
+          "amount": 12
+        }
+      ]
+    },
+    "ars_thaumaturgia:essentia_sourcelink": {
+      "neoforge:conditions": [
+        {
+          "type": "ars_thaumaturgia:feature",
+          "feature": "machines"
+        }
+      ],
+      "neoforge:value": [
+        {
+          "aspect": "thaumaturge:alkimia",
+          "amount": 16
+        },
+        {
+          "aspect": "thaumaturge:praecantatio",
+          "amount": 16
+        },
+        {
+          "aspect": "thaumaturge:permutatio",
+          "amount": 10
+        }
+      ]
+    },
+    "ars_thaumaturgia:prismatic_vis_condenser": {
+      "neoforge:conditions": [
+        {
+          "type": "ars_thaumaturgia:feature",
+          "feature": "machines"
+        }
+      ],
+      "neoforge:value": [
+        {
+          "aspect": "thaumaturge:vitreus",
+          "amount": 16
+        },
+        {
+          "aspect": "thaumaturge:praecantatio",
+          "amount": 20
+        },
+        {
+          "aspect": "thaumaturge:ordo",
+          "amount": 12
+        }
+      ]
+    },
+    "ars_thaumaturgia:hex_prismatic_vis_condenser": {
+      "neoforge:conditions": [
+        {
+          "type": "ars_thaumaturgia:feature",
+          "feature": "machines"
+        }
+      ],
+      "neoforge:value": [
+        {
+          "aspect": "thaumaturge:vitreus",
+          "amount": 28
+        },
+        {
+          "aspect": "thaumaturge:praecantatio",
+          "amount": 36
+        },
+        {
+          "aspect": "thaumaturge:auram",
+          "amount": 20
+        },
+        {
+          "aspect": "thaumaturge:ordo",
+          "amount": 18
+        }
+      ]
+    },
+    "ars_thaumaturgia:source_stabilizer_pylon": {
+      "neoforge:conditions": [
+        {
+          "type": "ars_thaumaturgia:feature",
+          "feature": "machines"
+        }
+      ],
+      "neoforge:value": [
+        {
+          "aspect": "thaumaturge:ordo",
+          "amount": 18
+        },
+        {
+          "aspect": "thaumaturge:praemunio",
+          "amount": 12
+        },
+        {
+          "aspect": "thaumaturge:praecantatio",
+          "amount": 14
+        }
+      ]
+    },
+    "ars_thaumaturgia:source_scribing_prism": {
+      "neoforge:conditions": [
+        {
+          "type": "ars_thaumaturgia:feature",
+          "feature": "machines"
+        }
+      ],
+      "neoforge:value": [
+        {
+          "aspect": "thaumaturge:cognitio",
+          "amount": 16
+        },
+        {
+          "aspect": "thaumaturge:vitreus",
+          "amount": 10
+        },
+        {
+          "aspect": "thaumaturge:praecantatio",
+          "amount": 12
+        }
+      ]
+    },
+    "ars_thaumaturgia:hex_prism_upgrade": {
+      "neoforge:conditions": [
+        {
+          "type": "ars_thaumaturgia:feature",
+          "feature": "machines"
+        }
+      ],
+      "neoforge:value": [
+        {
+          "aspect": "thaumaturge:desiderium",
+          "amount": 16
+        },
+        {
+          "aspect": "thaumaturge:praecantatio",
+          "amount": 20
+        },
+        {
+          "aspect": "thaumaturge:ordo",
+          "amount": 12
+        }
+      ]
+    },
+    "ars_thaumaturgia:thaumic_spell_prism": {
+      "neoforge:conditions": [
+        {
+          "type": "ars_thaumaturgia:feature",
+          "feature": "machines"
+        }
+      ],
+      "neoforge:value": [
+        {
+          "aspect": "thaumaturge:vitreus",
+          "amount": 16
+        },
+        {
+          "aspect": "thaumaturge:permutatio",
+          "amount": 14
+        },
+        {
+          "aspect": "thaumaturge:praecantatio",
+          "amount": 18
+        }
+      ]
+    },
     "ars_thaumaturgia:source_focus_novice": [
       {
         "aspect": "thaumaturge:vitreus",
@@ -1156,118 +1220,182 @@
         "amount": 4
       }
     ],
-    "ars_thaumaturgia:glyph_aspectize": [
-      {
-        "aspect": "thaumaturge:praecantatio",
-        "amount": 8
-      },
-      {
-        "aspect": "thaumaturge:cognitio",
-        "amount": 6
-      },
-      {
-        "aspect": "thaumaturge:permutatio",
-        "amount": 4
-      }
-    ],
-    "ars_thaumaturgia:glyph_essentia_siphon": [
-      {
-        "aspect": "thaumaturge:praecantatio",
-        "amount": 8
-      },
-      {
-        "aspect": "thaumaturge:alkimia",
-        "amount": 6
-      },
-      {
-        "aspect": "thaumaturge:vacuos",
-        "amount": 4
-      }
-    ],
-    "ars_thaumaturgia:glyph_flux_lance": [
-      {
-        "aspect": "thaumaturge:praecantatio",
-        "amount": 8
-      },
-      {
-        "aspect": "thaumaturge:vitium",
-        "amount": 6
-      },
-      {
-        "aspect": "thaumaturge:potentia",
-        "amount": 4
-      }
-    ],
-    "ars_thaumaturgia:glyph_purify_aura": [
-      {
-        "aspect": "thaumaturge:praecantatio",
-        "amount": 8
-      },
-      {
-        "aspect": "thaumaturge:auram",
-        "amount": 6
-      },
-      {
-        "aspect": "thaumaturge:ordo",
-        "amount": 4
-      }
-    ],
-    "ars_thaumaturgia:glyph_runic_ward": [
-      {
-        "aspect": "thaumaturge:praecantatio",
-        "amount": 8
-      },
-      {
-        "aspect": "thaumaturge:praemunio",
-        "amount": 6
-      },
-      {
-        "aspect": "thaumaturge:ordo",
-        "amount": 4
-      }
-    ],
-    "ars_thaumaturgia:glyph_seal_command": [
-      {
-        "aspect": "thaumaturge:praecantatio",
-        "amount": 8
-      },
-      {
-        "aspect": "thaumaturge:cognitio",
-        "amount": 4
-      },
-      {
-        "aspect": "thaumaturge:motus",
-        "amount": 4
-      }
-    ],
-    "ars_thaumaturgia:glyph_vis_tapped": [
-      {
-        "aspect": "thaumaturge:praecantatio",
-        "amount": 8
-      },
-      {
-        "aspect": "thaumaturge:auram",
-        "amount": 6
-      },
-      {
-        "aspect": "thaumaturge:potentia",
-        "amount": 4
-      }
-    ],
-    "ars_thaumaturgia:glyph_warped": [
-      {
-        "aspect": "thaumaturge:praecantatio",
-        "amount": 8
-      },
-      {
-        "aspect": "thaumaturge:alienis",
-        "amount": 6
-      },
-      {
-        "aspect": "thaumaturge:vitium",
-        "amount": 4
-      }
-    ],
+    "ars_thaumaturgia:glyph_aspectize": {
+      "neoforge:conditions": [
+        {
+          "type": "ars_thaumaturgia:feature",
+          "feature": "glyphs"
+        }
+      ],
+      "neoforge:value": [
+        {
+          "aspect": "thaumaturge:praecantatio",
+          "amount": 8
+        },
+        {
+          "aspect": "thaumaturge:cognitio",
+          "amount": 6
+        },
+        {
+          "aspect": "thaumaturge:permutatio",
+          "amount": 4
+        }
+      ]
+    },
+    "ars_thaumaturgia:glyph_essentia_siphon": {
+      "neoforge:conditions": [
+        {
+          "type": "ars_thaumaturgia:feature",
+          "feature": "glyphs"
+        }
+      ],
+      "neoforge:value": [
+        {
+          "aspect": "thaumaturge:praecantatio",
+          "amount": 8
+        },
+        {
+          "aspect": "thaumaturge:alkimia",
+          "amount": 6
+        },
+        {
+          "aspect": "thaumaturge:vacuos",
+          "amount": 4
+        }
+      ]
+    },
+    "ars_thaumaturgia:glyph_flux_lance": {
+      "neoforge:conditions": [
+        {
+          "type": "ars_thaumaturgia:feature",
+          "feature": "glyphs"
+        }
+      ],
+      "neoforge:value": [
+        {
+          "aspect": "thaumaturge:praecantatio",
+          "amount": 8
+        },
+        {
+          "aspect": "thaumaturge:vitium",
+          "amount": 6
+        },
+        {
+          "aspect": "thaumaturge:potentia",
+          "amount": 4
+        }
+      ]
+    },
+    "ars_thaumaturgia:glyph_purify_aura": {
+      "neoforge:conditions": [
+        {
+          "type": "ars_thaumaturgia:feature",
+          "feature": "glyphs"
+        }
+      ],
+      "neoforge:value": [
+        {
+          "aspect": "thaumaturge:praecantatio",
+          "amount": 8
+        },
+        {
+          "aspect": "thaumaturge:auram",
+          "amount": 6
+        },
+        {
+          "aspect": "thaumaturge:ordo",
+          "amount": 4
+        }
+      ]
+    },
+    "ars_thaumaturgia:glyph_runic_ward": {
+      "neoforge:conditions": [
+        {
+          "type": "ars_thaumaturgia:feature",
+          "feature": "glyphs"
+        }
+      ],
+      "neoforge:value": [
+        {
+          "aspect": "thaumaturge:praecantatio",
+          "amount": 8
+        },
+        {
+          "aspect": "thaumaturge:praemunio",
+          "amount": 6
+        },
+        {
+          "aspect": "thaumaturge:ordo",
+          "amount": 4
+        }
+      ]
+    },
+    "ars_thaumaturgia:glyph_seal_command": {
+      "neoforge:conditions": [
+        {
+          "type": "ars_thaumaturgia:feature",
+          "feature": "glyphs"
+        }
+      ],
+      "neoforge:value": [
+        {
+          "aspect": "thaumaturge:praecantatio",
+          "amount": 8
+        },
+        {
+          "aspect": "thaumaturge:cognitio",
+          "amount": 4
+        },
+        {
+          "aspect": "thaumaturge:motus",
+          "amount": 4
+        }
+      ]
+    },
+    "ars_thaumaturgia:glyph_vis_tapped": {
+      "neoforge:conditions": [
+        {
+          "type": "ars_thaumaturgia:feature",
+          "feature": "glyphs"
+        }
+      ],
+      "neoforge:value": [
+        {
+          "aspect": "thaumaturge:praecantatio",
+          "amount": 8
+        },
+        {
+          "aspect": "thaumaturge:auram",
+          "amount": 6
+        },
+        {
+          "aspect": "thaumaturge:potentia",
+          "amount": 4
+        }
+      ]
+    },
+    "ars_thaumaturgia:glyph_warped": {
+      "neoforge:conditions": [
+        {
+          "type": "ars_thaumaturgia:feature",
+          "feature": "glyphs"
+        }
+      ],
+      "neoforge:value": [
+        {
+          "aspect": "thaumaturge:praecantatio",
+          "amount": 8
+        },
+        {
+          "aspect": "thaumaturge:alienis",
+          "amount": 6
+        },
+        {
+          "aspect": "thaumaturge:vitium",
+          "amount": 4
+        }
+      ]
+    },
     "ars_thaumaturgia:staff_rod_sourcewood": [
       {
         "aspect": "thaumaturge:herba",
@@ -1436,34 +1564,50 @@
         "amount": 8
       }
     ],
-    "ars_thaumaturgia:glyph_infuse_aspect": [
-      {
-        "aspect": "thaumaturge:praecantatio",
-        "amount": 8
-      },
-      {
-        "aspect": "thaumaturge:permutatio",
-        "amount": 6
-      },
-      {
-        "aspect": "thaumaturge:victus",
-        "amount": 4
-      }
-    ],
-    "ars_thaumaturgia:glyph_summon_wisp": [
-      {
-        "aspect": "thaumaturge:praecantatio",
-        "amount": 8
-      },
-      {
-        "aspect": "thaumaturge:auram",
-        "amount": 6
-      },
-      {
-        "aspect": "thaumaturge:bestia",
-        "amount": 4
-      }
-    ],
+    "ars_thaumaturgia:glyph_infuse_aspect": {
+      "neoforge:conditions": [
+        {
+          "type": "ars_thaumaturgia:feature",
+          "feature": "glyphs"
+        }
+      ],
+      "neoforge:value": [
+        {
+          "aspect": "thaumaturge:praecantatio",
+          "amount": 8
+        },
+        {
+          "aspect": "thaumaturge:permutatio",
+          "amount": 6
+        },
+        {
+          "aspect": "thaumaturge:victus",
+          "amount": 4
+        }
+      ]
+    },
+    "ars_thaumaturgia:glyph_summon_wisp": {
+      "neoforge:conditions": [
+        {
+          "type": "ars_thaumaturgia:feature",
+          "feature": "glyphs"
+        }
+      ],
+      "neoforge:value": [
+        {
+          "aspect": "thaumaturge:praecantatio",
+          "amount": 8
+        },
+        {
+          "aspect": "thaumaturge:auram",
+          "amount": 6
+        },
+        {
+          "aspect": "thaumaturge:bestia",
+          "amount": 4
+        }
+      ]
+    },
     "ars_thaumaturgia:familiar_pech": [
       {
         "aspect": "thaumaturge:praecantatio",
@@ -1478,102 +1622,150 @@
         "amount": 5
       }
     ],
-    "ars_thaumaturgia:ritual_flux_cleansing": [
-      {
-        "aspect": "thaumaturge:praecantatio",
-        "amount": 8
-      },
-      {
-        "aspect": "thaumaturge:vitium",
-        "amount": 6
-      },
-      {
-        "aspect": "thaumaturge:ordo",
-        "amount": 4
-      }
-    ],
-    "ars_thaumaturgia:ritual_warp_soothing": [
-      {
-        "aspect": "thaumaturge:praecantatio",
-        "amount": 8
-      },
-      {
-        "aspect": "thaumaturge:alienis",
-        "amount": 6
-      },
-      {
-        "aspect": "thaumaturge:victus",
-        "amount": 4
-      }
-    ],
-    "ars_thaumaturgia:ritual_eldritch_scrying": [
-      {
-        "aspect": "thaumaturge:praecantatio",
-        "amount": 8
-      },
-      {
-        "aspect": "thaumaturge:sensus",
-        "amount": 6
-      },
-      {
-        "aspect": "thaumaturge:alienis",
-        "amount": 4
-      }
-    ],
-    "ars_thaumaturgia:spell_whip": [
-      {
-        "aspect": "thaumaturge:praecantatio",
-        "amount": 12
-      },
-      {
-        "aspect": "thaumaturge:aversio",
-        "amount": 8
-      },
-      {
-        "aspect": "thaumaturge:herba",
-        "amount": 6
-      },
-      {
-        "aspect": "thaumaturge:motus",
-        "amount": 4
-      }
-    ],
-    "ars_thaumaturgia:sourcewood_lance": [
-      {
-        "aspect": "thaumaturge:aversio",
-        "amount": 12
-      },
-      {
-        "aspect": "thaumaturge:praecantatio",
-        "amount": 10
-      },
-      {
-        "aspect": "thaumaturge:vitreus",
-        "amount": 6
-      },
-      {
-        "aspect": "thaumaturge:herba",
-        "amount": 4
-      }
-    ],
-    "ars_thaumaturgia:void_chakram": [
-      {
-        "aspect": "thaumaturge:vacuos",
-        "amount": 12
-      },
-      {
-        "aspect": "thaumaturge:aversio",
-        "amount": 10
-      },
-      {
-        "aspect": "thaumaturge:alienis",
-        "amount": 6
-      },
-      {
-        "aspect": "thaumaturge:metallum",
-        "amount": 6
-      }
-    ],
+    "ars_thaumaturgia:ritual_flux_cleansing": {
+      "neoforge:conditions": [
+        {
+          "type": "ars_thaumaturgia:feature",
+          "feature": "rituals"
+        }
+      ],
+      "neoforge:value": [
+        {
+          "aspect": "thaumaturge:praecantatio",
+          "amount": 8
+        },
+        {
+          "aspect": "thaumaturge:vitium",
+          "amount": 6
+        },
+        {
+          "aspect": "thaumaturge:ordo",
+          "amount": 4
+        }
+      ]
+    },
+    "ars_thaumaturgia:ritual_warp_soothing": {
+      "neoforge:conditions": [
+        {
+          "type": "ars_thaumaturgia:feature",
+          "feature": "rituals"
+        }
+      ],
+      "neoforge:value": [
+        {
+          "aspect": "thaumaturge:praecantatio",
+          "amount": 8
+        },
+        {
+          "aspect": "thaumaturge:alienis",
+          "amount": 6
+        },
+        {
+          "aspect": "thaumaturge:victus",
+          "amount": 4
+        }
+      ]
+    },
+    "ars_thaumaturgia:ritual_eldritch_scrying": {
+      "neoforge:conditions": [
+        {
+          "type": "ars_thaumaturgia:feature",
+          "feature": "rituals"
+        }
+      ],
+      "neoforge:value": [
+        {
+          "aspect": "thaumaturge:praecantatio",
+          "amount": 8
+        },
+        {
+          "aspect": "thaumaturge:sensus",
+          "amount": 6
+        },
+        {
+          "aspect": "thaumaturge:alienis",
+          "amount": 4
+        }
+      ]
+    },
+    "ars_thaumaturgia:spell_whip": {
+      "neoforge:conditions": [
+        {
+          "type": "ars_thaumaturgia:feature",
+          "feature": "weapons"
+        }
+      ],
+      "neoforge:value": [
+        {
+          "aspect": "thaumaturge:praecantatio",
+          "amount": 12
+        },
+        {
+          "aspect": "thaumaturge:aversio",
+          "amount": 8
+        },
+        {
+          "aspect": "thaumaturge:herba",
+          "amount": 6
+        },
+        {
+          "aspect": "thaumaturge:motus",
+          "amount": 4
+        }
+      ]
+    },
+    "ars_thaumaturgia:sourcewood_lance": {
+      "neoforge:conditions": [
+        {
+          "type": "ars_thaumaturgia:feature",
+          "feature": "weapons"
+        }
+      ],
+      "neoforge:value": [
+        {
+          "aspect": "thaumaturge:aversio",
+          "amount": 12
+        },
+        {
+          "aspect": "thaumaturge:praecantatio",
+          "amount": 10
+        },
+        {
+          "aspect": "thaumaturge:vitreus",
+          "amount": 6
+        },
+        {
+          "aspect": "thaumaturge:herba",
+          "amount": 4
+        }
+      ]
+    },
+    "ars_thaumaturgia:void_chakram": {
+      "neoforge:conditions": [
+        {
+          "type": "ars_thaumaturgia:feature",
+          "feature": "weapons"
+        }
+      ],
+      "neoforge:value": [
+        {
+          "aspect": "thaumaturge:vacuos",
+          "amount": 12
+        },
+        {
+          "aspect": "thaumaturge:aversio",
+          "amount": 10
+        },
+        {
+          "aspect": "thaumaturge:alienis",
+          "amount": 6
+        },
+        {
+          "aspect": "thaumaturge:metallum",
+          "amount": 6
+        }
+      ]
+    },
     "#ars_thaumaturgia:aspects/shadowmetal_spell_katana": {
       "value": [
         {
@@ -1595,6 +1787,110 @@
         {
           "aspect": "thaumaturge:vitium",
           "amount": 4
+        }
+      ]
+    },
+    "ars_thaumaturgia:brass_mage_circlet": {
+      "neoforge:conditions": [
+        {
+          "type": "ars_thaumaturgia:feature",
+          "feature": "robes"
+        }
+      ],
+      "neoforge:value": [
+        {
+          "aspect": "thaumaturge:metallum",
+          "amount": 4
+        },
+        {
+          "aspect": "thaumaturge:praecantatio",
+          "amount": 4
+        },
+        {
+          "aspect": "thaumaturge:praemunio",
+          "amount": 3
+        },
+        {
+          "aspect": "thaumaturge:bestia",
+          "amount": 1
+        }
+      ]
+    },
+    "ars_thaumaturgia:brass_mage_robe": {
+      "neoforge:conditions": [
+        {
+          "type": "ars_thaumaturgia:feature",
+          "feature": "robes"
+        }
+      ],
+      "neoforge:value": [
+        {
+          "aspect": "thaumaturge:praemunio",
+          "amount": 8
+        },
+        {
+          "aspect": "thaumaturge:praecantatio",
+          "amount": 6
+        },
+        {
+          "aspect": "thaumaturge:metallum",
+          "amount": 4
+        },
+        {
+          "aspect": "thaumaturge:bestia",
+          "amount": 4
+        }
+      ]
+    },
+    "ars_thaumaturgia:brass_mage_leggings": {
+      "neoforge:conditions": [
+        {
+          "type": "ars_thaumaturgia:feature",
+          "feature": "robes"
+        }
+      ],
+      "neoforge:value": [
+        {
+          "aspect": "thaumaturge:praemunio",
+          "amount": 6
+        },
+        {
+          "aspect": "thaumaturge:praecantatio",
+          "amount": 5
+        },
+        {
+          "aspect": "thaumaturge:metallum",
+          "amount": 3
+        },
+        {
+          "aspect": "thaumaturge:bestia",
+          "amount": 3
+        }
+      ]
+    },
+    "ars_thaumaturgia:brass_mage_boots": {
+      "neoforge:conditions": [
+        {
+          "type": "ars_thaumaturgia:feature",
+          "feature": "robes"
+        }
+      ],
+      "neoforge:value": [
+        {
+          "aspect": "thaumaturge:praemunio",
+          "amount": 3
+        },
+        {
+          "aspect": "thaumaturge:praecantatio",
+          "amount": 3
+        },
+        {
+          "aspect": "thaumaturge:metallum",
+          "amount": 2
+        },
+        {
+          "aspect": "thaumaturge:bestia",
+          "amount": 2
         }
       ]
     }

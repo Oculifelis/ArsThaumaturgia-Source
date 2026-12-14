@@ -1,0 +1,43 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "ars_thaumaturgia:feature",
+      "feature": "robes"
+    }
+  ],
+  "type": "thaumaturge:arcane_workbench_shaped",
+  "pattern": [
+    "B B",
+    "FGF",
+    "FFF"
+  ],
+  "key": {
+    "F": {
+      "item": "ars_nouveau:magebloom_fiber"
+    },
+    "B": {
+      "item": "thaumaturge:ingot_brass"
+    },
+    "G": {
+      "item": "ars_nouveau:source_gem"
+    }
+  },
+  "vis": 32,
+  "crystals": [
+    {
+      "aspect": "thaumaturge:aer",
+      "amount": 1
+    },
+    {
+      "aspect": "thaumaturge:ordo",
+      "amount": 1
+    }
+  ],
+  "research": {
+    "entry": "ars_thaumaturgia:brass_mage_robes"
+  },
+  "result": {
+    "id": "ars_thaumaturgia:brass_mage_robe",
+    "count": 1
+  }
+}

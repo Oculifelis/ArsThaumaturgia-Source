@@ -18,6 +18,7 @@ public final class ATJeiPlugin implements IModPlugin {
 
     @Override
     public void registerIngredientAliases(IIngredientAliasRegistration registration) {
+        if (!com.arsthaumaturgia.config.ATFeatures.COMPAT_JEI.on()) return;
         registration.addAlias(new ItemStack(ATRegistry.WAND_CAP_SOURCE_GEM.get()),
                 "ars_thaumaturgia.alias.source_wand_cap");
         var wispScript = FamiliarRegistry.getFamiliarScriptMap().get(ArsThaumaturgia.id("familiar_wisp"));

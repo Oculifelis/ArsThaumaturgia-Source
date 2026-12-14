@@ -297,5 +297,15 @@
   "enchantment.ars_thaumaturgia.deep_reserve": "Deep Reserve",
   "enchantment.ars_thaumaturgia.deep_reserve.desc": "Raises maximum mana while the spell book is held.",
   "enchantment.ars_thaumaturgia.wellspring": "Wellspring",
-  "enchantment.ars_thaumaturgia.wellspring.desc": "Raises mana regeneration while the spell book is held."
+  "enchantment.ars_thaumaturgia.wellspring.desc": "Raises mana regeneration while the spell book is held.",
+  "item.ars_thaumaturgia.brass_mage_circlet": "Magister Circlet",
+  "item.ars_thaumaturgia.brass_mage_robe": "Brass Mage Robe",
+  "item.ars_thaumaturgia.brass_mage_leggings": "Brass Mage Leggings",
+  "item.ars_thaumaturgia.brass_mage_boots": "Brass Mage Boots",
+  "tooltip.ars_thaumaturgia.mage_robe_discount": "-%s Mana cost on Ars Nouveau spells",
+  "research.ars_thaumaturgia.brass_mage_robes.title": "Brass Mage Robes",
+  "research.ars_thaumaturgia.brass_mage_robes.stage_0": "Record one Observation from Basics and complete this chapter's aspect notes.",
+  "research.ars_thaumaturgia.brass_mage_robes.stage_1": "Sew Magebloom cloth over a brass frame at the Arcane Workbench. The set is a Magister Circlet, robe, leggings and boots. Each piece adds max mana and mana regen and takes 2 mana off every Ars Nouveau spell. A full set guards like Ars Nouveau's apprentice robes.",
+  "ars_nouveau.page.ars_thaumaturgia.brass_mage_robes.title": "Brass Mage Robes",
+  "ars_nouveau.page.ars_thaumaturgia.brass_mage_robes.text": "Magebloom robes on a brass frame, worn with a brass Magister Circlet that carries a Source gem. Each piece adds 30 max mana and 1 mana regen and makes every Ars Nouveau spell cost 2 less mana. Crafted at the Thaumaturge Arcane Workbench after the Brass Mage Robes research. Stats live in the mage_robes data table."
 }
