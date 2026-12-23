@@ -1,9 +1,7 @@
 package com.arsthaumaturgia.glyph;
 
 import com.arsthaumaturgia.ArsThaumaturgia;
-import com.arsthaumaturgia.fx.ATFx;
 import com.hollingsworth.arsnouveau.api.spell.*;
-import com.leclowndu93150.thaumaturge.api.aura.AuraHelper;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.level.Level;
@@ -13,8 +11,9 @@ import javax.annotation.Nonnull;
 import java.util.Set;
 
 /**
- * Tier 2 Augment: halves the preceding effect's Ars Mana cost (applied in SpellCostCalcEvent)
- * and boosts spell power (+0.5 amp) by drawing local chunk Vis. Below 10% chunk Aura leaks minor Flux.
+ * Tier 2 Augment: lowers the preceding effect's Ars Mana cost (applied in SpellCostCalcEvent)
+ * and boosts spell power (+0.5 amp) by drawing local chunk Vis, once for each cast. Below 10% chunk Aura the drawn Vis
+ * leaks minor Flux.
  */
 public class AugmentVisTapped extends AbstractAugment {
     public static final AugmentVisTapped INSTANCE = new AugmentVisTapped();
@@ -36,16 +35,9 @@ public class AugmentVisTapped extends AbstractAugment {
     @Override
     public SpellStats.Builder applyModifiers(SpellStats.Builder builder, AbstractSpellPart spellPart, HitResult rayTraceResult, Level world, LivingEntity shooter, SpellContext spellContext) {
         if (world instanceof ServerLevel sl && shooter != null) {
-            float vis = AuraHelper.getVis(sl, shooter.blockPosition());
-            int base = Math.max(1, AuraHelper.getAuraBase(sl, shooter.blockPosition()));
-            float drained = AuraHelper.drainVis(sl, shooter.blockPosition(), 1.5f, false);
-            if (drained > 0.25f) {
-                builder.addAmplification(0.5);
-                ATFx.spawnAuraRing(sl, shooter.blockPosition(), ATFx.AURA_TEAL, 6, 0.7, 0.9);
-            }
-            if (vis / (float) base < 0.10f) {
-                AuraHelper.addFlux(sl, shooter.blockPosition(), 0.75f);
-            }
+            CastTap tap = CastTap.of(spellContext);
+            float share = tap.draw(sl, shooter.blockPosition(), spellContext.getSpell());
+            if (share > 1 / 6f && tap.boost(builder)) builder.addAmplification(0.5);
         }
         return builder;
     }
@@ -58,6 +50,6 @@ public class AugmentVisTapped extends AbstractAugment {
 
     @Override
     public String getBookDescription() {
-        return "Halves the Mana cost of the paired effect and adds spell power by tapping local chunk Vis. Overdrawing below 10% Aura leaks Flux.";
+        return "Draws up to 1.5 local Vis to cover up to half the paired effect’s Mana cost and adds a little spell power. Drawing Vis below 10% Aura leaks Flux.";
     }
 }

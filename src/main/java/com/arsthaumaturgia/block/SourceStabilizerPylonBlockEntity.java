@@ -4,8 +4,6 @@ import com.arsthaumaturgia.config.ATConfig;
 import com.arsthaumaturgia.fx.ATFx;
 import com.arsthaumaturgia.registry.ATRegistry;
 import com.hollingsworth.arsnouveau.api.source.ISourceCap;
-import com.hollingsworth.arsnouveau.api.source.ISpecialSourceProvider;
-import com.hollingsworth.arsnouveau.api.util.SourceUtil;
 import com.hollingsworth.arsnouveau.common.capability.SourceStorage;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.HolderLookup;
@@ -79,6 +77,7 @@ public class SourceStabilizerPylonBlockEntity extends BlockEntity {
 
     private void spendForSurge(ServerLevel level, BlockPos matrixPos, int cost) {
         sourceStorage.setSource(getSource() - cost);
+        setChanged();
         ATFx.spawnArcBeam(level, worldPosition, matrixPos, ATFx.SOURCE_VIOLET, 12);
     }
 
@@ -88,11 +87,8 @@ public class SourceStabilizerPylonBlockEntity extends BlockEntity {
 
         if (be.tickCounter % 20 == 0 && be.sourceStorage.getSource() < CAPACITY) {
             int need = Math.min(250, CAPACITY - be.sourceStorage.getSource());
-            ISpecialSourceProvider provider = SourceUtil.takeSource(pos, serverLevel, JAR_RANGE, need);
-            if (provider != null) {
-                be.sourceStorage.receiveSource(need, false);
-                ATFx.spawnSourceStream(serverLevel, provider.getCurrentPos(), pos, ATFx.SOURCE_VIOLET);
-            }
+            int drawn = JarDraw.draw(serverLevel, pos, JAR_RANGE, need, ATFx.SOURCE_VIOLET);
+            if (drawn > 0) be.sourceStorage.receiveSource(drawn, false);
         }
         if (be.tickCounter % 40 == 0 && be.isStabilizingReady()) {
             ATFx.spawnAuraRing(serverLevel, pos, ATFx.BRASS_GOLD, 3, 0.42, 1.05);

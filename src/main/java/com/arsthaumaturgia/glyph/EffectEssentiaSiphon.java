@@ -3,6 +3,8 @@ package com.arsthaumaturgia.glyph;
 import com.arsthaumaturgia.ArsThaumaturgia;
 import com.arsthaumaturgia.fx.ATFx;
 import com.hollingsworth.arsnouveau.api.spell.*;
+import com.hollingsworth.arsnouveau.api.util.BlockUtil;
+import com.hollingsworth.arsnouveau.common.datagen.BlockTagProvider;
 import com.hollingsworth.arsnouveau.common.spell.augment.AugmentFortune;
 import com.leclowndu93150.thaumaturge.api.aspect.AspectList;
 import com.leclowndu93150.thaumaturge.api.aspect.IAspect;
@@ -14,6 +16,7 @@ import net.minecraft.core.Holder;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.Containers;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
@@ -42,6 +45,8 @@ public class EffectEssentiaSiphon extends AbstractEffect {
         if (!canBlockBeHarvested(stats, sl, pos)) return;
 
         BlockState state = sl.getBlockState(pos);
+        // Nothing drops, so whatever a block entity holds would be lost with the block.
+        if (state.hasBlockEntity() || state.is(BlockTagProvider.BREAK_BLACKLIST)) return;
         ItemStack blockStack = new ItemStack(state.getBlock().asItem());
         if (blockStack.isEmpty()) return;
 
@@ -49,8 +54,10 @@ public class EffectEssentiaSiphon extends AbstractEffect {
         Holder<IAspect> dominant = dominantAspect(aspects);
         if (dominant == null) return;
 
-        int count = 1 + Math.min(2, stats.getBuffCount(AugmentFortune.INSTANCE));
-        sl.destroyBlock(pos, false, shooter);
+        int count = 1 + Math.min(2, stats.getBuffCount(AugmentFortune.INSTANCE)) + (AugmentWarped.empowers(stats, shooter) ? 1 : 0);
+        Player player = getPlayer(shooter, sl);
+        if (!sl.mayInteract(player, pos) || !BlockUtil.destroyRespectsClaim(player, sl, pos)) return;
+        if (!sl.destroyBlock(pos, false, shooter)) return;
         AuraHelper.drainVis(sl, pos, 1.0f, false);
         Containers.dropItemStack(sl, pos.getX() + 0.5, pos.getY() + 0.5, pos.getZ() + 0.5, EssentiaCrystalAccess.create(dominant, count));
         ATFx.spawnEssentiaBubbles(sl, pos, dominant.value().color(), 8);
@@ -67,10 +74,11 @@ public class EffectEssentiaSiphon extends AbstractEffect {
 
         AspectList aspects = ScanningManager.entityAspects(target);
         Holder<IAspect> dominant = dominantAspect(aspects);
-        if (dominant == null) return;
+        // One creature a cast, or a piercing spell gets more out of a row than it costs.
+        if (dominant == null || !CastTap.of(ctx).takeSiphon()) return;
 
         target.getPersistentData().putLong(SIPHON_COOLDOWN_TAG, now + 200L);
-        int count = 1 + Math.min(2, stats.getBuffCount(AugmentFortune.INSTANCE));
+        int count = 1 + Math.min(2, stats.getBuffCount(AugmentFortune.INSTANCE)) + (AugmentWarped.empowers(stats, shooter) ? 1 : 0);
         Containers.dropItemStack(sl, target.getX(), target.getY() + 0.5, target.getZ(), EssentiaCrystalAccess.create(dominant, count));
         ATFx.spawnEssentiaBubbles(sl, target.blockPosition(), dominant.value().color(), 10);
     }
@@ -114,12 +122,12 @@ public class EffectEssentiaSiphon extends AbstractEffect {
     public void addAugmentDescriptions(java.util.Map<AbstractAugment, String> map) {
         super.addAugmentDescriptions(map);
         map.put(AugmentFortune.INSTANCE, "Increases the number of Vis Crystals extracted.");
-        map.put(AugmentVisTapped.INSTANCE, "Draws local chunk Vis to halve Mana cost.");
-        map.put(AugmentWarped.INSTANCE, "Empowers extraction at the cost of Temporary Warp.");
+        map.put(AugmentVisTapped.INSTANCE, "Draws local chunk Vis to lower Mana cost.");
+        map.put(AugmentWarped.INSTANCE, "Extracts one more crystal at the cost of Temporary Warp.");
     }
 
     @Override
     public String getBookDescription() {
-        return "Dissolves a block or extracts from a weakened mob (below 35% HP) to crystallize its dominant Thaumaturge aspect into Vis Crystals.";
+        return "Dissolves a block or extracts from a weakened mob (below 35% HP) to crystallize its dominant Thaumaturge aspect into Vis Crystals. One cast draws from one mob.";
     }
 }

@@ -8,6 +8,7 @@ modId="${mod_id}"
 version="${mod_version}"
 displayName="${mod_name}"
 authors="Oculifelis"
+credits="Built on Ars Nouveau by baileyholl and contributors and Thaumaturge by Leclowndu93150 and contributors. Glyph icons, the Thauminite Source Jar, Relay and Spell Turret and the Umbral Sourcelink are based on Ars Nouveau art. The Pech familiar is based on Thaumaturge art. The Sourcebloom Node Focus, revolver frames and primal shards are based on Thaumaturgic Bases (original art by Modbder, CC0). The Shadowmetal Spell Katana is based on Tainted Thaumaturgy (LGPL-3.0-or-later, original Tainted Magic by Pelz). Crystals, sand, gravel and dust blocks are based on Minecraft art by Mojang. Art based on Ars Nouveau, Thaumaturge or Minecraft stays under the terms of its owners."
 description='''
 Bridges Ars Nouveau and Thaumaturge on NeoForge 1.21.1.
 Binds Ars Nouveau spells into Thaumaturge wand foci, links Source with Aura, Vis, and Essentia, and adds crossover elemental reactions, new glyphs, Archwood wands, and helper jobs for Ars critters and Thaumaturge golems.
@@ -57,5 +58,35 @@ config="ars_thaumaturgia.mixins.json"
     modId="jei"
     type="optional"
     versionRange="[19.0.0,)"
+    ordering="AFTER"
+    side="BOTH"
+[[dependencies.${mod_id}]]
+    modId="thaumaturgicbases"
+    type="optional"
+    versionRange="[0.9.0,)"
+    ordering="AFTER"
+    side="BOTH"
+[[dependencies.${mod_id}]]
+    modId="thaumaturgicconcilium"
+    type="optional"
+    versionRange="[0.7.0,)"
+    ordering="AFTER"
+    side="BOTH"
+[[dependencies.${mod_id}]]
+    modId="taintedmagic"
+    type="optional"
+    versionRange="[0.9.5,)"
+    ordering="AFTER"
+    side="BOTH"
+[[dependencies.${mod_id}]]
+    modId="thaumaturgicexploration"
+    type="optional"
+    versionRange="[0.9.9.1,)"
+    ordering="AFTER"
+    side="BOTH"
+[[dependencies.${mod_id}]]
+    modId="thaumaturgictinkerer"
+    type="optional"
+    versionRange="[1.7.0,)"
     ordering="AFTER"
     side="BOTH"

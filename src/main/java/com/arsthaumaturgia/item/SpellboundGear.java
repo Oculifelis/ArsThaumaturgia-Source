@@ -11,6 +11,7 @@ import com.hollingsworth.arsnouveau.api.registry.SpellCasterRegistry;
 import com.hollingsworth.arsnouveau.api.spell.AbstractCaster;
 import com.hollingsworth.arsnouveau.api.spell.Spell;
 import com.hollingsworth.arsnouveau.api.spell.SpellContext;
+import com.hollingsworth.arsnouveau.common.spell.method.MethodSelf;
 import com.hollingsworth.arsnouveau.common.block.ScribesBlock;
 import com.hollingsworth.arsnouveau.common.block.tile.ScribesTile;
 import com.leclowndu93150.thaumaturge.api.aura.AuraHelper;
@@ -62,13 +63,17 @@ public final class SpellboundGear {
     /** The trigger name for this item, or "" when data gives it none. */
     public static String trigger(ItemStack stack) {
         JsonObject t = ATCrossoverTables.obj(F, "triggers");
-        if (t == null) return "";
+        if (t == null || disabled(stack)) return "";
         JsonElement e = t.get(BuiltInRegistries.ITEM.getKey(stack.getItem()).toString());
         return e != null && e.isJsonPrimitive() ? e.getAsString() : "";
     }
 
+    private static boolean disabled(ItemStack stack) {
+        return com.arsthaumaturgia.compat.OptionalCompat.switchedOff(BuiltInRegistries.ITEM.getKey(stack.getItem()));
+    }
+
     public static Spell spell(ItemStack stack) {
-        if (stack.isEmpty() || !stack.is(TAG)) return null;
+        if (stack.isEmpty() || !stack.is(TAG) || disabled(stack)) return null;
         Spell s = stack.get(ATRegistry.BOUND_ARS_SPELL.get());
         return s == null || s.isEmpty() ? null : s;
     }
@@ -79,7 +84,7 @@ public final class SpellboundGear {
         ScribesTile logic = tile.getLogicTile();
         if (logic == null) return;
         ItemStack onTable = logic.getStack();
-        if (onTable.isEmpty() || !onTable.is(TAG)) return;
+        if (onTable.isEmpty() || !onTable.is(TAG) || disabled(onTable)) return;
         AbstractCaster<?> caster = SpellCasterRegistry.from(event.getItemStack());
         if (caster == null) return;
         Spell spell = caster.getSpell();
@@ -114,12 +119,14 @@ public final class SpellboundGear {
 
     /** Casts the gear's spell on the block under the wearer. */
     public static boolean castAtFeet(ServerPlayer player, ItemStack gear) {
+        if (onSelf(gear)) return cast(player, gear, new EntityHitResult(player));
         BlockPos below = player.blockPosition().below();
         return cast(player, gear, new BlockHitResult(Vec3.atCenterOf(below), Direction.UP, below, false));
     }
 
     /** Casts the gear's spell on the nearest living thing in front of the wearer, else the block ahead. */
     public static boolean castAhead(ServerPlayer player, ItemStack gear) {
+        if (onSelf(gear)) return cast(player, gear, new EntityHitResult(player));
         Vec3 look = player.getLookAngle();
         double reach = ATCrossoverTables.f(F, "ahead_reach", 4.0F);
         Vec3 at = player.position().add(look.x * reach, 0.5, look.z * reach);
@@ -131,22 +138,46 @@ public final class SpellboundGear {
         return cast(player, gear, hit);
     }
 
+    /** A Self spell belongs on the wearer, wherever the gear would aim it. */
+    private static boolean onSelf(ItemStack gear) {
+        Spell spell = spell(gear);
+        return spell != null && spell.getCastMethod() instanceof MethodSelf;
+    }
+
     public static boolean cast(ServerPlayer player, ItemStack gear, HitResult hit) {
         Spell spell = spell(gear);
-        if (spell == null || player.getCooldowns().isOnCooldown(gear.getItem())) return false;
+        if (spell == null || player.getCooldowns().isOnCooldown(gear.getItem()) || !release(player, gear, spell, hit)) return false;
+        player.getCooldowns().addCooldown(gear.getItem(), cooldown());
+        return true;
+    }
+
+    /** Ticks between two casts from the same gear. */
+    public static int cooldown() {
+        return ATCrossoverTables.i(F, "cooldown", 20);
+    }
+
+    /** Pays for the gear's spell and casts it, whatever the item's cooldown. False when the aura is too thin. */
+    public static boolean release(ServerPlayer player, ItemStack gear, Spell spell, HitResult hit) {
         ServerLevel level = player.serverLevel();
         float vis = Math.max(1.0F, spell.getCost() / ATCrossoverTables.f(F, "mana_per_vis", 25.0F));
         if (!player.getAbilities().instabuild) {
             if (AuraHelper.drainVis(level, player.blockPosition(), vis, true) < vis) return false;
             AuraHelper.drainVis(level, player.blockPosition(), vis, false);
         }
-        player.getCooldowns().addCooldown(gear.getItem(), ATCrossoverTables.i(F, "cooldown", 20));
         SpellContext ctx = SpellContext.fromEntity(spell, player, gear);
         if (spell.getCastMethod() != null) ctx.setCurrentIndex(1);
         new VisBackedSpellResolver(ctx).onResolveEffect(level, hit);
         BlockPos to = hit instanceof EntityHitResult e ? e.getEntity().blockPosition() : BlockPos.containing(hit.getLocation());
         ATFx.spawnArcBeam(level, player.blockPosition().above(), to.above(), spell.color(), 6);
         return true;
+    }
+
+    /** Runs a spell on a creature the weapon has just hit, so that hit's hurt cooldown does not swallow the spell's damage. */
+    public static void resolveOnStruck(LivingEntity target, Runnable spell) {
+        int cooldown = target.invulnerableTime;
+        target.invulnerableTime = 0;
+        spell.run();
+        target.invulnerableTime = Math.max(cooldown, target.invulnerableTime);
     }
 
     /** True when the player wears boots holding a spell. */

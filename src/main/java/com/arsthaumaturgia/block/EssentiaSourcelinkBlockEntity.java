@@ -33,11 +33,17 @@ public class EssentiaSourcelinkBlockEntity extends BlockEntity implements IEssen
     public static final int CAPACITY = 1200;
     private static final int PUSH_RANGE = 6;
     private static final int PUSH_RATE = 300;
-    private static final int SUCTION = 64;
+    /** Strong enough to pull through a tube from a labelled jar, which holds on to its essentia below 64. */
+    private static final int SUCTION = 128;
+    private static final int NOTHING_REFUSED = Integer.MAX_VALUE;
+
+    /** Source held when a point last did not fit. The link stops pulling until it holds less, so the line can feed something else. */
+    private int refusedAt = NOTHING_REFUSED;
 
     private final SourceStorage sourceStorage = new SourceStorage(CAPACITY, CAPACITY, CAPACITY) {
         @Override
         public void onContentsChanged() {
+            if (getSource() < refusedAt) refusedAt = NOTHING_REFUSED;
             setChanged();
         }
     };
@@ -79,7 +85,7 @@ public class EssentiaSourcelinkBlockEntity extends BlockEntity implements IEssen
         if (!(level instanceof ServerLevel serverLevel)) return;
         be.tickCounter++;
 
-        if (be.tickCounter % 15 == 0 && be.sourceStorage.getSource() < CAPACITY - 30) {
+        if (be.tickCounter % 5 == 0 && be.sourceStorage.getSource() < CAPACITY) {
             be.pullAdjacentEssentia(serverLevel);
         }
         if (be.tickCounter % 10 == 0 && be.sourceStorage.getSource() > 0) {
@@ -90,6 +96,7 @@ public class EssentiaSourcelinkBlockEntity extends BlockEntity implements IEssen
     private void pullAdjacentEssentia(ServerLevel level) {
         for (Direction dir : Direction.values()) {
             BlockPos neighborPos = worldPosition.relative(dir);
+            if (!level.isLoaded(neighborPos)) continue;
             IEssentiaTransport transport = level.getCapability(EssentiaCapabilities.TRANSPORT, neighborPos, dir.getOpposite());
             if (transport == null || !transport.canOutputTo(dir.getOpposite())) continue;
             if (transport.getMinimumSuction() > SUCTION) continue;
@@ -99,7 +106,11 @@ public class EssentiaSourcelinkBlockEntity extends BlockEntity implements IEssen
             if (aspect == null) continue;
 
             int available = transport.getEssentiaAmount(dir.getOpposite());
-            if (available <= 0 || fitting(aspect, 1) < 1) continue;
+            if (available <= 0) continue;
+            if (fitting(aspect, 1) < 1) {
+                refusedAt = sourceStorage.getSource();
+                continue;
+            }
 
             int taken = transport.takeEssentia(aspect, 1, dir.getOpposite());
             if (taken > 0) {
@@ -166,7 +177,10 @@ public class EssentiaSourcelinkBlockEntity extends BlockEntity implements IEssen
         if (count <= 0 || type == null) return 0;
         if (!(level instanceof ServerLevel serverLevel)) return 0;
         int accept = fitting(type, Math.min(count, 2));
-        if (accept <= 0) return 0;
+        if (accept <= 0) {
+            refusedAt = sourceStorage.getSource();
+            return 0;
+        }
         consumeEssentia(serverLevel, type, accept);
         return accept;
     }
@@ -188,7 +202,7 @@ public class EssentiaSourcelinkBlockEntity extends BlockEntity implements IEssen
 
     @Override
     public void setSuction(@Nullable Holder<IAspect> type, int count) {
-        // Fixed open suction whenever buffer has room.
+        // Fixed open suction while the last point offered still fitted.
     }
 
     @Override
@@ -198,7 +212,7 @@ public class EssentiaSourcelinkBlockEntity extends BlockEntity implements IEssen
 
     @Override
     public int getSuctionAmount(@Nullable Direction side) {
-        return sourceStorage.getSource() < CAPACITY - 30 ? SUCTION : 0;
+        return sourceStorage.getSource() < Math.min(CAPACITY, refusedAt) ? SUCTION : 0;
     }
 
     @Override
@@ -233,7 +247,7 @@ public class EssentiaSourcelinkBlockEntity extends BlockEntity implements IEssen
     @Override
     protected void loadAdditional(CompoundTag tag, HolderLookup.Provider registries) {
         super.loadAdditional(tag, registries);
-        sourceStorage.setSource(tag.getInt("Source"));
+        sourceStorage.setSource(Math.clamp(tag.getInt("Source"), 0, CAPACITY));
         lastAspectName = tag.getString("LastAspect");
         lastAspectId = tag.contains("LastAspectId") ? ResourceLocation.tryParse(tag.getString("LastAspectId")) : null;
         if (lastAspectId == null && !lastAspectName.isEmpty()) {

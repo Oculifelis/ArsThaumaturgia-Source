@@ -1,0 +1,7 @@
+{
+  "aspect": "thaumaturge:humanus",
+  "effect": "minecraft:regeneration",
+  "duration_ticks": 100,
+  "amplifier": 0,
+  "max_amplifier": 1
+}

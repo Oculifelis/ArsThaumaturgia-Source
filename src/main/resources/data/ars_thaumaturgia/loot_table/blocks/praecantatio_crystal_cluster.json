@@ -16,20 +16,50 @@
                   "aspect": "thaumaturge:praecantatio"
                 }
               }
+            },
+            {
+              "function": "minecraft:set_count",
+              "count": 2,
+              "add": false,
+              "conditions": [
+                {
+                  "condition": "minecraft:block_state_property",
+                  "block": "ars_thaumaturgia:praecantatio_crystal_cluster",
+                  "properties": {
+                    "size": "1"
+                  }
+                }
+              ]
+            },
+            {
+              "function": "minecraft:set_count",
+              "count": 3,
+              "add": false,
+              "conditions": [
+                {
+                  "condition": "minecraft:block_state_property",
+                  "block": "ars_thaumaturgia:praecantatio_crystal_cluster",
+                  "properties": {
+                    "size": "2"
+                  }
+                }
+              ]
+            },
+            {
+              "function": "minecraft:set_count",
+              "count": 4,
+              "add": false,
+              "conditions": [
+                {
+                  "condition": "minecraft:block_state_property",
+                  "block": "ars_thaumaturgia:praecantatio_crystal_cluster",
+                  "properties": {
+                    "size": "3"
+                  }
+                }
+              ]
             }
           ]
-        }
-      ],
-      "conditions": [
-        {
-          "condition": "minecraft:survives_explosion"
-        },
-        {
-          "condition": "minecraft:block_state_property",
-          "block": "ars_thaumaturgia:praecantatio_crystal_cluster",
-          "properties": {
-            "size": "3"
-          }
         }
       ]
     }

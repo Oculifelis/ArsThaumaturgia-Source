@@ -34,6 +34,7 @@ public class AurelianSourcelinkBlockEntity extends BlockEntity {
     };
 
     private int tickCounter = 0;
+    private float fluxSource = 0.0f;
     private boolean inGrove = false;
     private boolean nearSourcebloom = false;
 
@@ -87,28 +88,35 @@ public class AurelianSourcelinkBlockEntity extends BlockEntity {
         int space = CAPACITY - sourceStorage.getSource();
         if (space <= 0) return;
 
-        // Prioritize safely scrubbing stray chunk Flux into bonus Source.
+        // Scrub stray chunk Flux first for a little Source; parts of a point carry over to the next pull.
         float flux = AuraHelper.getFlux(level, worldPosition);
-        if (flux >= 0.25f) {
-            float want = Math.min(0.5f, flux);
+        float fluxRate = ATConfig.AURELIAN_SOURCE_PER_FLUX.get();
+        if (flux >= 0.25f && fluxRate > 0) {
+            float want = Math.min(Math.min(0.5f, flux), (space - fluxSource) / fluxRate);
             float drained = AuraHelper.drainFlux(level, worldPosition, want, false);
             if (drained > 0.0f) {
-                int produced = Math.max(1, Math.round(drained * ATConfig.AURELIAN_SOURCE_PER_FLUX.get() * groveFactor()));
-                sourceStorage.receiveSource(produced, false);
+                fluxSource += drained * fluxRate;
+                int produced = (int) fluxSource;
+                fluxSource -= produced;
+                setChanged();
+                if (produced > 0) sourceStorage.receiveSource(produced, false);
                 ATFx.spawnAuraRing(level, worldPosition, ATFx.FLUX_MAGENTA, 8, 0.72, 1.05);
-                return;
             }
         }
 
-        // Otherwise draw ambient Vis down to the configured Aura floor (unless redstone-overdriven).
+        // Then draw ambient Vis down to the configured Aura floor (unless redstone-overdriven).
+        space = CAPACITY - sourceStorage.getSource();
+        if (space <= 0) return;
         float vis = AuraHelper.getVis(level, worldPosition);
         int base = AuraHelper.getAuraBase(level, worldPosition);
         float floor = isOverdriven() ? 0.5f : (float) (base * ATConfig.AURELIAN_AURA_FLOOR_RATIO.get());
         if (vis > floor + 0.1f) {
-            float maxDrain = Math.min(0.5f, vis - floor);
+            float rate = ATConfig.AURELIAN_SOURCE_PER_VIS.get() * groveFactor();
+            if (!Float.isFinite(rate) || rate <= 0) return;
+            float maxDrain = Math.min(Math.min(0.5f, vis - floor), space / rate);
             float drained = AuraHelper.drainVis(level, worldPosition, maxDrain, false);
             if (drained > 0.0f) {
-                int produced = Math.max(1, Math.round(drained * ATConfig.AURELIAN_SOURCE_PER_VIS.get() * groveFactor()));
+                int produced = Math.max(1, Math.round(drained * rate));
                 sourceStorage.receiveSource(produced, false);
                 ATFx.spawnAuraRing(level, worldPosition, isOverdriven() ? ATFx.BRASS_GOLD : ATFx.SOURCE_VIOLET, 6, 0.65, 1.0);
             }
@@ -150,11 +158,14 @@ public class AurelianSourcelinkBlockEntity extends BlockEntity {
     protected void saveAdditional(CompoundTag tag, HolderLookup.Provider registries) {
         super.saveAdditional(tag, registries);
         tag.putInt("Source", sourceStorage.getSource());
+        tag.putFloat("FluxSource", fluxSource);
     }
 
     @Override
     protected void loadAdditional(CompoundTag tag, HolderLookup.Provider registries) {
         super.loadAdditional(tag, registries);
-        sourceStorage.setSource(tag.getInt("Source"));
+        sourceStorage.setSource(Math.clamp(tag.getInt("Source"), 0, CAPACITY));
+        float credit = tag.getFloat("FluxSource");
+        fluxSource = credit >= 0 && credit < 1 ? credit : 0;
     }
 }

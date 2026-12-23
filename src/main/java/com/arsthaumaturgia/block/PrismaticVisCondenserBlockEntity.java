@@ -4,8 +4,6 @@ import com.arsthaumaturgia.data.ATDataTables;
 import com.arsthaumaturgia.fx.ATFx;
 import com.arsthaumaturgia.registry.ATRegistry;
 import com.hollingsworth.arsnouveau.api.source.ISourceCap;
-import com.hollingsworth.arsnouveau.api.source.ISpecialSourceProvider;
-import com.hollingsworth.arsnouveau.api.util.SourceUtil;
 import com.hollingsworth.arsnouveau.client.particle.ParticleColor;
 import com.hollingsworth.arsnouveau.common.capability.SourceStorage;
 import com.leclowndu93150.thaumaturge.api.aspect.IAspect;
@@ -194,6 +192,9 @@ public class PrismaticVisCondenserBlockEntity extends BlockEntity implements IVi
         if (be.tickCounter % 20 == 0) {
             be.centivisUsedThisSecond.clear();
             if (!be.installedLenses.isEmpty() && be.sourceStorage.getSource() > 0) {
+                // A shift-craft can exhaust this second's quota. The workbench normally recomputes
+                // its empty output only when the grid or the ambient Vis changes.
+                WorkbenchVisBridge.refreshWaitingMenus(serverLevel, pos);
                 ATFx.spawnAuraRing(serverLevel, pos, ATFx.SOURCE_VIOLET, 4, 0.55, 1.05);
             }
         }
@@ -201,11 +202,8 @@ public class PrismaticVisCondenserBlockEntity extends BlockEntity implements IVi
         if (be.tickCounter % 10 == 0 && be.sourceStorage.getSource() < CAPACITY) {
             ATDataTables.VisCondenserConfig cfg = ATDataTables.condenserConfig();
             int need = Math.min(DRAW_PER_PULL, CAPACITY - be.sourceStorage.getSource());
-            ISpecialSourceProvider provider = SourceUtil.takeSource(pos, serverLevel, cfg.jarSearchRange(), need);
-            if (provider != null) {
-                be.sourceStorage.receiveSource(need, false);
-                ATFx.spawnSourceStream(serverLevel, provider.getCurrentPos(), pos, ATFx.SOURCE_VIOLET);
-            }
+            int drawn = JarDraw.draw(serverLevel, pos, cfg.jarSearchRange(), need, ATFx.SOURCE_VIOLET);
+            if (drawn > 0) be.sourceStorage.receiveSource(drawn, false);
         }
     }
 

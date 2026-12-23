@@ -1,8 +1,23 @@
 {
   "vis_per_mana": 0.04,
   "min_vis_cost": 1.0,
+  "min_siphon_vis": 1.0,
   "tier1_max_glyphs": 6,
   "tier2_max_glyphs": 8,
   "tier3_max_glyphs": 10,
-  "wrapped_cost_multiplier": 1.25
+  "wrapped_cost_multiplier": 1.25,
+  "delivery_hits": {
+    "thaumaturge:aura": { "base": 4 },
+    "thaumaturge:chain": { "base": 1, "setting": "jumps", "per_setting": 1 },
+    "thaumaturge:cloud": { "setting": "duration", "per_setting": 0.5 },
+    "thaumaturge:fan": { "setting": "count", "per_setting": 1 },
+    "thaumaturge:lob": { "base": 3 },
+    "thaumaturge:pierce": { "base": 1, "setting": "level", "per_setting": 1 },
+    "thaumaturge:plan": { "base": 9 },
+    "thaumaturge:scatter": { "setting": "forks", "per_setting": 1 },
+    "thaumaturge:spellbat": { "base": 5 },
+    "thaumaturge:spray": { "base": 3 },
+    "thaumaturge:sprite": { "setting": "duration", "per_setting": 0.67 },
+    "thaumaturge:wall": { "setting": "duration", "per_setting": 1 }
+  }
 }

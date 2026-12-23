@@ -36,10 +36,13 @@ public final class ATGolemTables {
         public static final BulwarkConfig DEFAULT = new BulwarkConfig(24, 8, 100, 100, 16);
     }
 
+    private static final List<String> KILN_FUELS = List.of("minecraft:coal", "minecraft:charcoal", "minecraft:coal_block", "minecraft:blaze_rod",
+            "ars_nouveau:red_archwood_log");
+
     /** Fuels are item ids or {@code #tag} ids; an empty list allows any item the target can burn. */
     public record KilnConfig(int pulseTicks, int radius, int sealRange, int keepStocked, int itemsPerPulse,
                              List<String> fuels, ResourceLocation targets) {
-        public static final KilnConfig DEFAULT = new KilnConfig(40, 6, 16, 8, 8, List.of(), ArsThaumaturgia.id("golem_kiln_targets"));
+        public static final KilnConfig DEFAULT = new KilnConfig(40, 6, 16, 8, 8, KILN_FUELS, ArsThaumaturgia.id("golem_kiln_targets"));
     }
 
     public static final DataTable<KilnConfig> KILN = DataTables
@@ -47,8 +50,7 @@ public final class ATGolemTables {
             .builtins(() -> {
                 JsonObject o = obj("pulse_ticks", 40, "radius", 6, "seal_range", 16, "keep_stocked", 8, "items_per_pulse", 8);
                 JsonArray fuels = new JsonArray();
-                for (String f : List.of("minecraft:coal", "minecraft:charcoal", "minecraft:coal_block", "minecraft:blaze_rod",
-                        "ars_nouveau:red_archwood_log")) fuels.add(f);
+                KILN_FUELS.forEach(fuels::add);
                 o.add("fuels", fuels);
                 o.addProperty("targets", ArsThaumaturgia.id("golem_kiln_targets").toString());
                 return single(o);
@@ -111,7 +113,7 @@ public final class ATGolemTables {
         Map<ResourceLocation, JsonObject> map = new HashMap<>();
         element(map, "blazing_archwood", "#fundamentum:element/fire", "burn", 3.0f, 60);
         element(map, "cascading_archwood", "#fundamentum:element/water", "slow", 1.0f, 60);
-        element(map, "flourishing_archwood", "#fundamentum:element/earth", "heal", 2.0f, 40);
+        element(map, "flourishing_archwood", "#fundamentum:element/earth", "heal", 1.0f, 80);
         element(map, "vexing_archwood", "#fundamentum:element/air", "knockback", 0.8f, 0);
         return map;
     }

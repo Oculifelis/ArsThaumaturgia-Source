@@ -4,13 +4,16 @@ import com.arsthaumaturgia.ArsThaumaturgia;
 import com.arsthaumaturgia.data.ATCrossoverTables;
 import com.arsthaumaturgia.item.SpellboundGear;
 import com.arsthaumaturgia.registry.ATRegistry;
+import com.hollingsworth.arsnouveau.api.spell.Spell;
 import com.hollingsworth.arsnouveau.setup.registry.CapabilityRegistry;
 import com.leclowndu93150.thaumaturge.api.aura.AuraHelper;
 import com.leclowndu93150.thaumaturge.content.equipment.GearWarp;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.damagesource.DamageTypes;
 import net.minecraft.world.entity.EquipmentSlotGroup;
+import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.item.BlockItem;
@@ -32,8 +35,8 @@ import net.neoforged.neoforge.registries.DeferredItem;
 import net.neoforged.neoforge.registries.DeferredRegister;
 
 /**
- * Tainted Magic crossover, only loaded with that mod. The Umbral Sourcelink turns Fluxed Shards, Warped Shards and
- * taint blocks into Source. The Shadowmetal Spell Katana casts its inscribed spell on hit and leaves flux in the aura.
+ * Tainted Magic crossover, only loaded with that mod. The Umbral Sourcelink turns Vitium and Alienis Vis
+ * Crystals and taint blocks into Source. The Shadowmetal Spell Katana casts its inscribed spell on hit and leaves flux in the aura.
  */
 public final class TaintedCompat {
     private static final String ID = ArsThaumaturgia.MODID;
@@ -57,6 +60,8 @@ public final class TaintedCompat {
                                     AttributeModifier.Operation.ADD_VALUE), EquipmentSlotGroup.MAINHAND)
                             .build())));
 
+    private static final String NEXT_CAST = "ars_thaumaturgia_katana_next";
+
     private TaintedCompat() {}
 
     public static void init(IEventBus modBus, IEventBus gameBus) {
@@ -78,13 +83,24 @@ public final class TaintedCompat {
         event.accept(SPELL_KATANA.get());
     }
 
-    /** A katana hit casts the inscribed spell on the target and leaves flux in the aura there. */
+    /** A katana strike casts the inscribed spell on the first creature it hits, and the cast leaves flux in the aura there. */
     static void onHit(LivingDamageEvent.Post event) {
+        // Spells and the blade's own bursts also name the player as the direct source.
+        if (!event.getSource().is(DamageTypes.PLAYER_ATTACK)) return;
         if (!(event.getSource().getDirectEntity() instanceof ServerPlayer player)) return;
         ItemStack held = player.getMainHandItem();
         if (!held.is(SPELL_KATANA.get())) return;
+        Spell spell = SpellboundGear.spell(held);
+        if (spell == null) return;
         ServerLevel level = player.serverLevel();
-        SpellboundGear.cast(player, held, new EntityHitResult(event.getEntity()));
+        // An item cooldown would also hold back the katana's charged strike, so the time is kept on the player.
+        long now = level.getGameTime();
+        if (player.getPersistentData().getLong(NEXT_CAST) > now) return;
+        LivingEntity target = event.getEntity();
+        boolean[] cast = {false};
+        SpellboundGear.resolveOnStruck(target, () -> cast[0] = SpellboundGear.release(player, held, spell, new EntityHitResult(target)));
+        if (!cast[0]) return;
+        player.getPersistentData().putLong(NEXT_CAST, now + SpellboundGear.cooldown());
         float flux = ATCrossoverTables.f("tainted", "katana_flux", 0.5F);
         if (flux > 0) AuraHelper.addFlux(level, event.getEntity().blockPosition(), flux);
     }

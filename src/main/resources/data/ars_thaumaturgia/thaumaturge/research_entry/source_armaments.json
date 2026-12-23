@@ -9,7 +9,7 @@
   "row": 1,
   "meta": [],
   "icons": [
-    "ars_thaumaturgia:sourcewood_lance"
+    "ars_nouveau:enchanters_sword"
   ],
   "stages": [
     {
@@ -27,7 +27,11 @@
       "recipes": [
         "ars_thaumaturgia:infusion/spell_whip",
         "ars_thaumaturgia:infusion/sourcewood_lance",
-        "ars_thaumaturgia:infusion/void_chakram"
+        "ars_thaumaturgia:infusion/void_chakram",
+        "ars_thaumaturgia:arcane_workbench/thauminite_spell_turret",
+        "ars_thaumaturgia:infusion/revolver_frame_sigil",
+        "ars_thaumaturgia:infusion/revolver_frame_glyph",
+        "ars_thaumaturgia:infusion/revolver_frame_overcharge"
       ]
     }
   ],

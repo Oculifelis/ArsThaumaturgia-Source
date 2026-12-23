@@ -10,6 +10,7 @@ import net.minecraft.network.chat.Component;
 import com.hollingsworth.arsnouveau.common.entity.EntityWixie;
 import com.leclowndu93150.thaumaturge.api.aspect.AspectInstance;
 import com.leclowndu93150.thaumaturge.api.essentia.EssentiaCapabilities;
+import com.leclowndu93150.thaumaturge.api.aspect.IAspect;
 import com.leclowndu93150.thaumaturge.api.essentia.IEssentiaStorage;
 import com.leclowndu93150.thaumaturge.api.recipe.ResearchGate;
 import com.leclowndu93150.thaumaturge.content.crucible.BlockEntityCrucible;
@@ -17,6 +18,7 @@ import com.leclowndu93150.thaumaturge.content.recipe.crucible.CrucibleRecipe;
 import com.leclowndu93150.thaumaturge.registry.TTRecipeTypes;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.core.Holder;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.Tag;
@@ -107,22 +109,26 @@ public class WixieCrucibleCapBlockEntity extends BlockEntity implements ITooltip
         if (target.isEmpty()) return CraftResult.NO_TARGET;
         if (!(level.getBlockEntity(worldPosition.below()) instanceof BlockEntityCrucible crucible)) return CraftResult.NO_CRUCIBLE;
         if (crucible.getHeat() < BOILING_HEAT) return CraftResult.NOT_BOILING;
-        if (level.getEntitiesOfClass(EntityWixie.class, new AABB(worldPosition).inflate(cfg.wixieRange())).isEmpty()) return CraftResult.NO_WIXIE;
+        if (level.getEntitiesOfClass(EntityWixie.class, new AABB(worldPosition).inflate(cfg.wixieRange()), EntityWixie::isAlive).isEmpty()) return CraftResult.NO_WIXIE;
         CrucibleRecipe recipe = findRecipe(level, target);
         if (recipe == null) return CraftResult.NO_RECIPE;
 
         // Catalyst from a container touching the cap or the crucible.
         IItemHandler catalystHandler = null;
         int catalystSlot = -1;
+        BlockPos catalystPos = worldPosition;
         search:
         for (BlockPos origin : new BlockPos[]{worldPosition, worldPosition.below()}) {
             for (Direction dir : Direction.Plane.HORIZONTAL) {
-                IItemHandler h = level.getCapability(Capabilities.ItemHandler.BLOCK, origin.relative(dir), dir.getOpposite());
+                BlockPos neighbor = origin.relative(dir);
+                if (!level.isLoaded(neighbor)) continue;
+                IItemHandler h = level.getCapability(Capabilities.ItemHandler.BLOCK, neighbor, dir.getOpposite());
                 if (h == null) continue;
                 for (int s = 0; s < h.getSlots(); s++) {
                     ItemStack st = h.getStackInSlot(s);
                     if (!st.isEmpty() && recipe.catalyst().test(st) && !h.extractItem(s, 1, true).isEmpty()) {
                         catalystHandler = h;
+                        catalystPos = neighbor;
                         catalystSlot = s;
                         break search;
                     }
@@ -143,19 +149,54 @@ public class WixieCrucibleCapBlockEntity extends BlockEntity implements ITooltip
         if (cfg.sourceCost() > 0 && !SourceUtil.hasSourceNearby(worldPosition, level, cfg.wixieRange() + 2, cfg.sourceCost())) {
             return CraftResult.NO_SOURCE;
         }
-        if (cfg.sourceCost() > 0 && SourceUtil.takeSourceWithParticles(worldPosition, level, cfg.wixieRange() + 2, cfg.sourceCost()) == null) {
-            return CraftResult.NO_SOURCE;
-        }
+        // Two blocks can answer for the same jar, so only what really came out counts as paid.
+        List<Taken> taken = new ArrayList<>();
         for (AspectInstance need : recipe.aspects().entries()) {
             int left = need.amount();
             for (IEssentiaStorage s : storages) {
-                left -= s.extract(need.aspect(), left, false);
+                int got = s.extract(need.aspect(), left, false);
+                if (got > 0) taken.add(new Taken(s, need.aspect(), got));
+                left -= got;
                 if (left <= 0) break;
             }
+            if (left > 0) {
+                putBack(taken, storages, crucible);
+                return CraftResult.NO_ESSENTIA;
+            }
         }
-        catalystHandler.extractItem(catalystSlot, 1, false);
+        ItemStack paid = catalystHandler.extractItem(catalystSlot, 1, false);
+        if (paid.isEmpty() || !recipe.catalyst().test(paid)) {
+            putBack(taken, storages, crucible);
+            if (!paid.isEmpty()) KilnKeeperWork.returnItem(level, catalystPos, catalystHandler, catalystSlot, paid);
+            return CraftResult.NO_CATALYST;
+        }
+        if (cfg.sourceCost() > 0 && SourceUtil.takeSourceMultipleWithParticles(worldPosition, level, cfg.wixieRange() + 2, cfg.sourceCost()) == null) {
+            putBack(taken, storages, crucible);
+            KilnKeeperWork.returnItem(level, catalystPos, catalystHandler, catalystSlot, paid);
+            return CraftResult.NO_SOURCE;
+        }
         crucible.ejectItem(recipe.rawResult().copy());
         return CraftResult.CRAFTED;
+    }
+
+    private record Taken(IEssentiaStorage storage, Holder<IAspect> aspect, int amount) {}
+
+    private static void putBack(List<Taken> taken, List<IEssentiaStorage> storages, BlockEntityCrucible crucible) {
+        // Restore every original jar before trying to rehome draws from output-only alembics.
+        List<Taken> remainder = new ArrayList<>();
+        for (Taken t : taken) {
+            int left = t.amount() - t.storage().insert(t.aspect(), t.amount(), false);
+            if (left > 0) remainder.add(new Taken(t.storage(), t.aspect(), left));
+        }
+        for (Taken t : remainder) {
+            int left = t.amount();
+            for (IEssentiaStorage storage : storages) {
+                if (storage == t.storage()) continue;
+                left -= storage.insert(t.aspect(), left, false);
+                if (left <= 0) break;
+            }
+            if (left > 0) crucible.addAspects(t.aspect(), left);
+        }
     }
 
     private List<IEssentiaStorage> storagesInRange(ServerLevel level, int range) {
@@ -164,7 +205,7 @@ public class WixieCrucibleCapBlockEntity extends BlockEntity implements ITooltip
             if (!level.isLoaded(p) || level.getBlockEntity(p) == null) continue;
             if (p.equals(worldPosition.below())) continue;
             IEssentiaStorage s = EssentiaCourierBehavior.storage(level, p.immutable());
-            if (s != null) out.add(s);
+            if (s != null && out.stream().noneMatch(known -> known == s)) out.add(s);
         }
         return out;
     }

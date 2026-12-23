@@ -14,6 +14,7 @@ import net.minecraft.world.level.WorldGenLevel;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.CropBlock;
+import net.minecraft.world.level.block.FarmBlock;
 import net.minecraft.world.level.block.LeavesBlock;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
@@ -113,7 +114,7 @@ public class AuraGroveFeature extends Feature<AuraGroveFeature.Config> {
             if (!level.getBlockState(p).isAir() || !level.getBlockState(p.below()).is(BlockTags.DIRT)) continue;
             BlockState flower = cfg.flora().getState(random, p);
             // crops such as Magebloom keep a patch of old tilled soil under them
-            if (flower.getBlock() instanceof CropBlock) level.setBlock(p.below(), Blocks.FARMLAND.defaultBlockState(), Block.UPDATE_CLIENTS);
+            if (flower.getBlock() instanceof CropBlock) level.setBlock(p.below(), Blocks.FARMLAND.defaultBlockState().setValue(FarmBlock.MOISTURE, FarmBlock.MAX_MOISTURE), Block.UPDATE_CLIENTS);
             if (flower.canSurvive(level, p)) level.setBlock(p, flower, Block.UPDATE_CLIENTS);
         }
 

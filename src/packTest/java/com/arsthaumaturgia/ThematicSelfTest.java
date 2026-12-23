@@ -1,5 +1,6 @@
 package com.arsthaumaturgia;
 
+import com.arsthaumaturgia.config.ATConfig;
 import com.arsthaumaturgia.glyph.EffectSummonWisp;
 import com.arsthaumaturgia.ritual.RitualEldritchScrying;
 import com.arsthaumaturgia.ritual.RitualFluxCleansing;
@@ -62,13 +63,18 @@ final class ThematicSelfTest {
         var recipes = level.getServer().getRecipeManager();
         for (Case c : List.of(new Case("taint", "thaumaturge:tainted_goo", null),
                 new Case("crimson_cult", "thaumaturge:curio_rites", null),
-                new Case("crimson_gunners", "thaumaturgicbases:bloody_cloth", "thaumaturgicbases"),
+                new Case("crimson_gunners", "thaumaturgicbases:bloody_cloth", "thaumaturgicconcilium"),
                 new Case("crimson_concilium", "thaumaturgicconcilium:crimson_annales", "thaumaturgicconcilium"))) {
             ResourceLocation id = ArsThaumaturgia.id("summon_ritual/" + c.name());
             var holder = recipes.byKey(id);
             boolean expected = c.mod() == null || ModList.get().isLoaded(c.mod());
+            // Early Concilium builds have the Annales summons but no Crimson gunners.
+            if (c.name().equals("crimson_gunners")) {
+                expected = expected && ModList.get().isLoaded("thaumaturgicbases") && ATConfig.COMPAT_BASES.get()
+                        && BuiltInRegistries.ENTITY_TYPE.containsKey(ResourceLocation.parse("thaumaturgicconcilium:crimson_duelist"));
+            }
             if (holder.isPresent() != expected) {
-                failures.add("thematic: summon recipe " + id + (expected ? " missing" : " loaded without its mod"));
+                failures.add("thematic: summon recipe " + id + (expected ? " missing" : " loaded without its prerequisites"));
                 continue;
             }
             if (holder.isEmpty()) continue;

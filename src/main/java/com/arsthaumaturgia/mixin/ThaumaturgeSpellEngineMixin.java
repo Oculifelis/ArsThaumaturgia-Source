@@ -1,6 +1,7 @@
 package com.arsthaumaturgia.mixin;
 
 import com.arsthaumaturgia.compat.ATEvents;
+import com.arsthaumaturgia.spell.SourceBloomBehavior;
 import com.arsthaumaturgia.spell.SourceFocusCasts;
 import com.leclowndu93150.thaumaturge.api.spell.Spell;
 import com.leclowndu93150.thaumaturge.api.spell.SpellNode;
@@ -35,7 +36,11 @@ abstract class ThaumaturgeSpellEngineMixin {
             @Local(argsOnly = true) ItemStack focus, @Local(argsOnly = true) Spell spell) {
         if (caster.level() instanceof ServerLevel level) {
             ATEvents.commitThaumCast(caster, focus, spell);
-            SourceFocusCasts.capture(level, ((CastRunAccessor) run).arsThaumaturgia$getCastId(), focus);
+            int paid = ATEvents.takeVisPaid(caster);
+            if (SourceBloomBehavior.has(spell)) {
+                SourceFocusCasts.fundBloom(level, ((CastRunAccessor) run).arsThaumaturgia$getCastId(), SourceBloomBehavior.sourceFor(paid));
+            }
+            SourceFocusCasts.capture(level, ((CastRunAccessor) run).arsThaumaturgia$getCastId(), focus, spell);
             if (com.arsthaumaturgia.spell.GlyphEchoBehavior.has(spell)) {
                 com.arsthaumaturgia.spell.GlyphEchoBehavior.markCast(level, ((CastRunAccessor) run).arsThaumaturgia$getCastId());
             }

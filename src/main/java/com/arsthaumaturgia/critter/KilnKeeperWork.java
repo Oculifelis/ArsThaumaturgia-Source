@@ -71,6 +71,7 @@ public final class KilnKeeperWork {
 
     /** Moves fuel into one target; returns the number of items moved. */
     public static int feed(ServerLevel level, BlockPos target, Set<BlockPos> stores, KilnConfig cfg, int budget) {
+        if (budget <= 0 || !level.isLoaded(target)) return 0;
         BlockEntity be = level.getBlockEntity(target);
         if (be instanceof VolcanicSourcelinkTile link) return feedSourcelink(level, target, link, stores, cfg);
         IItemHandler fuelSlot = level.getCapability(Capabilities.ItemHandler.BLOCK, target, Direction.NORTH);
@@ -88,6 +89,7 @@ public final class KilnKeeperWork {
         if (want <= 0) return 0;
         int moved = 0;
         for (BlockPos store : stores) {
+            if (!level.isLoaded(store)) continue;
             IItemHandler inv = level.getCapability(Capabilities.ItemHandler.BLOCK, store, null);
             if (inv == null) continue;
             for (int i = 0; i < inv.getSlots() && moved < want; i++) {
@@ -101,8 +103,8 @@ public final class KilnKeeperWork {
                 if (n <= 0) continue;
                 ItemStack real = inv.extractItem(i, n, false);
                 ItemStack back = insert(fuelSlot, real, false);
-                if (!back.isEmpty()) inv.insertItem(i, back, false);
                 moved += real.getCount() - back.getCount();
+                if (!back.isEmpty()) returnItem(level, store, inv, i, back);
                 if (current.isEmpty()) current = real.copy();
             }
             if (moved >= want) break;
@@ -111,9 +113,11 @@ public final class KilnKeeperWork {
     }
 
     static int feedSourcelink(ServerLevel level, BlockPos pos, VolcanicSourcelinkTile link, Set<BlockPos> stores, KilnConfig cfg) {
+        if (!link.canAcceptSource()) return 0;
         AABB top = new AABB(pos).inflate(1.0);
         if (!level.getEntitiesOfClass(ItemEntity.class, top, e -> e.isAlive() && link.getSourceValue(e.getItem()) > 0).isEmpty()) return 0;
         for (BlockPos store : stores) {
+            if (!level.isLoaded(store)) continue;
             IItemHandler inv = level.getCapability(Capabilities.ItemHandler.BLOCK, store, null);
             if (inv == null) continue;
             for (int i = 0; i < inv.getSlots(); i++) {
@@ -128,13 +132,19 @@ public final class KilnKeeperWork {
                 drop.setDeltaMovement(0, 0, 0);
                 drop.setPickUpDelay(40);
                 if (!level.addFreshEntity(drop)) {
-                    inv.insertItem(i, real, false);
+                    returnItem(level, store, inv, i, real);
                     return 0;
                 }
                 return 1;
             }
         }
         return 0;
+    }
+
+    /** Output-only slots may reject a rollback. Leave the remainder at the store. */
+    static void returnItem(ServerLevel level, BlockPos store, IItemHandler inv, int slot, ItemStack stack) {
+        ItemStack left = inv.insertItem(slot, stack, false);
+        if (!left.isEmpty()) net.minecraft.world.Containers.dropItemStack(level, store.getX(), store.getY(), store.getZ(), left);
     }
 
     private static ItemStack insert(IItemHandler handler, ItemStack stack, boolean simulate) {

@@ -1,6 +1,7 @@
 package com.arsthaumaturgia.ritual;
 
 import com.arsthaumaturgia.ArsThaumaturgia;
+import com.arsthaumaturgia.critter.CritterJarBehaviors;
 import com.arsthaumaturgia.fx.ATFx;
 import com.hollingsworth.arsnouveau.api.ritual.AbstractRitual;
 import com.hollingsworth.arsnouveau.client.particle.ParticleColor;
@@ -69,10 +70,10 @@ public class RitualFluxCleansing extends AbstractRitual {
             }
         }
         stored += drained;
-        int whole = (int) stored;
-        if (whole > 0) {
-            stored -= whole;
-            fillJar(level, pos, whole);
+        int vitium = (int) (stored / CritterJarBehaviors.FLUX_PER_VITIUM);
+        if (vitium > 0) {
+            stored -= vitium * CritterJarBehaviors.FLUX_PER_VITIUM;
+            fillJar(level, pos, vitium);
         }
         ATFx.spawnAuraRing(level, pos, ATFx.FLUX_MAGENTA, 12, 1.0, 1.0);
     }
@@ -124,7 +125,7 @@ public class RitualFluxCleansing extends AbstractRitual {
 
     @Override
     public String getLangDescription() {
-        return "Pulls Flux out of the surrounding 3x3 chunks over one minute, costing Source every five seconds. An Essentia Jar placed beside the brazier collects the Flux as Vitium.";
+        return "Pulls Flux out of the surrounding 3x3 chunks over one minute, costing Source every five seconds. A Warded Jar placed beside the brazier collects the Flux as Vitium, one for every 4 Flux.";
     }
 
     @Override

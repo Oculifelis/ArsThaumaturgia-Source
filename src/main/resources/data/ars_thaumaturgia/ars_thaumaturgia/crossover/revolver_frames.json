@@ -1,6 +1,6 @@
 {
   "mana_reload_cost": 60,
-  "overcharge_full_fraction": 1.0,
+  "overcharge_full_fraction": 0.5,
   "overcharge_mana_cost": 40,
   "sigil_bonus": 0.5,
   "sigil_mark_ticks": 200,

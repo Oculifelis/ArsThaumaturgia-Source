@@ -50,15 +50,16 @@ public final class SoulSiphon {
         if (mob == null) return ItemStack.EMPTY;
         List<String> kinds = kinds(mob.getType());
         if (kinds.isEmpty()) return ItemStack.EMPTY;
-        BlockPos pos = jar.getBlockPos();
-        int cost = ATCrossoverTables.i("soul_siphon", "source_cost", 200);
-        if (cost > 0 && SourceUtil.takeSourceMultipleWithParticles(pos, level, ATCrossoverTables.i("soul_siphon", "range", 6), cost) == null) {
-            return ItemStack.EMPTY;
-        }
         Item item;
         try {
             item = TTKRegistry.mobAspect(kinds.get(level.random.nextInt(kinds.size())), MobAspectItem.Grade.PLAIN);
         } catch (RuntimeException unknownKind) {
+            return ItemStack.EMPTY;
+        }
+        if (item == null || item == net.minecraft.world.item.Items.AIR) return ItemStack.EMPTY;
+        BlockPos pos = jar.getBlockPos();
+        int cost = ATCrossoverTables.i("soul_siphon", "source_cost", 200);
+        if (cost > 0 && SourceUtil.takeSourceMultipleWithParticles(pos, level, ATCrossoverTables.i("soul_siphon", "range", 6), cost) == null) {
             return ItemStack.EMPTY;
         }
         ItemStack out = new ItemStack(item);

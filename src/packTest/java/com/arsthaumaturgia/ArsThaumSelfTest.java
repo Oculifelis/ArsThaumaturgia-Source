@@ -59,9 +59,17 @@ public final class ArsThaumSelfTest {
         }
         ran = true;
 
-        List<String> failures = new ArrayList<>();
+        // Written to the log at once, so a run that is cut off still says what failed.
+        List<String> failures = new ArrayList<>() {
+            @Override
+            public boolean add(String failure) {
+                ArsThaumaturgia.LOGGER.error("SELFTEST failure: {}", failure);
+                return super.add(failure);
+            }
+        };
         try {
             runChecks(server, failures);
+            TablesSelfTest.run(server, failures);
             GlyphResearchSelfTest.run(server.overworld(), failures);
             CritterSelfTest.run(server, failures);
             AuditSelfTest.run(server.overworld(), failures);
@@ -69,7 +77,20 @@ public final class ArsThaumSelfTest {
             InfusionSourceSelfTest.run(server.overworld(), failures);
             ThematicSelfTest.run(server.overworld(), failures);
             CrossoverSelfTest.run(server.overworld(), failures);
+            ProgressionSelfTest.run(server.overworld(), failures);
+            GearSelfTest.run(server.overworld(), failures);
             LangSelfTest.run(server, failures);
+            SourceRecipeSelfTest.run(server.overworld(), failures);
+            CritterFaultsSelfTest.run(server, failures);
+            RealPathSelfTest.run(server.overworld(), failures);
+            RitualWandSelfTest.run(server.overworld(), failures);
+            GlyphSelfTest.run(server.overworld(), failures);
+            FocusPartsSelfTest.run(server.overworld(), failures);
+            WorkshopSelfTest.run(server, failures);
+            WeaponSelfTest.run(server.overworld(), failures);
+            WornGearSelfTest.run(server.overworld(), failures);
+            AddonGearSelfTest.run(server.overworld(), failures);
+            CreatureSelfTest.run(server.overworld(), failures);
         } catch (Throwable t) {
             failures.add("Uncaught exception: " + t.getClass().getSimpleName() + ": " + t.getMessage());
             ArsThaumaturgia.LOGGER.error("SelfTest failed with exception", t);
@@ -101,7 +122,7 @@ public final class ArsThaumSelfTest {
         if (ATDataTables.ASPECT_SOURCE_VALUES.entries().size() < 30) {
             failures.add("Expected >= 30 aspect_source_values entries, got " + ATDataTables.ASPECT_SOURCE_VALUES.entries().size());
         }
-        if (ATDataTables.aspectValue(ResourceLocation.parse("thaumaturge:praecantatio")).source() != 160) {
+        if (ATDataTables.aspectValue(ResourceLocation.parse("thaumaturge:praecantatio")).source() != 26) {
             failures.add("Unexpected praecantatio source yield");
         }
         if (ATDataTables.condenserConfig().sourcePerVis() != 100) {
@@ -251,13 +272,13 @@ public final class ArsThaumSelfTest {
         level.setBlock(esPos, ATRegistry.ESSENTIA_SOURCELINK.get().defaultBlockState(), 3);
         if (level.getBlockEntity(esPos) instanceof EssentiaSourcelinkBlockEntity esBe) {
             Holder<IAspect> prae = aspectRegistry.getHolderOrThrow(TTAspects.PRAECANTATIO);
-            if (esBe.addEssentia(prae, 1, Direction.DOWN) != 1 || esBe.getSource() != 160) {
+            if (esBe.addEssentia(prae, 1, Direction.DOWN) != 1 || esBe.getSource() != 26) {
                 failures.add("EssentiaSourcelink regression: source=" + esBe.getSource());
             }
             int per = ATDataTables.aspectValue(TTAspects.PRAECANTATIO.location()).source();
             esBe.getSourceStorage().setSource(esBe.getMaxSource() - per);
-            if (esBe.addEssentia(prae, 2, Direction.DOWN) != 1 || esBe.getSource() != esBe.getMaxSource()
-                    || esBe.addEssentia(prae, 1, Direction.DOWN) != 0) {
+            if (esBe.getSuctionAmount(Direction.DOWN) <= 0 || esBe.addEssentia(prae, 2, Direction.DOWN) != 1 || esBe.getSource() != esBe.getMaxSource()
+                    || esBe.getSuctionAmount(Direction.DOWN) != 0 || esBe.addEssentia(prae, 1, Direction.DOWN) != 0) {
                 failures.add("Essentia sourcelink consumed more units than fit");
             }
         }
@@ -286,6 +307,17 @@ public final class ArsThaumSelfTest {
         level.setBlock(auPos, ATRegistry.AURELIAN_SOURCELINK.get().defaultBlockState(), 3);
         if (level.getBlockEntity(auPos) instanceof AurelianSourcelinkBlockEntity auBe) {
             AuraHelper.addFlux(level, auPos, 2.0f);
+            auBe.getSourceStorage().setSource(auBe.getMaxSource() - 1);
+            float beforeFlux = AuraHelper.getFlux(level, auPos);
+            float beforeVis = AuraHelper.getVis(level, auPos);
+            for (int i = 0; i < 20; i++) {
+                AurelianSourcelinkBlockEntity.serverTick(level, auPos, level.getBlockState(auPos), auBe);
+            }
+            float spentFlux = beforeFlux - AuraHelper.getFlux(level, auPos);
+            if (Math.abs(spentFlux - 0.2f) > 0.001f || AuraHelper.getVis(level, auPos) != beforeVis
+                    || auBe.getSource() != auBe.getMaxSource())
+                failures.add("Aurelian last slot spent " + spentFlux + " Flux, Source " + auBe.getSource());
+            auBe.getSourceStorage().setSource(0);
             for (int i = 0; i < 20; i++) {
                 AurelianSourcelinkBlockEntity.serverTick(level, auPos, level.getBlockState(auPos), auBe);
             }

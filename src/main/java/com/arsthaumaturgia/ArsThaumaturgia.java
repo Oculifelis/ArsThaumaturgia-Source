@@ -1,5 +1,7 @@
 package com.arsthaumaturgia;
 
+import net.minecraft.core.registries.BuiltInRegistries;
+import com.arsthaumaturgia.item.BrassMageRobeItem;
 import com.arsthaumaturgia.block.WorkbenchVisBridge;
 import com.arsthaumaturgia.compat.ATDocumentation;
 import com.arsthaumaturgia.compat.ATEvents;
@@ -90,6 +92,8 @@ public class ArsThaumaturgia {
         NeoForge.EVENT_BUS.addListener(ATEvents::onCrucibleCrafted);
         NeoForge.EVENT_BUS.addListener(ATEvents::onThaumSpellCastPre);
         NeoForge.EVENT_BUS.addListener(ATEvents::onThaumSpellCastPost);
+        NeoForge.EVENT_BUS.addListener(com.arsthaumaturgia.glyph.CastTap::onResolve);
+        NeoForge.EVENT_BUS.addListener(com.arsthaumaturgia.glyph.CastTap::onArrow);
         NeoForge.EVENT_BUS.addListener(ATEvents::onArsSpellCost);
         NeoForge.EVENT_BUS.addListener(ATEvents::onArsSpellPayment);
         NeoForge.EVENT_BUS.addListener(ATEvents::onManaRegenCalc);
@@ -117,6 +121,8 @@ public class ArsThaumaturgia {
             CritterJarBehaviors.registerAll();
             BehaviorRegistry.register(EssentiaCourierBehavior.ID, (entity, tag) -> new EssentiaCourierBehavior(entity, tag));
             ATCritters.registerAccessories();
+            BuiltInRegistries.ITEM.stream().filter(BrassMageRobeItem.class::isInstance).map(BrassMageRobeItem.class::cast)
+                    .forEach(BrassMageRobeItem::registerThreadSlot);
         });
     }
 

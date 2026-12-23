@@ -1,11 +1,11 @@
 {
   "title": "Ars Thaumaturgia",
-  "icon": "ars_thaumaturgia:prismatic_vis_condenser",
+  "icon": "ars_thaumaturgia:ring_dual_resonance",
   "chapters": [
     {
       "id": "field_guide",
       "title": "Ars Thaumaturgia",
-      "icon": "ars_thaumaturgia:prismatic_vis_condenser"
+      "icon": "ars_thaumaturgia:ring_dual_resonance"
     }
   ]
 }

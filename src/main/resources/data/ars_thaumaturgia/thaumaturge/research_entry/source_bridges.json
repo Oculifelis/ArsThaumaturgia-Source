@@ -9,7 +9,7 @@
   "row": 1,
   "meta": [],
   "icons": [
-    "ars_thaumaturgia:aurelian_sourcelink"
+    "ars_nouveau:source_jar"
   ],
   "stages": [
     {
@@ -26,7 +26,11 @@
       "text": "research.ars_thaumaturgia.source_bridges.stage_1",
       "recipes": [
         "ars_thaumaturgia:arcane_workbench/aurelian_sourcelink",
-        "ars_thaumaturgia:arcane_workbench/essentia_sourcelink"
+        "ars_thaumaturgia:arcane_workbench/essentia_sourcelink",
+        "ars_thaumaturgia:arcane_workbench/thauminite_source_jar",
+        "ars_thaumaturgia:arcane_workbench/thauminite_relay",
+        "ars_thaumaturgia:infusion/node_focus_sourcebloom",
+        "ars_thaumaturgia:arcane_workbench/umbral_sourcelink"
       ]
     }
   ],

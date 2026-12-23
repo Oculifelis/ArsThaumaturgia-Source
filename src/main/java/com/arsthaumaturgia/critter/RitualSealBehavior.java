@@ -12,6 +12,9 @@ import com.leclowndu93150.thaumaturge.api.golems.seals.ISealEntity;
 import com.leclowndu93150.thaumaturge.api.golems.seals.ISealFilter;
 import com.leclowndu93150.thaumaturge.api.golems.seals.SealArea;
 import com.leclowndu93150.thaumaturge.api.golems.tasks.Task;
+import com.mojang.serialization.Codec;
+import com.mojang.serialization.MapCodec;
+import com.mojang.serialization.codecs.RecordCodecBuilder;
 import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.resources.ResourceLocation;
@@ -24,6 +27,8 @@ import net.neoforged.neoforge.capabilities.Capabilities;
 import net.neoforged.neoforge.items.IItemHandler;
 import org.jetbrains.annotations.Nullable;
 
+import java.util.Optional;
+
 /**
  * Ritual seal: on a redstone pulse a golem fetches a Ritual Tablet from a container in the seal area, sets it in the
  * nearby Ritual Brazier and starts the ritual. The filter slot picks the ritual; with an empty filter any tablet is used.
@@ -31,44 +36,88 @@ import org.jetbrains.annotations.Nullable;
  */
 public class RitualSealBehavior implements ISealBehavior {
     public static final String CARRIED_KEY = "ars_thaumaturgia_ritual_tablet";
+    private static final String SEAL_KEY = "ars_thaumaturgia_ritual_seal";
     public static final int STAGE_FETCH = 0;
     public static final int STAGE_SET = 1;
     public static final int STAGE_START = 2;
 
     private @Nullable Task pending;
-    private boolean wasPowered;
+    /** Null until the first look, so a signal that was already on does not count as a pulse. */
+    private @Nullable Boolean wasPowered;
     private boolean armed;
     private int timer;
 
+    public static final MapCodec<RitualSealBehavior> CODEC = RecordCodecBuilder.mapCodec(i -> i.group(
+            Codec.BOOL.optionalFieldOf("ritual_powered").forGetter(b -> Optional.ofNullable(b.wasPowered)),
+            Codec.BOOL.optionalFieldOf("ritual_armed", false).forGetter(b -> b.armed)
+    ).apply(i, RitualSealBehavior::new));
+
+    public RitualSealBehavior() {}
+
+    private RitualSealBehavior(Optional<Boolean> powered, boolean armed) {
+        this.wasPowered = powered.orElse(null);
+        this.armed = armed;
+    }
+
     @Override
     public void tick(ServerLevel level, ISealEntity seal) {
+        if (!level.isAreaLoaded(seal.pos().pos(), 2)) return;
         RitualSealConfig cfg = ATCritterTables.ritualSeal();
         boolean powered = powered(level, seal);
-        if (powered && !wasPowered) armed = true;
-        wasPowered = powered;
-        if (pending != null && !pending.isEnded()) return;
+        if (wasPowered == null || powered != wasPowered) {
+            if (powered && wasPowered != null) armed = true;
+            wasPowered = powered;
+            save(level, seal);
+        }
+        if (pending != null && !pending.isEnded()) {
+            if (pending.data() != STAGE_SET || GolemCargo.carrierReady(level, seal.pos(), SEAL_KEY, pending)) return;
+            pending.end();
+        }
         pending = null;
         if (!armed || ++timer < cfg.scanTicks()) return;
         timer = 0;
         BlockPos brazierPos = findBrazier(level, seal, cfg);
         RitualBrazierTile brazier = brazierPos == null ? null : brazier(level, brazierPos);
+        IGolemAPI carrier = GolemCargo.carrier(level, seal.pos(), SEAL_KEY);
         if (brazier == null) {
-            armed = false;
+            if (carrier != null) dropCarried(level, carrier);
+            disarm(level, seal);
             return;
         }
         ResourceLocation wanted = wantedRitual(seal);
+        if (carrier != null) {
+            if (brazier.ritual == null && (wanted == null || wanted.equals(carried(carrier)))) {
+                queueSet(level, seal, brazierPos, carrier);
+                return;
+            }
+            dropCarried(level, carrier);
+        }
         if (brazier.ritual != null) {
             boolean idle = !brazier.ritual.isRunning() && !brazier.ritual.isDone();
             if (idle && (wanted == null || wanted.equals(brazier.ritual.getRegistryName()))) queue(level, seal, brazierPos, STAGE_START);
-            else armed = false;
+            else disarm(level, seal);
             return;
         }
         BlockPos store = findStore(level, seal, brazierPos, wanted, cfg);
         if (store == null) {
-            armed = false;
+            disarm(level, seal);
             return;
         }
         queue(level, seal, store, STAGE_FETCH);
+    }
+
+    private void disarm(ServerLevel level, ISealEntity seal) {
+        armed = false;
+        save(level, seal);
+    }
+
+    private static void save(ServerLevel level, ISealEntity seal) {
+        level.getChunkAt(seal.pos().pos()).setUnsaved(true);
+    }
+
+    private void queueSet(ServerLevel level, ISealEntity seal, BlockPos brazierPos, IGolemAPI golem) {
+        queue(level, seal, brazierPos, STAGE_SET);
+        pending.assignTo(golem.asEntity().getUUID());
     }
 
     private void queue(ServerLevel level, ISealEntity seal, BlockPos pos, int stage) {
@@ -81,43 +130,53 @@ public class RitualSealBehavior implements ISealBehavior {
 
     @Override
     public boolean canPerform(ISealEntity seal, IGolemAPI golem, Task task) {
-        return task.data() != STAGE_SET || carried(golem) != null;
+        if (task.data() == STAGE_SET) return carried(golem) != null && !GolemCargo.busyElsewhere(golem, seal.pos(), SEAL_KEY);
+        return task.data() != STAGE_FETCH || !GolemCargo.busyElsewhere(golem, seal.pos(), SEAL_KEY);
     }
 
     @Override
     public boolean completeTask(ServerLevel level, ISealEntity seal, IGolemAPI golem, Task task) {
         RitualSealConfig cfg = ATCritterTables.ritualSeal();
         if (task.data() == STAGE_FETCH) {
-            ResourceLocation took = takeTablet(level, task.pos(), wantedRitual(seal));
-            if (took == null) {
-                armed = false;
-                return true;
+            ResourceLocation wanted = wantedRitual(seal);
+            ResourceLocation held = carried(golem);
+            if (held == null || wanted != null && !wanted.equals(held)) {
+                dropCarried(level, golem);
+                ResourceLocation took = takeTablet(level, task.pos(), wanted);
+                if (took == null) {
+                    disarm(level, seal);
+                    return true;
+                }
+                setCarried(golem, took);
             }
-            setCarried(golem, took);
+            GolemCargo.assign(golem, SEAL_KEY, seal.pos());
             BlockPos brazierPos = findBrazier(level, seal, cfg);
             if (brazierPos == null) {
                 dropCarried(level, golem);
-                armed = false;
+                disarm(level, seal);
                 return true;
             }
-            queue(level, seal, brazierPos, STAGE_SET);
+            queueSet(level, seal, brazierPos, golem);
             golem.animateSwing();
             return true;
         }
         RitualBrazierTile brazier = brazier(level, task.pos());
         if (task.data() == STAGE_SET) {
             ResourceLocation id = carried(golem);
-            if (brazier == null || id == null || !brazier.canTakeAnotherRitual()) {
+            ResourceLocation wanted = wantedRitual(seal);
+            if (brazier == null || id == null || (wanted != null && !wanted.equals(id)) || !brazier.canTakeAnotherRitual()) {
                 dropCarried(level, golem);
-                armed = false;
+                disarm(level, seal);
                 return true;
             }
             brazier.setRitual(id);
             setCarried(golem, null);
         }
-        if (brazier != null) start(brazier);
+        ResourceLocation wanted = wantedRitual(seal);
+        if (brazier != null && brazier.ritual != null && !brazier.ritual.isRunning() && !brazier.ritual.isDone()
+                && (wanted == null || wanted.equals(brazier.ritual.getRegistryName()))) start(brazier);
         golem.animateSwing();
-        armed = false;
+        disarm(level, seal);
         return true;
     }
 
@@ -125,6 +184,8 @@ public class RitualSealBehavior implements ISealBehavior {
     public void onRemoved(ServerLevel level, ISealEntity seal) {
         pending = null;
         armed = false;
+        IGolemAPI carrier = GolemCargo.carrier(level, seal.pos(), SEAL_KEY);
+        if (carrier != null) dropCarried(level, carrier);
     }
 
     static void start(RitualBrazierTile brazier) {
@@ -198,20 +259,25 @@ public class RitualSealBehavior implements ISealBehavior {
 
     static int slotWith(IItemHandler inv, @Nullable ResourceLocation wanted) {
         for (int i = 0; i < inv.getSlots(); i++) {
-            ResourceLocation id = ritualOf(inv.getStackInSlot(i));
+            if (inv.getStackInSlot(i).isEmpty()) continue;
+            ResourceLocation id = ritualOf(inv.extractItem(i, 1, true));
             if (id != null && (wanted == null || wanted.equals(id))) return i;
         }
         return -1;
     }
 
     @Nullable
-    static ResourceLocation takeTablet(Level level, BlockPos pos, @Nullable ResourceLocation wanted) {
+    static ResourceLocation takeTablet(ServerLevel level, BlockPos pos, @Nullable ResourceLocation wanted) {
+        if (!level.isLoaded(pos)) return null;
         IItemHandler inv = level.getCapability(Capabilities.ItemHandler.BLOCK, pos, null);
         if (inv == null) return null;
         int slot = slotWith(inv, wanted);
         if (slot < 0) return null;
         ItemStack took = inv.extractItem(slot, 1, false);
-        return ritualOf(took);
+        ResourceLocation id = ritualOf(took);
+        if (id != null && (wanted == null || wanted.equals(id))) return id;
+        if (!took.isEmpty()) KilnKeeperWork.returnItem(level, pos, inv, slot, took);
+        return null;
     }
 
     @Nullable
@@ -227,7 +293,10 @@ public class RitualSealBehavior implements ISealBehavior {
 
     public static void setCarried(IGolemAPI golem, @Nullable ResourceLocation ritual) {
         CompoundTag data = golem.asEntity().getPersistentData();
-        if (ritual == null) data.remove(CARRIED_KEY); else data.putString(CARRIED_KEY, ritual.toString());
+        if (ritual == null) {
+            data.remove(CARRIED_KEY);
+            GolemCargo.assign(golem, SEAL_KEY, null);
+        } else data.putString(CARRIED_KEY, ritual.toString());
     }
 
     /** Puts a carried tablet back into the world so it is never lost. */

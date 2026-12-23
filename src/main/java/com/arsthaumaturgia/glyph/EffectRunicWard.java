@@ -63,7 +63,7 @@ public class EffectRunicWard extends AbstractEffect {
         super.addAugmentDescriptions(map);
         map.put(AugmentAmplify.INSTANCE, "Increases the strength of the Runic Ward absorption.");
         map.put(AugmentExtendTime.INSTANCE, "Extends the duration of the Runic Ward.");
-        map.put(AugmentVisTapped.INSTANCE, "Draws local chunk Vis to halve Mana cost and boost ward strength.");
+        map.put(AugmentVisTapped.INSTANCE, "Draws local chunk Vis to lower Mana cost and boost ward strength.");
     }
 
     @Override

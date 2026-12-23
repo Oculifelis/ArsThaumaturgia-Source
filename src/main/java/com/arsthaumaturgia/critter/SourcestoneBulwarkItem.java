@@ -24,7 +24,7 @@ public class SourcestoneBulwarkItem extends Item {
         bulwark.setYHeadRot(bulwark.getYRot());
         bulwark.setYBodyRot(bulwark.getYRot());
         bulwark.setHome(pos);
-        level.addFreshEntity(bulwark);
+        if (!level.addFreshEntity(bulwark)) return InteractionResult.FAIL;
         ctx.getItemInHand().consume(1, ctx.getPlayer());
         return InteractionResult.CONSUME;
     }

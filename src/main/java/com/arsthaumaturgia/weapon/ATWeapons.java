@@ -3,6 +3,7 @@ package com.arsthaumaturgia.weapon;
 import com.arsthaumaturgia.ArsThaumaturgia;
 import com.arsthaumaturgia.fx.ATFx;
 import com.arsthaumaturgia.item.SourceFocusItem;
+import com.arsthaumaturgia.item.SpellboundGear;
 import com.arsthaumaturgia.registry.ATRegistry;
 import com.arsthaumaturgia.spell.VisBackedSpellResolver;
 import com.fundamentum.thrown.ThrownStats;
@@ -81,24 +82,24 @@ public final class ATWeapons {
 
     /**
      * Resolves the off-hand Source Focus spell's effects on {@code target}, paying Vis from the aura at the player.
-     * Returns false when there is no bound spell, the whip is cooling down, or the aura is too thin.
+     * Returns false when there is no bound spell, the focus is cooling down, or the aura is too thin.
      */
     public static boolean castBound(ServerPlayer player, LivingEntity target) {
         Spell spell = boundSpell(player);
-        ItemStack whip = player.getMainHandItem();
-        if (spell == null || player.getCooldowns().isOnCooldown(whip.getItem())) return false;
+        ItemStack focus = player.getOffhandItem();
+        // The whip's own cooldown runs from every swing until after its last hit, so the focus carries the spell's.
+        if (spell == null || player.getCooldowns().isOnCooldown(focus.getItem())) return false;
         ServerLevel level = player.serverLevel();
         float vis = Math.max(1.0F, spell.getCost() / MANA_PER_VIS);
         if (!player.getAbilities().instabuild) {
             if (AuraHelper.drainVis(level, player.blockPosition(), vis, true) < vis) return false;
             AuraHelper.drainVis(level, player.blockPosition(), vis, false);
         }
-        player.getCooldowns().addCooldown(whip.getItem(), WHIP_CAST_COOLDOWN);
-        ItemStack focus = player.getOffhandItem();
+        player.getCooldowns().addCooldown(focus.getItem(), WHIP_CAST_COOLDOWN);
         SpellContext ctx = SpellContext.fromEntity(spell, player, focus);
         if (spell.getCastMethod() != null) ctx.setCurrentIndex(1);
         SpellResolver resolver = new VisBackedSpellResolver(ctx);
-        resolver.onResolveEffect(level, new EntityHitResult(target));
+        SpellboundGear.resolveOnStruck(target, () -> resolver.onResolveEffect(level, new EntityHitResult(target)));
         ATFx.spawnArcBeam(level, player.blockPosition().above(), target.blockPosition().above(), spell.color(), 8);
         return true;
     }

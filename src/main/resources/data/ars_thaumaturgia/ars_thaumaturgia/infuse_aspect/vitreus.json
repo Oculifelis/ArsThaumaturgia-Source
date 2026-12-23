@@ -1,0 +1,7 @@
+{
+  "aspect": "thaumaturge:vitreus",
+  "effect": "minecraft:night_vision",
+  "duration_ticks": 300,
+  "amplifier": 0,
+  "max_amplifier": 0
+}

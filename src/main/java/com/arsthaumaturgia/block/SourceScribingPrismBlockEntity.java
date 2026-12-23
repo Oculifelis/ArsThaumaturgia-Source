@@ -4,8 +4,6 @@ import com.arsthaumaturgia.config.ATConfig;
 import com.arsthaumaturgia.fx.ATFx;
 import com.arsthaumaturgia.registry.ATRegistry;
 import com.hollingsworth.arsnouveau.api.source.ISourceCap;
-import com.hollingsworth.arsnouveau.api.source.ISpecialSourceProvider;
-import com.hollingsworth.arsnouveau.api.util.SourceUtil;
 import com.hollingsworth.arsnouveau.common.capability.SourceStorage;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.HolderLookup;
@@ -54,6 +52,7 @@ public class SourceScribingPrismBlockEntity extends BlockEntity {
         if (cost <= 0) return SAVE_CHANCE;
         if (sourceStorage.getSource() >= cost) {
             sourceStorage.setSource(sourceStorage.getSource() - cost);
+            setChanged();
             if (level instanceof ServerLevel sl) {
                 ATFx.spawnBurst(sl, worldPosition, ATFx.BRASS_GOLD, ATFx.SOURCE_VIOLET, 6);
             }
@@ -68,11 +67,8 @@ public class SourceScribingPrismBlockEntity extends BlockEntity {
 
         if (be.tickCounter % 20 == 0 && be.sourceStorage.getSource() < CAPACITY) {
             int need = Math.min(200, CAPACITY - be.sourceStorage.getSource());
-            ISpecialSourceProvider provider = SourceUtil.takeSource(pos, serverLevel, JAR_RANGE, need);
-            if (provider != null) {
-                be.sourceStorage.receiveSource(need, false);
-                ATFx.spawnSourceStream(serverLevel, provider.getCurrentPos(), pos, ATFx.BRASS_GOLD);
-            }
+            int drawn = JarDraw.draw(serverLevel, pos, JAR_RANGE, need, ATFx.BRASS_GOLD);
+            if (drawn > 0) be.sourceStorage.receiveSource(drawn, false);
         }
         if (be.tickCounter % 50 == 0 && be.isReady()) {
             ATFx.spawnAuraRing(serverLevel, pos, ATFx.SOURCE_VIOLET, 3, 0.38, 0.72);

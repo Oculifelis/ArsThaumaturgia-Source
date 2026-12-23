@@ -106,12 +106,15 @@ public final class ATPerks {
             int tier = instance.getSlot().value();
             int amplifier = Math.max(0, tier - 1);
             float targetAbsorb = (amplifier + 1) * 4.0f;
-            if (entity.getAbsorptionAmount() >= targetAbsorb) return;
+            // A full shield is renewed when it would end before the next check.
+            MobEffectInstance shield = entity.getEffect(MobEffects.ABSORPTION);
+            boolean ending = shield != null && shield.getAmplifier() == amplifier && shield.endsWithin(100);
+            if (entity.getAbsorptionAmount() >= targetAbsorb && !ending) return;
 
             IManaCap mana = CapabilityRegistry.getMana(entity);
             if (mana != null && mana.getCurrentMana() >= 40.0) {
                 mana.removeMana(40.0);
-                entity.addEffect(new MobEffectInstance(MobEffects.ABSORPTION, 220, amplifier, true, false));
+                entity.addEffect(new MobEffectInstance(MobEffects.ABSORPTION, 395, amplifier, true, false));
                 if (level instanceof ServerLevel sl) {
                     ATFx.spawnAuraRing(sl, entity.blockPosition(), ATFx.BRASS_GOLD, 6, 0.7, 1.0);
                 }

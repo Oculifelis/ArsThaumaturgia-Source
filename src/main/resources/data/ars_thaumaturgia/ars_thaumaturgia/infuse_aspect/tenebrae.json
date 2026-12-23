@@ -2,5 +2,6 @@
   "aspect": "thaumaturge:tenebrae",
   "effect": "minecraft:blindness",
   "duration_ticks": 100,
-  "amplifier": 0
+  "amplifier": 0,
+  "max_amplifier": 1
 }

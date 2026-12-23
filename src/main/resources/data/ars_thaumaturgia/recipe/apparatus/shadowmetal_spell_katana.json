@@ -31,7 +31,13 @@
       "item": "ars_nouveau:spell_parchment"
     },
     {
-      "item": "taintedmagic:fluxed_shard"
+      "type": "neoforge:components",
+      "items": "thaumaturge:essentia_crystal",
+      "components": {
+        "thaumaturge:crystal_aspect": {
+          "aspect": "thaumaturge:vitium"
+        }
+      }
     }
   ],
   "result": {

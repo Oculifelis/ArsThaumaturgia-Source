@@ -27,19 +27,7 @@
       ]
     },
     {
-      "text": "research.ars_thaumaturgia.crossover_glyphs.stage_1",
-      "recipes": [
-        "ars_thaumaturgia:glyph_aspectize",
-        "ars_thaumaturgia:glyph_seal_command",
-        "ars_thaumaturgia:glyph_essentia_siphon",
-        "ars_thaumaturgia:glyph_purify_aura",
-        "ars_thaumaturgia:glyph_flux_lance",
-        "ars_thaumaturgia:glyph_runic_ward",
-        "ars_thaumaturgia:glyph_vis_tapped",
-        "ars_thaumaturgia:glyph_warped",
-        "ars_thaumaturgia:glyph_infuse_aspect",
-        "ars_thaumaturgia:glyph_summon_wisp"
-      ]
+      "text": "research.ars_thaumaturgia.crossover_glyphs.stage_1"
     }
   ],
   "note_aspects": [

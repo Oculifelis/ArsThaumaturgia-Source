@@ -44,17 +44,61 @@ public class EssentiaCourierBehavior extends ChangeableBehavior {
         if (tag.contains("at_from")) from = NbtUtils.readBlockPos(tag, "at_from").orElse(null);
         if (tag.contains("at_to")) to = NbtUtils.readBlockPos(tag, "at_to").orElse(null);
         if (tag.contains("at_aspect")) carriedAspect = ResourceLocation.tryParse(tag.getString("at_aspect"));
-        carried = tag.getInt("at_carried");
+        carried = carriedAspect == null ? 0 : Math.max(0, tag.getInt("at_carried"));
+        if (carried == 0) carriedAspect = null;
     }
 
     @Override
     public CompoundTag toTag(CompoundTag tag) {
         super.toTag(tag);
+        tag.remove("at_from");
+        tag.remove("at_to");
+        tag.remove("at_aspect");
         if (from != null) tag.put("at_from", NbtUtils.writeBlockPos(from));
         if (to != null) tag.put("at_to", NbtUtils.writeBlockPos(to));
         if (carriedAspect != null && carried > 0) tag.putString("at_aspect", carriedAspect.toString());
         tag.putInt("at_carried", carried);
         return tag;
+    }
+
+    /** Keeps the data a dropped charm and the tooltip are made from up to date. */
+    @Override
+    public void syncTag() {
+        if (!level.isClientSide && entity instanceof Starbuncle starby) starby.syncBehavior();
+    }
+
+    /** A wand only takes the behavior off once nothing is carried. */
+    @Override
+    public boolean clearOrRemove() {
+        return !(level instanceof ServerLevel server) || unload(server);
+    }
+
+    @Override
+    public void onWanded(Player player) {
+        super.onWanded(player);
+        if (carried > 0) return;
+        from = null;
+        to = null;
+        syncTag();
+    }
+
+    /** Puts what it carries back into the source jar, or else into the target jar. Cargo of an aspect that is gone is dropped. True when nothing is left. */
+    public boolean unload(ServerLevel level) {
+        Holder<IAspect> aspect = carried > 0 && carriedAspect != null ? CritterJarBehaviors.aspect(level, carriedAspect) : null;
+        if (aspect != null) {
+            for (BlockPos pos : new BlockPos[]{from, to}) {
+                IEssentiaStorage jar = carried > 0 ? storage(level, pos) : null;
+                if (jar != null) carried -= jar.insert(aspect, carried, false);
+            }
+        } else {
+            carried = 0;
+        }
+        if (carried <= 0) {
+            carried = 0;
+            carriedAspect = null;
+        }
+        syncTag();
+        return carried <= 0;
     }
 
     @Override
@@ -91,7 +135,7 @@ public class EssentiaCourierBehavior extends ChangeableBehavior {
     public void tick() {
         super.tick();
         if (!(level instanceof ServerLevel server) || !(entity instanceof Starbuncle starby)) return;
-        if (from == null || to == null) return;
+        if (to == null || (carried == 0 && from == null)) return;
         CourierConfig cfg = ATCritterTables.courier();
         if (cooldown > 0) {
             cooldown--;
@@ -107,15 +151,21 @@ public class EssentiaCourierBehavior extends ChangeableBehavior {
         }
     }
 
-    /** Takes up to max essentia of one aspect from the source jar. */
+    /** Takes up to max essentia of one aspect the target jar accepts from the source jar. */
     public boolean pickUp(ServerLevel level, int max) {
+        if (carried > 0 || max <= 0) return false;
         IEssentiaStorage source = storage(level, from);
-        if (source == null || from.equals(to)) return false;
+        IEssentiaStorage target = storage(level, to);
+        if (source == null || target == null || from.equals(to)) return false;
         for (AspectInstance inst : source.contents().entries()) {
-            int took = source.extract(inst.aspect(), Math.min(max, inst.amount()), false);
+            ResourceLocation id = inst.aspect().unwrapKey().map(k -> k.location()).orElse(null);
+            if (id == null || inst.amount() <= 0) continue;
+            int fits = target.insert(inst.aspect(), Math.min(max, inst.amount()), true);
+            if (fits <= 0) continue;
+            int took = source.extract(inst.aspect(), fits, false);
             if (took > 0) {
                 carried = took;
-                carriedAspect = inst.aspect().unwrapKey().map(k -> k.location()).orElse(null);
+                carriedAspect = id;
                 syncTag();
                 return true;
             }
@@ -128,18 +178,17 @@ public class EssentiaCourierBehavior extends ChangeableBehavior {
         IEssentiaStorage target = storage(level, to);
         if (target == null || carriedAspect == null) return false;
         Holder<IAspect> aspect = CritterJarBehaviors.aspect(level, carriedAspect);
-        if (aspect == null) {
-            carried = 0;
-            return false;
-        }
+        // Keep the trip intact if a data reload temporarily removes this aspect.
+        if (aspect == null || carried <= 0) return false;
         int put = target.insert(aspect, carried, false);
+        if (put <= 0) return false;
         carried -= put;
         if (carried <= 0) {
             carried = 0;
             carriedAspect = null;
         }
         syncTag();
-        return put > 0;
+        return true;
     }
 
     @Nullable

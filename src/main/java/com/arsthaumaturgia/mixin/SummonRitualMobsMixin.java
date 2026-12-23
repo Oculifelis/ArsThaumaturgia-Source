@@ -5,16 +5,24 @@ import com.hollingsworth.arsnouveau.common.crafting.recipes.SummonRitualRecipe;
 import com.hollingsworth.arsnouveau.common.ritual.RitualAnimalSummoning;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.util.random.WeightedRandomList;
 import net.minecraft.world.entity.Entity;
-import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.Mob;
+import net.minecraft.world.entity.MobSpawnType;
+import net.minecraft.world.entity.SpawnGroupData;
+import net.minecraft.world.entity.monster.Zombie;
 import net.minecraft.world.item.crafting.RecipeHolder;
 import net.minecraft.world.level.Level;
+import net.neoforged.neoforge.event.EventHooks;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
+import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
+import java.util.List;
 import java.util.Optional;
 
 /**
@@ -45,13 +53,36 @@ abstract class SummonRitualMobsMixin extends AbstractRitual {
         BlockPos summonPos = getPos().above()
                 .east(rand.nextInt(3) - rand.nextInt(6))
                 .north(rand.nextInt(3) - rand.nextInt(6));
-        r.mobs.getRandom(rand).ifPresent(entry -> {
-            EntityType<?> type = BuiltInRegistries.ENTITY_TYPE.getOptional(entry.mob()).orElse(null);
-            Entity mob = type == null ? null : type.create(world);
-            if (mob != null) ((RitualAnimalSummoning) (Object) this).summon(mob, summonPos);
-            // a missing mob still counts, so the ritual cannot hang forever
+        // the roll is only among mobs that are installed, so every summon brings one
+        var installed = WeightedRandomList.create(r.mobs.unwrap().stream()
+                .filter(entry -> BuiltInRegistries.ENTITY_TYPE.containsKey(entry.mob())).toList());
+        if (installed.isEmpty()) {
+            setFinished();
+            return;
+        }
+        installed.getRandom(rand).ifPresent(entry -> {
+            Entity mob = BuiltInRegistries.ENTITY_TYPE.get(entry.mob()).create(world);
+            if (mob != null) {
+                if (mob instanceof Mob m && world instanceof ServerLevel server) arsThaumaturgia$dress(m, server, summonPos);
+                ((RitualAnimalSummoning) (Object) this).summon(mob, summonPos);
+            }
+            // a mob that could not be made still counts, so the ritual cannot hang forever
             incrementProgress();
         });
         if (getProgress() >= r.count) setFinished();
+    }
+
+    /** A summoned mob gets its gear the way a natural spawn does, but never a rider or a mount: one roll is one mob. */
+    @Unique
+    private static void arsThaumaturgia$dress(Mob mob, ServerLevel level, BlockPos pos) {
+        mob.setPos(pos.getX(), pos.getY(), pos.getZ());
+        SpawnGroupData group = mob instanceof Zombie ? new Zombie.ZombieGroupData(Zombie.getSpawnAsBabyOdds(level.getRandom()), false) : null;
+        EventHooks.finalizeMobSpawn(mob, level, level.getCurrentDifficultyAt(pos), MobSpawnType.MOB_SUMMONED, group);
+        List.copyOf(mob.getPassengers()).forEach(Entity::discard);
+        Entity mount = mob.getVehicle();
+        if (mount != null) {
+            mob.stopRiding();
+            mount.discard();
+        }
     }
 }

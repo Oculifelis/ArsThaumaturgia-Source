@@ -1,0 +1,25 @@
+{
+  "values": {
+    "thaumaturgicexploration:everburn_urn": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "thaumaturgicexploration"
+        },
+        {
+          "type": "ars_thaumaturgia:feature",
+          "feature": "compat_thaumaturgicexploration"
+        }
+      ],
+      "replace": true,
+      "value": {
+        "fluid": "minecraft:lava",
+        "aspect": "thaumaturge:ignis",
+        "interval": 10,
+        "centivis": 100,
+        "mb_per_drain": 40,
+        "capacity": 4000
+      }
+    }
+  }
+}

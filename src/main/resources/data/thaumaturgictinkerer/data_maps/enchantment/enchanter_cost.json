@@ -1,6 +1,16 @@
 {
   "values": {
     "ars_thaumaturgia:deep_reserve": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "thaumaturgictinkerer"
+        },
+        {
+          "type": "ars_thaumaturgia:feature",
+          "feature": "compat_thaumaturgictinkerer"
+        }
+      ],
       "value": {
         "aqua": 15,
         "ordo": 15,
@@ -9,6 +19,16 @@
       "required": false
     },
     "ars_thaumaturgia:wellspring": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "thaumaturgictinkerer"
+        },
+        {
+          "type": "ars_thaumaturgia:feature",
+          "feature": "compat_thaumaturgictinkerer"
+        }
+      ],
       "value": {
         "aqua": 20,
         "aer": 10,
@@ -17,6 +37,16 @@
       "required": false
     },
     "ars_nouveau:mana_boost": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "thaumaturgictinkerer"
+        },
+        {
+          "type": "ars_thaumaturgia:feature",
+          "feature": "compat_thaumaturgictinkerer"
+        }
+      ],
       "value": {
         "aqua": 12,
         "ordo": 10
@@ -24,6 +54,16 @@
       "required": false
     },
     "ars_nouveau:mana_regen": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "thaumaturgictinkerer"
+        },
+        {
+          "type": "ars_thaumaturgia:feature",
+          "feature": "compat_thaumaturgictinkerer"
+        }
+      ],
       "value": {
         "aqua": 10,
         "aer": 10
@@ -31,6 +71,16 @@
       "required": false
     },
     "ars_nouveau:reactive": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "thaumaturgictinkerer"
+        },
+        {
+          "type": "ars_thaumaturgia:feature",
+          "feature": "compat_thaumaturgictinkerer"
+        }
+      ],
       "value": {
         "perditio": 12,
         "ignis": 10,

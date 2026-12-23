@@ -1,0 +1,7 @@
+{
+  "aspect": "thaumaturge:machina",
+  "effect": "minecraft:haste",
+  "duration_ticks": 200,
+  "amplifier": 0,
+  "max_amplifier": 1
+}

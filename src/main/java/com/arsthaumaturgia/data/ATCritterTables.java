@@ -40,15 +40,15 @@ public final class ATCritterTables {
     }
 
     public record SourceFerryConfig(int transferPerVisit, int scanTicks, int range) {
-        public static final SourceFerryConfig DEFAULT = new SourceFerryConfig(1000, 100, 8);
+        public static final SourceFerryConfig DEFAULT = new SourceFerryConfig(5000, 100, 8);
     }
 
     public record RitualSealConfig(int scanTicks, int brazierRange, int storeRange) {
         public static final RitualSealConfig DEFAULT = new RitualSealConfig(10, 3, 6);
     }
 
-    public record WispFamiliarConfig(float visDiscount, float manaRegenBonus, float visRefund, int manaRefund) {
-        public static final WispFamiliarConfig DEFAULT = new WispFamiliarConfig(0.10f, 0.15f, 0.5f, 10);
+    public record WispFamiliarConfig(float visDiscount, float manaRegenBonus, float visRefund, float visPerMana, int manaRefund, float manaPerVis) {
+        public static final WispFamiliarConfig DEFAULT = new WispFamiliarConfig(0.10f, 0.15f, 0.5f, 0.001f, 10, 5.0f);
     }
 
     public static final DataTable<MobJarConfig> MOB_JAR = DataTables
@@ -85,10 +85,10 @@ public final class ATCritterTables {
 
     public static final DataTable<SourceFerryConfig> SOURCE_FERRY = DataTables
             .register(ArsThaumaturgia.id("source_ferry"), "ars_thaumaturgia/source_ferry", o -> new SourceFerryConfig(
-                    clampInt(o, "transfer_per_visit", 1000, 10, 100000), clampInt(o, "scan_ticks", 100, 20, 2400),
+                    clampInt(o, "transfer_per_visit", 5000, 10, 100000), clampInt(o, "scan_ticks", 100, 20, 2400),
                     clampInt(o, "range", 8, 1, 16)))
             .synced()
-            .builtins(() -> single(obj("transfer_per_visit", 1000, "scan_ticks", 100, "range", 8)));
+            .builtins(() -> single(obj("transfer_per_visit", 5000, "scan_ticks", 100, "range", 8)));
 
     public static final DataTable<RitualSealConfig> RITUAL_SEAL = DataTables
             .register(ArsThaumaturgia.id("ritual_seal"), "ars_thaumaturgia/ritual_seal", o -> new RitualSealConfig(
@@ -99,9 +99,10 @@ public final class ATCritterTables {
     public static final DataTable<WispFamiliarConfig> WISP_FAMILIAR = DataTables
             .register(ArsThaumaturgia.id("wisp_familiar"), "ars_thaumaturgia/wisp_familiar", o -> new WispFamiliarConfig(
                     clampFloat(o, "vis_discount", 0.10f, 0.0f, 0.9f), clampFloat(o, "mana_regen_bonus", 0.15f, 0.0f, 5.0f),
-                    clampFloat(o, "vis_refund", 0.5f, 0.0f, 50.0f), clampInt(o, "mana_refund", 10, 0, 1000)))
+                    clampFloat(o, "vis_refund", 0.5f, 0.0f, 50.0f), clampFloat(o, "vis_per_mana", 0.001f, 0.0f, 1.0f),
+                    clampInt(o, "mana_refund", 10, 0, 1000), clampFloat(o, "mana_per_vis", 5.0f, 0.0f, 1000.0f)))
             .synced()
-            .builtins(() -> single(obj("vis_discount", 0.10, "mana_regen_bonus", 0.15, "vis_refund", 0.5, "mana_refund", 10)));
+            .builtins(() -> single(obj("vis_discount", 0.10, "mana_regen_bonus", 0.15, "vis_refund", 0.5, "vis_per_mana", 0.001, "mana_refund", 10, "mana_per_vis", 5.0)));
 
     // --- Decoders ---
 
@@ -154,7 +155,7 @@ public final class ATCritterTables {
         cur.add("minecraft:gold_nugget");
         cur.add("thaumaturge:nugget_quicksilver");
         pech.add("currency", cur);
-        pech.addProperty("barter_source", 50);
+        pech.addProperty("barter_source", 350);
         put(map, pech);
 
         JsonObject slime = base("thaumaturge:thaumic_slime", 100, 1200, 0);

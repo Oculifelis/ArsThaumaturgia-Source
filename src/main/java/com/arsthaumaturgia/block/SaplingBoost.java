@@ -32,8 +32,8 @@ public final class SaplingBoost {
 
     public static boolean nearSoil(ServerLevel level, BlockPos pos) {
         for (Direction d : Direction.Plane.HORIZONTAL) {
-            if (level.getBlockState(pos.relative(d)).is(SOIL) || level.getBlockState(pos.relative(d).below()).is(SOIL)) return true;
+            if (ArsBlockHooks.counts(level.getBlockState(pos.relative(d)), SOIL) || ArsBlockHooks.counts(level.getBlockState(pos.relative(d).below()), SOIL)) return true;
         }
-        return level.getBlockState(pos.below()).is(SOIL);
+        return ArsBlockHooks.counts(level.getBlockState(pos.below()), SOIL);
     }
 }

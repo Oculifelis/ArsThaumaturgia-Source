@@ -35,7 +35,7 @@
       },
       {
         "aspect": "thaumaturge:praecantatio",
-        "amount": 2
+        "amount": 1
       }
     ],
     "ars_nouveau:smooth_sourcestone": [
@@ -45,10 +45,6 @@
       },
       {
         "aspect": "thaumaturge:praecantatio",
-        "amount": 2
-      },
-      {
-        "aspect": "thaumaturge:ordo",
         "amount": 1
       }
     ],
@@ -59,11 +55,7 @@
       },
       {
         "aspect": "thaumaturge:praecantatio",
-        "amount": 3
-      },
-      {
-        "aspect": "thaumaturge:desiderium",
-        "amount": 3
+        "amount": 1
       }
     ],
     "ars_nouveau:red_archwood_log": [
@@ -242,10 +234,6 @@
       {
         "aspect": "thaumaturge:herba",
         "amount": 3
-      },
-      {
-        "aspect": "thaumaturge:praecantatio",
-        "amount": 1
       }
     ],
     "ars_nouveau:sourceberry_bush": [
@@ -279,15 +267,15 @@
     "ars_nouveau:magebloom_fiber": [
       {
         "aspect": "thaumaturge:herba",
-        "amount": 4
+        "amount": 1
       },
       {
         "aspect": "thaumaturge:praecantatio",
-        "amount": 5
+        "amount": 1
       },
       {
         "aspect": "thaumaturge:fabrico",
-        "amount": 2
+        "amount": 1
       }
     ],
     "ars_nouveau:magebloom_crop": [

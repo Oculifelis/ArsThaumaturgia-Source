@@ -36,7 +36,8 @@ public final class ATConfig {
         ModConfigSpec.Builder f = new ModConfigSpec.Builder();
         f.comment("Feature groups. Read once when the game starts, so a change needs a restart.",
                 "A switched-off group registers no blocks, items or block entities and runs none of its code.",
-                "Its recipes, loot tables and research pages are left out too.",
+                "Its recipes and loot tables are left out too. Research that leads to other entries stays in the book.",
+                "Blocks and items of a switched-off group vanish from worlds that had them.",
                 "A server and every player joining it need the same switches.",
                 "Aspect values, focus pricing, conversions, prism colors, reactions and other tables are datapack JSON,",
                 "so datapacks control those and they have no switch here.")
@@ -45,7 +46,9 @@ public final class ATConfig {
                         "Source Stabilizer Pylon, Source Scribing Prism and Thaumic Spell Prism.")
                 .define("machines", true);
         GLYPHS = f.comment("The crossover Ars Nouveau glyphs (Aspectize, Seal Command, Essentia Siphon, Purify Aura, Flux Lance,",
-                        "Runic Ward, Vis-Tapped, Warped, Infuse Aspect and Summon Wisp).")
+                        "Runic Ward, Vis-Tapped, Warped, Infuse Aspect and Summon Wisp).",
+                        "When this is off, Ars Nouveau turns these glyphs into Break in every saved spell, and they stay Break.",
+                        "To turn off one glyph on a running world, use that glyph's own switch in Ars Nouveau's config.")
                 .define("glyphs", true);
         RITUALS = f.comment("The Rituals of Flux Cleansing, Warp Soothing and Eldritch Scrying.")
                 .define("rituals", true);
@@ -54,12 +57,13 @@ public final class ATConfig {
         ROBES = f.comment("The Brass Mage Robes armour set (Magister Circlet, robe, leggings and boots).")
                 .define("robes", true);
         f.pop();
-        f.comment("Crossovers with other mods. Each one only runs when its mod is installed and its switch is on.").push("compat");
+        f.comment("Crossovers with other mods. Each one only runs when its mod is installed and its switch is on.",
+                "Block and item tags are datapack files, so they stay when a switch is off.").push("compat");
         COMPAT_BASES = f.comment("Thaumaturgic Bases: thauminite Source jar, relay and spell turret, the casting bracelet, gun frames and node focus.")
                 .define("thaumaturgicbases", true);
-        COMPAT_TAINTED = f.comment("Tainted Magic: the Umbral Sourcelink and Shadowmetal Spell Katana.")
+        COMPAT_TAINTED = f.comment("Tainted Thaumaturgy adds the Umbral Sourcelink and Shadowmetal Spell Katana.")
                 .define("taintedmagic", true);
-        COMPAT_EXPLORATION = f.comment("Thaumaturgic Exploration crossover effects.")
+        COMPAT_EXPLORATION = f.comment("Thaumaturgic Exploration: spells and threads on Meteor and Comet Boots, and Everburn Urns and floating candles around Ars blocks.")
                 .define("thaumaturgicexploration", true);
         COMPAT_TINKERER = f.comment("Thaumaturgic Tinkerer: Soul Siphon on mob jars, crop and enchanter hooks, and the Deep Reserve and Wellspring enchantments.")
                 .define("thaumaturgictinkerer", true);
@@ -87,7 +91,7 @@ public final class ATConfig {
                 .defineInRange("aurelianSourcePerVis", 40, 1, 1000);
         AURELIAN_SOURCE_PER_FLUX = b
                 .comment("Source produced per 1.0 chunk Flux burned by the Aurelian Sourcelink.")
-                .defineInRange("aurelianSourcePerFlux", 65, 1, 1000);
+                .defineInRange("aurelianFluxSource", 5, 1, 1000);
         AURELIAN_GROVE_MULTIPLIER = b
                 .comment("Source multiplier for an Aurelian Sourcelink inside an Aura Grove: an Aura Node and at least four Archwood trunk blocks within 8 blocks.")
                 .defineInRange("aurelianGroveMultiplier", 1.5, 1.0, 10.0);

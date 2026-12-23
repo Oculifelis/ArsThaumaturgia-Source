@@ -2,8 +2,12 @@
   "interval": 20,
   "range": 4,
   "items": {
-    "taintedmagic:fluxed_shard": 150,
-    "taintedmagic:warped_shard": 250
+    "taintedmagic:fluxed_shard": 4,
+    "taintedmagic:warped_shard": 28
+  },
+  "crystals": {
+    "thaumaturge:vitium": 4,
+    "thaumaturge:alienis": 28
   },
   "block_tags": [
     "thaumaturge:taint_blocks"

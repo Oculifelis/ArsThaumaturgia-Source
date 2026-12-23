@@ -159,7 +159,15 @@ final class CritterSelfTest {
             courier.from = jarA;
             courier.to = jarB;
             courier.pickUp(level, ATCritterTables.courier().maxPerTrip());
+            if (courier.pickUp(level, 1) || courier.carried != 16 || amount(a, ordo) != 24)
+                failures.add("Courier overwrote a loaded trip");
+            var originalAspect = courier.carriedAspect;
+            courier.carriedAspect = ArsThaumaturgia.id("temporarily_absent");
+            if (courier.deliver(level) || courier.carried != 16) failures.add("Missing aspect lost courier cargo");
+            courier.carriedAspect = originalAspect;
+            CompoundTag reused = courier.toTag(new CompoundTag());
             courier.deliver(level);
+            if (courier.toTag(reused).contains("at_aspect")) failures.add("Empty courier saved a stale aspect");
             int inB = amount(b, ordo);
             int inA = amount(a, ordo);
             if (inB != 16 || inA != 24) failures.add("Courier trip moved wrong amount: jarA=" + inA + " jarB=" + inB);
@@ -274,6 +282,8 @@ final class CritterSelfTest {
             if (fj != null) fj.receiveSource(500, false);
             golem.setHealth(Math.max(1.0f, golem.getMaxHealth() - 4.0f));
             float hp = golem.getHealth();
+            if (CritterEvents.feed(level, golem, new ATCritterTables.SourceFedConfig(6, 50, 0, 20))
+                    || fj == null || fj.getSource() != 500) failures.add("Zero healing charged Source");
             if (!CritterEvents.feed(level, golem, ATCritterTables.sourceFed()) || golem.getHealth() <= hp) failures.add("Source-Fed golem did not heal");
             if (fj == null || fj.getSource() != 500 - ATCritterTables.sourceFed().sourcePerPulse()) {
                 failures.add("Source-Fed heal did not charge one pulse to the feed jar");
@@ -285,6 +295,8 @@ final class CritterSelfTest {
                 failures.add("Source jars expose no Source capability");
             } else {
                 fromCap.receiveSource(800, false);
+                if (SourceFerrySealBehavior.collect(level, from, golem, -10) != 0 || fromCap.getSource() != 800)
+                    failures.add("Invalid ferry transfer changed Source");
                 int took = SourceFerrySealBehavior.collect(level, from, golem, ATCritterTables.sourceFerry().transferPerVisit());
                 int put = SourceFerrySealBehavior.deliver(level, to, golem);
                 if (took != 800 || put != 800 || toCap.getSource() != 800 || SourceFerrySealBehavior.carried(golem) != 0) {
@@ -449,7 +461,14 @@ final class CritterSelfTest {
         level.removeBlock(rc, false);
 
         // Sourcestone Bulwark: very high health; wards and taunts only while a nearby Source Jar pays its upkeep.
-        BlockPos bp = new BlockPos(116, 90, 10);
+        // Run in a ticking spawn chunk. Forcing a distant chunk and polling tasks inside a single
+        // tick can leave newly created entities invisible to the world's spatial queries.
+        var spawnChunk = new net.minecraft.world.level.ChunkPos(level.getSharedSpawnPos());
+        BlockPos bp = new BlockPos(spawnChunk.getBlockX(4), 200, spawnChunk.getBlockZ(8));
+        if (!level.isPositionEntityTicking(bp)) {
+            failures.add("Bulwark test needs an entity-ticking spawn chunk");
+            return;
+        }
         var bulwark = ATCritters.SOURCESTONE_BULWARK.get().create(level);
         if (bulwark == null) { failures.add("Sourcestone Bulwark entity did not create"); return; }
         bulwark.moveTo(bp.getX() + 0.5, bp.getY(), bp.getZ() + 0.5);
@@ -475,7 +494,7 @@ final class CritterSelfTest {
         level.removeBlock(bj, false);
 
         // Set down from its item through the real use path, as a player would.
-        BlockPos floor = new BlockPos(122, 89, 10);
+        BlockPos floor = bp.east(6).below();
         place(level, floor, net.minecraft.world.level.block.Blocks.STONE.defaultBlockState());
         var placer = net.neoforged.neoforge.common.util.FakePlayerFactory.getMinecraft(level);
         placer.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, new net.minecraft.world.item.ItemStack(ATCritters.SOURCESTONE_BULWARK_ITEM.get()));

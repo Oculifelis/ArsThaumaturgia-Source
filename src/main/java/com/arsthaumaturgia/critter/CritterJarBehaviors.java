@@ -4,6 +4,7 @@ import com.arsthaumaturgia.ArsThaumaturgia;
 import com.arsthaumaturgia.data.ATCritterTables;
 import com.arsthaumaturgia.data.ATCritterTables.CrystalOut;
 import com.arsthaumaturgia.data.ATCritterTables.MobJarConfig;
+import com.hollingsworth.arsnouveau.api.item.inv.InventoryManager;
 import com.hollingsworth.arsnouveau.api.mob_jar.JarBehavior;
 import com.hollingsworth.arsnouveau.api.registry.JarBehaviorRegistry;
 import com.hollingsworth.arsnouveau.api.util.SourceUtil;
@@ -11,13 +12,11 @@ import com.hollingsworth.arsnouveau.common.block.tile.MobJarTile;
 import com.leclowndu93150.thaumaturge.api.aspect.IAspect;
 import com.arsthaumaturgia.compat.ATAspectNames;
 import com.leclowndu93150.thaumaturge.api.aura.AuraHelper;
-import com.leclowndu93150.thaumaturge.api.capability.IPlayerKnowledge;
-import com.leclowndu93150.thaumaturge.api.capability.KnowledgeAccess;
 import com.leclowndu93150.thaumaturge.api.capability.KnowledgeType;
 import com.leclowndu93150.thaumaturge.api.essentia.EssentiaCrystalAccess;
-import com.leclowndu93150.thaumaturge.api.research.TTResearchCategories;
 import com.leclowndu93150.thaumaturge.api.warp.WarpHelper;
 import com.leclowndu93150.thaumaturge.content.crucible.BlockEntityCrucible;
+import com.leclowndu93150.thaumaturge.content.research.ResearchGrants;
 import com.leclowndu93150.thaumaturge.registry.TTEntities;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -34,6 +33,7 @@ import net.minecraft.tags.TagKey;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
@@ -59,6 +59,8 @@ import java.util.List;
 public final class CritterJarBehaviors {
     public static final TagKey<Item> JAR_REPAIRABLE = TagKey.create(Registries.ITEM, ArsThaumaturgia.id("jar_repairable"));
     public static final String VITIUM_KEY = "at_vitium";
+    /** Flux that condenses into one Vitium. A Centrifuge can split Vitium into far richer essentia, so it is not one for one. */
+    public static final int FLUX_PER_VITIUM = 4;
     public static final String KNOWLEDGE_KEY = "at_next_knowledge";
     public static final int SOURCE_RANGE = 6;
 
@@ -103,16 +105,26 @@ public final class CritterJarBehaviors {
         public void pulse(ServerLevel level, BlockPos pos, MobJarTile tile, MobJarConfig cfg) {}
 
         public boolean produceCrystals(ServerLevel level, BlockPos pos, MobJarTile tile, MobJarConfig cfg) {
-            if (cfg.sourceCost() > 0 && SourceUtil.takeSourceWithParticles(pos, level, SOURCE_RANGE, cfg.sourceCost()) == null) {
+            if (cfg.sourceCost() > 0 && SourceUtil.takeSourceMultipleWithParticles(pos, level, SOURCE_RANGE, cfg.sourceCost()) == null) {
                 return false;
             }
             for (CrystalOut out : cfg.crystals()) {
                 Holder<IAspect> aspect = aspect(level, out.aspect());
                 if (aspect != null) {
-                    insertOrCreateItem(tile, EssentiaCrystalAccess.create(aspect, out.count()));
+                    output(level, pos, tile, EssentiaCrystalAccess.create(aspect, out.count()));
                 }
             }
             return true;
+        }
+
+        /** Fills containers beside the jar. The rest lands still on the lid, so it cannot roll into a boiling crucible. */
+        private static void output(ServerLevel level, BlockPos pos, MobJarTile tile, ItemStack stack) {
+            ItemStack left = InventoryManager.fromTile(tile).insertStack(stack);
+            if (left.isEmpty()) return;
+            var top = pos.above().getCenter();
+            ItemEntity item = new ItemEntity(level, top.x, top.y, top.z, left, 0.0, 0.0, 0.0);
+            item.setDefaultPickUpDelay();
+            level.addFreshEntity(item);
         }
 
         public static CompoundTag extra(MobJarTile tile) {
@@ -130,7 +142,7 @@ public final class CritterJarBehaviors {
             if (cfg == null || cfg.barterLoot() == null) return;
             ItemStack held = player.getItemInHand(hand);
             if (!isCurrency(cfg, held)) return;
-            if (cfg.barterSource() > 0 && SourceUtil.takeSourceWithParticles(pos, level, SOURCE_RANGE, cfg.barterSource()) == null) {
+            if (cfg.barterSource() > 0 && SourceUtil.takeSourceMultipleWithParticles(pos, level, SOURCE_RANGE, cfg.barterSource()) == null) {
                 player.displayClientMessage(Component.translatable("message.ars_thaumaturgia.jar.no_source"), true);
                 return;
             }
@@ -149,7 +161,7 @@ public final class CritterJarBehaviors {
                 ItemStack stack = below.getStackInSlot(slot);
                 if (!isCurrency(cfg, stack)) continue;
                 if (below.extractItem(slot, 1, true).isEmpty()) continue;
-                if (cfg.barterSource() > 0 && SourceUtil.takeSourceWithParticles(pos, level, SOURCE_RANGE, cfg.barterSource()) == null) return;
+                if (cfg.barterSource() > 0 && SourceUtil.takeSourceMultipleWithParticles(pos, level, SOURCE_RANGE, cfg.barterSource()) == null) return;
                 below.extractItem(slot, 1, false);
                 for (ItemStack loot : roll(level, pos, cfg)) {
                     insertOrCreateItem(tile, loot);
@@ -187,11 +199,12 @@ public final class CritterJarBehaviors {
             float stored = tag.getFloat(VITIUM_KEY);
             float room = cfg.vitiumCap() - stored;
             if (room <= 0.0f || cfg.fluxScrub() <= 0.0f) return;
-            float drained = AuraHelper.drainFlux(level, pos, Math.min(room, cfg.fluxScrub()), false);
+            float drained = AuraHelper.drainFlux(level, pos, Math.min(room * FLUX_PER_VITIUM, cfg.fluxScrub()), false);
             if (drained > 0.0f) {
-                tag.putFloat(VITIUM_KEY, stored + drained);
+                tag.putFloat(VITIUM_KEY, stored + drained / FLUX_PER_VITIUM);
                 tile.setExtraDataTag(tag);
                 tile.setChanged();
+                tile.updateBlock();
             }
         }
 
@@ -236,7 +249,7 @@ public final class CritterJarBehaviors {
         }
     }
 
-    /** Brainy Zombie: turns paper into observation knowledge on a cooldown and condenses Cognitio crystals. */
+    /** Brainy Zombie: turns paper into primal research aspects on a cooldown and condenses Cognitio crystals. */
     public static class BrainyJar extends Base {
         @Override
         public void use(BlockState state, Level world, BlockPos pos, Player player, InteractionHand hand, BlockHitResult hit, MobJarTile tile) {
@@ -261,10 +274,9 @@ public final class CritterJarBehaviors {
         }
 
         public static boolean grantKnowledge(ServerPlayer player, int amount) {
-            IPlayerKnowledge knowledge = KnowledgeAccess.of(player);
-            if (knowledge == null) return false;
-            knowledge.addKnowledgePoints(KnowledgeType.OBSERVATION, TTResearchCategories.BASICS, amount);
-            knowledge.queueSync(player);
+            if (amount <= 0 || player.registryAccess().lookupOrThrow(IAspect.REGISTRY_KEY)
+                    .listElements().noneMatch(h -> h.value().isPrimal())) return false;
+            ResearchGrants.grantConvertedKnowledge(player, KnowledgeType.OBSERVATION, amount);
             return true;
         }
     }
@@ -280,7 +292,7 @@ public final class CritterJarBehaviors {
                 for (int slot = 0; slot < mod.getSlots(); slot++) {
                     ItemStack stack = mod.getStackInSlot(slot);
                     if (stack.isEmpty() || !stack.isDamaged() || !stack.is(JAR_REPAIRABLE)) continue;
-                    if (cfg.repairSource() > 0 && SourceUtil.takeSourceWithParticles(pos, level, SOURCE_RANGE, cfg.repairSource()) == null) return;
+                    if (cfg.repairSource() > 0 && SourceUtil.takeSourceMultipleWithParticles(pos, level, SOURCE_RANGE, cfg.repairSource()) == null) return;
                     ItemStack fixed = stack.copy();
                     fixed.setDamageValue(Math.max(0, fixed.getDamageValue() - cfg.repair()));
                     mod.setStackInSlot(slot, fixed);

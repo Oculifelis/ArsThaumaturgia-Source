@@ -2,5 +2,6 @@
   "radius": 2,
   "max_feeders": 4,
   "interval": 100,
-  "source_per_feeder": 50
+  "source_per_feeder": 50,
+  "lava_per_feeder": 40
 }

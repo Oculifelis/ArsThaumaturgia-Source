@@ -1,5 +1,6 @@
 package com.arsthaumaturgia.critter;
 
+import com.arsthaumaturgia.compat.ATAspectNames;
 import com.arsthaumaturgia.data.ATCritterTables;
 import com.arsthaumaturgia.data.ATCritterTables.SourceFedConfig;
 import com.arsthaumaturgia.data.ATCritterTables.WispFamiliarConfig;
@@ -28,12 +29,19 @@ import net.neoforged.neoforge.event.tick.EntityTickEvent;
 /**
  * Game-bus listeners for the 0.3 creature features.
  */
+import java.util.Map;
+import java.util.WeakHashMap;
+
 public final class CritterEvents {
+    private static final Map<Player, Float> VIS_PAID = new WeakHashMap<>();
+
     private CritterEvents() {}
 
     public static void register(IEventBus bus) {
         bus.addListener(EventPriority.HIGH, CritterEvents::onEntityInteract);
         bus.addListener(CritterEvents::onEntityTick);
+        bus.addListener(GolemCargo::onLeaveLevel);
+        bus.addListener(EventPriority.LOWEST, FamiliarPech::onLivingDrops);
         bus.addListener(EventPriority.LOW, CritterEvents::onThaumSpellCastPre);
         bus.addListener(CritterEvents::onThaumSpellCastPost);
         bus.addListener(EventPriority.LOW, CritterEvents::onManaRegen);
@@ -51,7 +59,12 @@ public final class CritterEvents {
     }
 
     public static boolean toggleCourier(Starbuncle starby, Player player) {
-        if (starby.dynamicBehavior instanceof EssentiaCourierBehavior) {
+        if (starby.dynamicBehavior instanceof EssentiaCourierBehavior courier) {
+            if (starby.level() instanceof ServerLevel level && !courier.unload(level)) {
+                if (player != null) player.displayClientMessage(Component.translatable("tooltip.ars_thaumaturgia.courier.carrying",
+                        courier.carried, ATAspectNames.localName(level, courier.carriedAspect)), true);
+                return true;
+            }
             starby.setBehavior(new StarbyTransportBehavior(starby, new CompoundTag()));
             if (player != null) player.displayClientMessage(Component.translatable("message.ars_thaumaturgia.courier.off"), true);
             return false;
@@ -73,15 +86,16 @@ public final class CritterEvents {
 
     public static boolean feed(ServerLevel level, IGolemAPI golem, SourceFedConfig cfg) {
         LivingEntity body = golem.asEntity();
-        if (body.getHealth() >= body.getMaxHealth()) return false;
+        if (cfg.heal() <= 0 || !body.isAlive() || body.getHealth() >= body.getMaxHealth()) return false;
         if (golem.properties() == null || !golem.properties().hasTrait(ATCritters.SOURCE_FED.get())) return false;
-        if (SourceUtil.takeSourceWithParticles(body.blockPosition(), level, cfg.range(), cfg.sourcePerPulse()) == null) return false;
+        if (cfg.sourcePerPulse() > 0 && SourceUtil.takeSourceMultipleWithParticles(body.blockPosition(), level, cfg.range(), cfg.sourcePerPulse()) == null) return false;
         body.heal(cfg.heal());
         return true;
     }
 
     public static void onThaumSpellCastPre(com.leclowndu93150.thaumaturge.api.spell.event.SpellCastEvent.Pre event) {
         if (!(event.caster() instanceof Player player)) return;
+        VIS_PAID.remove(player);
         if (FamiliarWisp.hasWisp(player)) {
             WispFamiliarConfig cfg = ATCritterTables.wispFamiliar();
             event.setVisCost(Math.max(0.1f, event.visCost() * (1.0f - (float) cfg.visDiscount())));
@@ -93,14 +107,25 @@ public final class CritterEvents {
 
     public static void onThaumSpellCastPost(com.leclowndu93150.thaumaturge.api.spell.event.SpellCastEvent.Post event) {
         if (!(event.caster() instanceof Player player) || player.level().isClientSide || !FamiliarWisp.hasWisp(player)) return;
-        int refund = ATCritterTables.wispFamiliar().manaRefund();
+        Float paid = VIS_PAID.remove(player);
+        if (paid == null) return;
+        WispFamiliarConfig cfg = ATCritterTables.wispFamiliar();
+        double refund = Math.min(cfg.manaRefund(), paid * cfg.manaPerVis());
         IManaCap mana = CapabilityRegistry.getMana(player);
         if (mana != null && refund > 0) mana.addMana(refund);
     }
 
-    public static void onArsManaPaid(LivingEntity caster) {
-        if (!(caster instanceof Player player) || !FamiliarWisp.hasWisp(player)) return;
-        float refund = (float) ATCritterTables.wispFamiliar().visRefund();
+    /** Notes the Vis a wand really spent on the cast that is about to happen. */
+    public static void onThaumVisPaid(Player player, float vis) {
+        if (vis > 0.0f && !player.level().isClientSide) VIS_PAID.put(player, vis);
+    }
+
+    /** Gives back Vis for the mana a cast really used, never past what the chunk naturally holds. */
+    public static void onArsManaPaid(LivingEntity caster, double paid) {
+        if (paid <= 0.0 || !(caster instanceof Player player) || !FamiliarWisp.hasWisp(player)) return;
+        WispFamiliarConfig cfg = ATCritterTables.wispFamiliar();
+        float refund = Math.min(cfg.visRefund(), (float) paid * cfg.visPerMana());
+        refund = Math.min(refund, AuraHelper.capacityRemaining(player.level(), player.blockPosition()));
         if (refund > 0.0f) AuraHelper.addVis(player.level(), player.blockPosition(), refund);
     }
 

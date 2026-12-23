@@ -1,0 +1,7 @@
+{
+  "aspect": "thaumaturge:alkimia",
+  "effect": "minecraft:fire_resistance",
+  "duration_ticks": 200,
+  "amplifier": 0,
+  "max_amplifier": 0
+}

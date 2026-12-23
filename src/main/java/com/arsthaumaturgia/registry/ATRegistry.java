@@ -99,27 +99,27 @@ public final class ATRegistry {
 
     public static final DeferredHolder<WandRod, WandRod> ROD_BLAZING_ARCHWOOD = WAND_RODS.register("blazing_archwood", () ->
             new WandRod(75, 6, ArsThaumaturgia.id("textures/models/wand_rod_blazing_archwood.png"),
-                    ArchwoodWandUpdate.singlePrimal(TTAspects.IGNIS, 75), false, false, false, ArsThaumaturgia.id("archwood_wands")));
+                    ArchwoodWandUpdate.singlePrimal(TTAspects.IGNIS), false, false, false, ArsThaumaturgia.id("archwood_wands")));
 
     public static final DeferredHolder<WandRod, WandRod> ROD_CASCADING_ARCHWOOD = WAND_RODS.register("cascading_archwood", () ->
             new WandRod(75, 6, ArsThaumaturgia.id("textures/models/wand_rod_cascading_archwood.png"),
-                    ArchwoodWandUpdate.singlePrimal(TTAspects.AQUA, 75), false, false, false, ArsThaumaturgia.id("archwood_wands")));
+                    ArchwoodWandUpdate.singlePrimal(TTAspects.AQUA), false, false, false, ArsThaumaturgia.id("archwood_wands")));
 
     public static final DeferredHolder<WandRod, WandRod> ROD_FLOURISHING_ARCHWOOD = WAND_RODS.register("flourishing_archwood", () ->
             new WandRod(75, 6, ArsThaumaturgia.id("textures/models/wand_rod_flourishing_archwood.png"),
-                    ArchwoodWandUpdate.singlePrimal(TTAspects.TERRA, 75), false, false, false, ArsThaumaturgia.id("archwood_wands")));
+                    ArchwoodWandUpdate.singlePrimal(TTAspects.TERRA), false, false, false, ArsThaumaturgia.id("archwood_wands")));
 
     public static final DeferredHolder<WandRod, WandRod> ROD_VEXING_ARCHWOOD = WAND_RODS.register("vexing_archwood", () ->
             new WandRod(75, 6, ArsThaumaturgia.id("textures/models/wand_rod_vexing_archwood.png"),
-                    ArchwoodWandUpdate.singlePrimal(TTAspects.AER, 75), false, false, false, ArsThaumaturgia.id("archwood_wands")));
+                    ArchwoodWandUpdate.singlePrimal(TTAspects.AER), false, false, false, ArsThaumaturgia.id("archwood_wands")));
 
     public static final DeferredHolder<WandRod, WandRod> ROD_SOURCEWOOD = WAND_RODS.register("sourcewood", () ->
             new WandRod(125, 10, ArsThaumaturgia.id("textures/models/wand_rod_sourcewood.png"),
-                    ArchwoodWandUpdate.allPrimals(125, 40), true, false, true, ArsThaumaturgia.id("archwood_wands")));
+                    ArchwoodWandUpdate.allPrimals(40), true, false, true, ArsThaumaturgia.id("archwood_wands")));
 
     public static final DeferredHolder<WandRod, WandRod> STAFF_SOURCEWOOD = WAND_RODS.register("sourcewood_staff", () ->
             new WandRod(250, 18, ArsThaumaturgia.id("textures/models/staff_rod_sourcewood.png"),
-                    ArchwoodWandUpdate.allPrimals(250, 25), true, true, true, ArsThaumaturgia.id("archwood_wands")));
+                    ArchwoodWandUpdate.allPrimals(25), true, true, true, ArsThaumaturgia.id("archwood_wands")));
 
     public static final DeferredHolder<WandCap, WandCap> CAP_SOURCE_GEM = WAND_CAPS.register("source_gem", () ->
             new WandCap(0.88f, Map.of(

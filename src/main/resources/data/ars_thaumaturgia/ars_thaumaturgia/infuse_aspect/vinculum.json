@@ -1,0 +1,7 @@
+{
+  "aspect": "thaumaturge:vinculum",
+  "effect": "minecraft:slowness",
+  "duration_ticks": 160,
+  "amplifier": 0,
+  "max_amplifier": 1
+}

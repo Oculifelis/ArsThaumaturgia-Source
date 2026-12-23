@@ -2,5 +2,6 @@
   "aspect": "thaumaturge:sensus",
   "effect": "minecraft:night_vision",
   "duration_ticks": 400,
-  "amplifier": 0
+  "amplifier": 0,
+  "max_amplifier": 1
 }

@@ -191,7 +191,7 @@ public class EffectSummonWisp extends AbstractEffect {
         map.put(AugmentAmplify.INSTANCE, "The Wisp has more health and hits harder.");
         map.put(AugmentExtendTime.INSTANCE, "The Wisp stays longer.");
         map.put(AugmentDurationDown.INSTANCE, "The Wisp fades sooner.");
-        map.put(AugmentVisTapped.INSTANCE, "Draws local chunk Vis to halve Mana cost.");
+        map.put(AugmentVisTapped.INSTANCE, "Draws local chunk Vis to lower Mana cost.");
     }
 
     @Override

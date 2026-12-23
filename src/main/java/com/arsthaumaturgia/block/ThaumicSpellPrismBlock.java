@@ -65,17 +65,17 @@ public class ThaumicSpellPrismBlock extends BaseEntityBlock implements IPrismati
     }
 
     @Override
-    public void onHit(ServerLevel world, BlockPos pos, EntityProjectileSpell spell) {
-        BlockState state = world.getBlockState(pos);
+    public void onHit(Level world, BlockState state, BlockPos pos, EntityProjectileSpell spell) {
         Direction facing = state.getValue(FACING);
+        spell.prismRedirect++;
         spell.setPos(pos.getX() + 0.5 + facing.getStepX() * 0.65,
                 pos.getY() + 0.5 + facing.getStepY() * 0.65,
                 pos.getZ() + 0.5 + facing.getStepZ() * 0.65);
         double speed = Math.max(0.75, spell.getDeltaMovement().length());
         spell.shoot(facing.getStepX(), facing.getStepY(), facing.getStepZ(), (float) speed, 0.0f);
 
-        if (world.getBlockEntity(pos) instanceof ThaumicSpellPrismBlockEntity be) {
-            be.infuseProjectile(world, spell);
+        if (world instanceof ServerLevel server && server.getBlockEntity(pos) instanceof ThaumicSpellPrismBlockEntity be) {
+            be.infuseProjectile(server, spell);
         }
     }
 }

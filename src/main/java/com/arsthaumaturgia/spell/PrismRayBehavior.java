@@ -45,6 +45,8 @@ public final class PrismRayBehavior implements SpellBehavior {
 
     @Override
     public void execute(CastContext ctx, List<SpellTarget> incoming) {
+        // A delayed or echoed part can come due after its caster logged out or changed dimension.
+        if (ctx.caster() == null) return;
         List<SpellTarget> delivered = new ArrayList<>();
         for (SpellTarget origin : incoming) {
             Vec3 dir = origin.direction().normalize();

@@ -1,0 +1,7 @@
+{
+  "aspect": "thaumaturge:cognitio",
+  "effect": "minecraft:luck",
+  "duration_ticks": 300,
+  "amplifier": 0,
+  "max_amplifier": 1
+}

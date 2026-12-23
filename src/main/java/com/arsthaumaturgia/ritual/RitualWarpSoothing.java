@@ -18,14 +18,18 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.phys.AABB;
 
+import java.util.List;
+
 /**
- * Clears all temporary Warp and halves normal Warp for every player beside the brazier. Permanent Warp stays.
+ * Clears all temporary Warp and removes half of the normal Warp, up to 5, for every player beside the brazier. Permanent Warp stays.
  * Needs Bath Salts or Sanity Soap as the offering and a large Source payment.
  */
 public class RitualWarpSoothing extends AbstractRitual {
     public static final ResourceLocation ID = ArsThaumaturgia.id("ritual_warp_soothing");
     public static final int SOURCE_COST = 6000;
     public static final double RADIUS = 5.0;
+    /** Most normal Warp one ritual takes from a player. */
+    public static final int MAX_NORMAL_WARP = 5;
 
     static Item bathSalts() {
         return BuiltInRegistries.ITEM.get(ResourceLocation.parse("thaumaturge:bath_salts"));
@@ -43,7 +47,8 @@ public class RitualWarpSoothing extends AbstractRitual {
     @Override
     public boolean canStart(Player player) {
         if (didConsumeItem(bathSalts()) || didConsumeItem(sanitySoap())) return true;
-        if (player != null) PortUtil.sendMessage(player, Component.translatable("ars_thaumaturgia.ritual.warp_soothing.offering"));
+        // The brazier's tooltip asks this on the client every frame, so only the click on the server answers in chat.
+        if (player instanceof ServerPlayer) PortUtil.sendMessage(player, Component.translatable("ars_thaumaturgia.ritual.warp_soothing.offering"));
         return false;
     }
 
@@ -57,7 +62,10 @@ public class RitualWarpSoothing extends AbstractRitual {
     protected void tick() {
         if (!(getWorld() instanceof ServerLevel level) || needsSourceNow()) return;
         BlockPos pos = getPos();
-        for (ServerPlayer p : level.getEntitiesOfClass(ServerPlayer.class, new AABB(pos).inflate(RADIUS))) {
+        List<ServerPlayer> beside = level.getEntitiesOfClass(ServerPlayer.class, new AABB(pos).inflate(RADIUS));
+        // The offering and the Source are already paid, so it burns on until someone is there to be soothed.
+        if (beside.isEmpty()) return;
+        for (ServerPlayer p : beside) {
             soothe(p);
             ATFx.spawnAuraRing(level, p.blockPosition(), new ParticleColor(120, 196, 190), 16, 0.8, 1.0);
         }
@@ -65,12 +73,12 @@ public class RitualWarpSoothing extends AbstractRitual {
         setFinished();
     }
 
-    /** Clears temporary Warp and halves normal Warp; returns the Warp removed. */
+    /** Clears temporary Warp and removes half of the normal Warp up to the limit; returns the Warp removed. */
     public static int soothe(ServerPlayer player) {
         var warp = WarpHelper.getWarp(player);
         if (warp == null) return 0;
         int temp = warp.get(WarpType.TEMPORARY);
-        int normal = warp.get(WarpType.NORMAL) / 2;
+        int normal = Math.min(MAX_NORMAL_WARP, warp.get(WarpType.NORMAL) / 2);
         if (temp > 0) WarpHelper.addWarp(player, -temp, WarpType.TEMPORARY);
         if (normal > 0) WarpHelper.addWarp(player, -normal, WarpType.NORMAL);
         return temp + normal;
@@ -103,6 +111,6 @@ public class RitualWarpSoothing extends AbstractRitual {
 
     @Override
     public String getLangDescription() {
-        return "Clears all temporary Warp and halves normal Warp for every player standing beside the brazier. Permanent Warp is untouched. Needs Bath Salts or Sanity Soap as the offering.";
+        return "Clears all temporary Warp and removes half of the normal Warp, up to 5, from every player standing beside the brazier. Permanent Warp is untouched. Needs Bath Salts or Sanity Soap as the offering.";
     }
 }

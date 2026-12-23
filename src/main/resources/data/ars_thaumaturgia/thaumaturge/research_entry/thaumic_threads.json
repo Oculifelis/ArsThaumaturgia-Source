@@ -23,14 +23,7 @@
       ]
     },
     {
-      "text": "research.ars_thaumaturgia.thaumic_threads.stage_1",
-      "recipes": [
-        "ars_thaumaturgia:apparatus/ring_dual_resonance",
-        "ars_thaumaturgia:apparatus/thread_revealing",
-        "ars_thaumaturgia:apparatus/thread_runic_warding",
-        "ars_thaumaturgia:apparatus/thread_warp_warding",
-        "ars_thaumaturgia:apparatus/thread_aura_siphoning"
-      ]
+      "text": "research.ars_thaumaturgia.thaumic_threads.stage_1"
     }
   ],
   "note_aspects": [

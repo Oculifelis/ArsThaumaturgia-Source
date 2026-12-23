@@ -26,6 +26,7 @@ import net.minecraft.world.phys.Vec3;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.event.BuildCreativeModeTabContentsEvent;
+import net.neoforged.neoforge.event.entity.EntityJoinLevelEvent;
 import net.neoforged.neoforge.event.entity.living.LivingIncomingDamageEvent;
 import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent;
 import net.neoforged.neoforge.registries.DeferredItem;
@@ -41,6 +42,9 @@ public final class BasesGuns {
     public static final DeferredItem<RevolverFrameItem> GLYPH = frame("glyph");
     public static final DeferredItem<RevolverFrameItem> OVERCHARGE = frame("overcharge");
     private static final String T = "revolver_frames";
+    private static final String SHOTS = "ars_thaumaturgia:glyph_shots";
+    private static final String FRAME = "ars_thaumaturgia:frame";
+    private static final String SHOT = "ars_thaumaturgia:shot";
 
     private BasesGuns() {}
 
@@ -50,6 +54,7 @@ public final class BasesGuns {
 
     static void init(IEventBus modBus) {
         NeoForge.EVENT_BUS.addListener(BasesGuns::onUse);
+        NeoForge.EVENT_BUS.addListener(BasesGuns::onShot);
         NeoForge.EVENT_BUS.addListener(BasesGuns::onHit);
     }
 
@@ -96,9 +101,9 @@ public final class BasesGuns {
             }
         }
 
-        // Overcharge fires only on a full Mana bar, and each shot spends some of it.
+        // Overcharge fires only on a half-full Mana bar or better, and each shot spends some of it.
         if ("overcharge".equals(frame) && shots > 0 && !player.hasInfiniteMaterials()) {
-            float full = ATCrossoverTables.f(T, "overcharge_full_fraction", 1.0f);
+            float full = ATCrossoverTables.f(T, "overcharge_full_fraction", 0.5f);
             if (mana == null || mana.getCurrentMana() + 0.5 < mana.getMaxMana() * full) {
                 level.playSound(null, player.getX(), player.getY(), player.getZ(), TBRevolver.NO_AMMO.get(), SoundSource.PLAYERS, 1.0F, 1.4F);
                 event.setCancellationResult(InteractionResult.FAIL);
@@ -110,20 +115,29 @@ public final class BasesGuns {
 
         if ("glyph".equals(frame) && fires) {
             CompoundTag data = player.getPersistentData();
-            data.putInt("ars_thaumaturgia:glyph_shots", data.getInt("ars_thaumaturgia:glyph_shots") + 1);
+            data.putInt(SHOTS, data.getInt(SHOTS) + 1);
         }
     }
 
-    private static void onHit(LivingIncomingDamageEvent event) {
-        if (!(event.getSource().getDirectEntity() instanceof RevolverBullet) || !(event.getSource().getEntity() instanceof Player player)) return;
-        if (!(player.level() instanceof ServerLevel level)) return;
-        String frame = frameOf(player.getMainHandItem());
-        if (frame == null) frame = frameOf(player.getOffhandItem());
+    /** A bullet carries the frame it was fired from, and its place in the count, so changing hands in the meantime changes nothing. */
+    private static void onShot(EntityJoinLevelEvent event) {
+        if (event.loadedFromDisk() || !(event.getEntity() instanceof RevolverBullet bullet) || !(bullet.getOwner() instanceof Player player)
+                || event.getLevel().isClientSide()) return;
+        ItemStack gun = ItemStack.parseOptional(bullet.registryAccess(), bullet.saveWithoutId(new CompoundTag()).getCompound("revolver"));
+        String frame = frameOf(gun);
         if (frame == null) return;
+        bullet.getPersistentData().putString(FRAME, frame);
+        bullet.getPersistentData().putInt(SHOT, player.getPersistentData().getInt(SHOTS));
+    }
+
+    private static void onHit(LivingIncomingDamageEvent event) {
+        if (!(event.getSource().getDirectEntity() instanceof RevolverBullet bullet) || !(event.getSource().getEntity() instanceof Player player)) return;
+        if (!(player.level() instanceof ServerLevel level)) return;
+        String frame = bullet.getPersistentData().getString(FRAME);
         LivingEntity target = event.getEntity();
         switch (frame) {
             case "sigil" -> sigil(event, player, target, level);
-            case "glyph" -> glyph(event, player, target);
+            case "glyph" -> glyph(event, player, target, bullet.getPersistentData().getInt(SHOT));
             default -> { }
         }
     }
@@ -145,8 +159,7 @@ public final class BasesGuns {
         target.addEffect(new MobEffectInstance(MobEffects.GLOWING, ATCrossoverTables.i(T, "sigil_mark_ticks", 200), 0, false, false));
     }
 
-    private static void glyph(LivingIncomingDamageEvent event, Player player, LivingEntity target) {
-        int shot = player.getPersistentData().getInt("ars_thaumaturgia:glyph_shots");
+    private static void glyph(LivingIncomingDamageEvent event, Player player, LivingEntity target, int shot) {
         int every = Math.max(1, ATCrossoverTables.i(T, "glyph_every", 2));
         if (shot % every != 0) return;
         List<String> glyphs = ATCrossoverTables.list(T, "glyphs", List.of("ignite", "freeze", "snare", "knockback", "gravity", "harm"));

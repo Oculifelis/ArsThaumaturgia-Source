@@ -1,7 +1,9 @@
 package com.arsthaumaturgia.mixin;
 
+import com.arsthaumaturgia.infusion.InfusionPoints;
 import com.arsthaumaturgia.infusion.InfusionSource;
 import com.leclowndu93150.thaumaturge.content.infusion.BlockEntityInfusionMatrix;
+import com.leclowndu93150.thaumaturge.content.infusion.InfusionCraftJob;
 import com.leclowndu93150.thaumaturge.content.infusion.InfusionInput;
 import com.leclowndu93150.thaumaturge.content.infusion.InfusionRecipeMatcher;
 import com.leclowndu93150.thaumaturge.content.infusion.MatrixEnvironment;
@@ -14,6 +16,7 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.ItemStack;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.Unique;
@@ -31,16 +34,19 @@ import java.util.List;
  * stalls the craft and costs stability, the same as a cycle that cannot find its Essentia.
  */
 @Mixin(value = BlockEntityInfusionMatrix.class, remap = false)
-abstract class InfusionSourceMixin {
+abstract class InfusionSourceMixin implements InfusionPoints {
     @Unique private static final String ARS_THAUMATURGIA$TAG = "ArsThaumaturgiaSource";
     @Unique private static final float ARS_THAUMATURGIA$SHORT_PENALTY = 0.25F;
 
     @Shadow private float stability;
+    @Shadow private InfusionCraftJob job;
 
     @Unique private int arsThaumaturgia$sourceOwed;
     @Unique private int arsThaumaturgia$sourceTotal;
     @Unique private boolean arsThaumaturgia$sourceShort;
     @Unique private ResourceLocation arsThaumaturgia$pendingRecipe;
+    @Unique private int arsThaumaturgia$pendingPoints;
+    @Unique private int arsThaumaturgia$points;
 
     @Unique
     private BlockEntityInfusionMatrix arsThaumaturgia$self() {
@@ -55,7 +61,21 @@ abstract class InfusionSourceMixin {
             Operation<InfusionRecipeMatcher.Match> original) {
         InfusionRecipeMatcher.Match match = original.call(level, player, input);
         arsThaumaturgia$pendingRecipe = match != null && !match.locked() ? match.holder().id() : null;
+        arsThaumaturgia$pendingPoints = 0;
+        if (arsThaumaturgia$pendingRecipe != null) {
+            int points = 0;
+            List<ItemStack> components = match.recipe().jobComponents(input);
+            if (components != null) {
+                for (ItemStack component : components) points += InfusionPoints.used(component);
+            }
+            arsThaumaturgia$pendingPoints = points;
+        }
         return match;
+    }
+
+    @Override
+    public int arsThaumaturgia$pointsUsed() {
+        return arsThaumaturgia$points;
     }
 
     @Inject(method = "tryStartCraft", at = @At("RETURN"))
@@ -69,6 +89,8 @@ abstract class InfusionSourceMixin {
         arsThaumaturgia$sourceOwed = cost;
         arsThaumaturgia$sourceTotal = cost;
         arsThaumaturgia$sourceShort = false;
+        // the job holds what the altar really charges, less than the recipe asks when the pillars make it cheaper
+        arsThaumaturgia$points = arsThaumaturgia$pendingPoints + (job == null ? 0 : job.essentia().totalAmount());
     }
 
     /** Draws this cycle's Source. False when the craft must stall this cycle. */
@@ -140,11 +162,12 @@ abstract class InfusionSourceMixin {
 
     @Inject(method = "saveAdditional", at = @At("TAIL"))
     private void arsThaumaturgia$saveSource(CompoundTag output, HolderLookup.Provider registries, CallbackInfo ci) {
-        if (arsThaumaturgia$sourceTotal > 0) {
+        if (arsThaumaturgia$sourceTotal > 0 || arsThaumaturgia$points > 0) {
             CompoundTag tag = new CompoundTag();
             tag.putInt("Owed", arsThaumaturgia$sourceOwed);
             tag.putInt("Total", arsThaumaturgia$sourceTotal);
             tag.putBoolean("Short", arsThaumaturgia$sourceShort);
+            tag.putInt("Points", arsThaumaturgia$points);
             output.put(ARS_THAUMATURGIA$TAG, tag);
         }
     }
@@ -155,5 +178,6 @@ abstract class InfusionSourceMixin {
         arsThaumaturgia$sourceOwed = tag.getInt("Owed");
         arsThaumaturgia$sourceTotal = tag.getInt("Total");
         arsThaumaturgia$sourceShort = tag.getBoolean("Short");
+        arsThaumaturgia$points = tag.getInt("Points");
     }
 }

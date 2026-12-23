@@ -4,7 +4,7 @@
   "aura_strength": 1.0,
   "aura_ticks": 140,
   "passive": "heal",
-  "passive_strength": 2.0,
-  "passive_ticks": 40,
+  "passive_strength": 1.0,
+  "passive_ticks": 80,
   "heal_radius": 6
 }

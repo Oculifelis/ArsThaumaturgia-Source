@@ -1,6 +1,7 @@
 package com.arsthaumaturgia.compat;
 
 import com.arsthaumaturgia.config.ATFeatures;
+import net.minecraft.resources.ResourceLocation;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.ModList;
 
@@ -29,6 +30,12 @@ public final class OptionalCompat {
             case "jei" -> ATFeatures.COMPAT_JEI.on();
             default -> true;
         };
+    }
+
+    /** True for a block or item of one of these mods while that mod's compat switch is off. */
+    public static boolean switchedOff(ResourceLocation id) {
+        String modid = id.getNamespace();
+        return loaded(modid) && !active(modid);
     }
 
     public static void init(IEventBus modBus, IEventBus gameBus) {

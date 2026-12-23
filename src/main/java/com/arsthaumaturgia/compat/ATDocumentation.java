@@ -15,6 +15,15 @@ import net.minecraft.network.chat.Component;
 public final class ATDocumentation {
     private ATDocumentation() {}
 
+    private static net.minecraft.world.item.Item item(String path) {
+        return net.minecraft.core.registries.BuiltInRegistries.ITEM.get(ArsThaumaturgia.id(path));
+    }
+
+    /** The Source an infusion of ours costs, read from the synced table so a datapack's number shows. */
+    private static String cost(String infusion) {
+        return String.format(java.util.Locale.ROOT, "%,d", com.arsthaumaturgia.data.ATDataTables.infusionSourceCost(ArsThaumaturgia.id("infusion/" + infusion)));
+    }
+
     public static void onAddDocumentation(ReloadDocumentationEvent.AddEntries event) {
         DocumentationRegistry.registerEntry(
                 DocumentationRegistry.GETTING_STARTED,
@@ -41,7 +50,11 @@ public final class ATDocumentation {
                 new DocEntryBuilder(ArsThaumaturgia.MODID, DocumentationRegistry.SOURCE, "infusion_source", ArsThaumaturgia.id("doc_infusion_source"))
                         .withTitle(Component.translatable("ars_nouveau.page.ars_thaumaturgia.infusion_source.title"))
                         .withIcon(BlockRegistry.SOURCE_JAR.get().asItem())
-                        .withTextPage(Component.translatable("ars_nouveau.page.ars_thaumaturgia.infusion_source.text"))
+                        .withTextPage(Component.translatable("ars_nouveau.page.ars_thaumaturgia.infusion_source.text",
+                                cost("budding_aer_crystal"), cost("wand_rod_sourcewood"), cost("spell_whip"), cost("sourcewood_lance"),
+                                cost("void_chakram"), cost("hex_prism_upgrade"), cost("source_focus_archmage"), cost("staff_rod_sourcewood"),
+                                cost("node_focus_sourcebloom"), cost("revolver_frame_sigil"),
+                                cost("revolver_frame_glyph"), cost("revolver_frame_overcharge")))
                         .addConnectedSearch(ATRegistry.WAND_ROD_SOURCEWOOD.get())
                         .build()
         );
@@ -71,10 +84,13 @@ public final class ATDocumentation {
                         .withTitle(Component.translatable("ars_nouveau.page.ars_thaumaturgia.source_foci.title"))
                         .withIcon(ATRegistry.SOURCE_FOCUS_ARCHMAGE.get())
                         .withTextPage(Component.translatable("ars_nouveau.page.ars_thaumaturgia.source_foci.text"))
+                        .withCraftingPages(ArsThaumaturgia.id("apparatus/source_focus_adept"), ATRegistry.SOURCE_FOCUS_ADEPT.get())
                         .addConnectedSearch(ATRegistry.SOURCE_FOCUS_NOVICE.get())
                         .addConnectedSearch(ATRegistry.SOURCE_FOCUS_ADEPT.get())
                         .addConnectedSearch(ATRegistry.SOURCE_FOCUS_ARCHMAGE.get());
         if (com.arsthaumaturgia.config.ATFeatures.MACHINES.on()) foci.addConnectedSearch(ATRegistry.THAUMIC_SPELL_PRISM_ITEM.get());
+        if (OptionalCompat.active(OptionalCompat.TAINTED)) foci.withCraftingPages(ArsThaumaturgia.id("apparatus/shadowmetal_spell_katana"),
+                item("shadowmetal_spell_katana"));
         DocumentationRegistry.registerEntry(DocumentationRegistry.SPELL_CASTING, foci.build());
 
         DocumentationRegistry.registerEntry(
@@ -83,6 +99,11 @@ public final class ATDocumentation {
                         .withTitle(Component.translatable("ars_nouveau.page.ars_thaumaturgia.threads.title"))
                         .withIcon(ATRegistry.RING_DUAL_RESONANCE.get())
                         .withTextPage(Component.translatable("ars_nouveau.page.ars_thaumaturgia.threads.text"))
+                        .withCraftingPages(ArsThaumaturgia.id("apparatus/ring_dual_resonance"), ATRegistry.RING_DUAL_RESONANCE.get())
+                        .withCraftingPages(ArsThaumaturgia.id("apparatus/thread_revealing"), item("thread_revealing"))
+                        .withCraftingPages(ArsThaumaturgia.id("apparatus/thread_runic_warding"), item("thread_runic_warding"))
+                        .withCraftingPages(ArsThaumaturgia.id("apparatus/thread_warp_warding"), item("thread_warp_warding"))
+                        .withCraftingPages(ArsThaumaturgia.id("apparatus/thread_aura_siphoning"), item("thread_aura_siphoning"))
                         .addConnectedSearch(ATRegistry.RING_DUAL_RESONANCE.get())
                         .addConnectedSearch(ATRegistry.WAND_ROD_SOURCEWOOD.get())
                         .build()
@@ -149,6 +170,7 @@ public final class ATDocumentation {
                         .withTitle(Component.translatable("ars_nouveau.page.ars_thaumaturgia.wands.title"))
                         .withIcon(ATRegistry.WAND_ROD_SOURCEWOOD.get())
                         .withTextPage(Component.translatable("ars_nouveau.page.ars_thaumaturgia.wands.text"))
+                        .withCraftingPages(ArsThaumaturgia.id("apparatus/wand_cap_source_gem"), ATRegistry.WAND_CAP_SOURCE_GEM.get())
                         .addConnectedSearch(ATRegistry.WAND_ROD_SOURCEWOOD.get())
                         .addConnectedSearch(ATRegistry.STAFF_ROD_SOURCEWOOD.get())
                         .addConnectedSearch(ATRegistry.WAND_CAP_SOURCE_GEM.get())

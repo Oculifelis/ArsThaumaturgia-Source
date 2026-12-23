@@ -29,7 +29,7 @@ public class ThauminiteTurretBlock extends BasicSpellTurret {
         if (firstShot) tile.shotsLeft = Math.max(1, ATCrossoverTables.i("thauminite", "turret_shots", 2));
         tile.shootSpell();
         tile.shotsLeft--;
-        if (tile.shotsLeft > 0) level.scheduleTick(pos, this, Math.max(1, ATCrossoverTables.i("thauminite", "turret_delay", 2)));
+        if (tile.shotsLeft > 0) level.scheduleTick(pos, this, Math.max(1, ATCrossoverTables.i("thauminite", "turret_delay", 11)));
         tile.setChanged();
     }
 

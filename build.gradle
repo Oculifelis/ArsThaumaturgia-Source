@@ -17,9 +17,10 @@ repositories {
 }
 
 dependencies {
-    implementation files('libs/thaumaturge-1.21.1-NeoForge-1.1.0.jar')
-    implementation files('libs/ars_nouveau-1.21.1-5.13.2.jar')
-    implementation files('libs/fundamentum-neoforge-2.1.0+1.21.1.jar')
+    // -ParsJar, -PfundamentumJar and -PthaumaturgeJar=<path> run a test against another build of a required mod.
+    implementation files(providers.gradleProperty('thaumaturgeJar').getOrElse('libs/thaumaturge-1.21.1-NeoForge-1.1.0.jar'))
+    implementation files(providers.gradleProperty('arsJar').getOrElse('libs/ars_nouveau-1.21.1-5.13.2.jar'))
+    implementation files(providers.gradleProperty('fundamentumJar').getOrElse('libs/fundamentum-neoforge-2.1.0+1.21.1.jar'))
     implementation files('libs/curios-neoforge-9.5.1+1.21.1.jar')
     implementation files('libs/geckolib-neoforge-1.21.1-4.9.3.jar')
     runtimeOnly files('libs/lithostitched-1.8.0-neoforge-21.1.jar')
@@ -113,7 +114,7 @@ if (providers.gradleProperty('selfTest').isPresent()) {
             testDir.mkdirs()
             java.nio.file.Files.deleteIfExists(new File(testDir, 'selftest.passed').toPath())
             new File(testDir, 'eula.txt').text = 'eula=true\n'
-            new File(testDir, 'server.properties').text = 'server-ip=127.0.0.1\nserver-port=0\nonline-mode=false\nlevel-seed=0\n'
+            new File(testDir, 'server.properties').text = 'server-ip=127.0.0.1\nserver-port=0\nonline-mode=false\nlevel-seed=0\nview-distance=5\nsimulation-distance=4\nmax-tick-time=-1\n'
         }
         doLast {
             def marker = new File(testDir, 'selftest.passed')
@@ -125,5 +126,5 @@ if (providers.gradleProperty('selfTest').isPresent()) {
 }
 
 tasks.named('jar') {
-    from(file('LICENSE')) { into 'META-INF' }
+    from(files('LICENSE', 'COPYING')) { into 'META-INF' }
 }

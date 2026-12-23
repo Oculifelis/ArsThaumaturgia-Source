@@ -19,6 +19,8 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.effect.MobEffect;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.OwnableEntity;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
@@ -94,6 +96,13 @@ public class EffectInfuseAspect extends AbstractEffect {
     public static boolean apply(LivingEntity target, ResourceLocation aspect, SpellStats stats, LivingEntity source) {
         ATDataTables.InfuseAspectEffect row = ATDataTables.infuseEffect(aspect);
         if (row == null) return false;
+        if (!helpful(row) && target != source && source != null) {
+            LivingEntity caster = source;
+            if (source instanceof OwnableEntity owned && owned.getOwner() != null) caster = owned.getOwner();
+            if (target == caster || caster.isAlliedTo(target) || target.isAlliedTo(caster)) return false;
+            if (target instanceof Player other && (!(caster instanceof Player player)
+                    || !player.canHarmPlayer(other) || target.level() instanceof ServerLevel level && !level.getServer().isPvpAllowed())) return false;
+        }
         double durMul = stats == null ? 1.0 : Math.max(0.25, 1.0 + 0.5 * stats.getDurationMultiplier());
         int ampBonus = stats == null ? 0 : (int) Math.max(0, Math.round(stats.getAmpMultiplier()));
         if (row.igniteSeconds() > 0) {
@@ -102,8 +111,9 @@ public class EffectInfuseAspect extends AbstractEffect {
         if (row.effect() != null) {
             Optional<Holder.Reference<MobEffect>> effect = BuiltInRegistries.MOB_EFFECT.getHolder(row.effect());
             if (effect.isEmpty()) return row.igniteSeconds() > 0;
-            int ticks = (int) Math.max(20, row.durationTicks() * durMul);
-            target.addEffect(new MobEffectInstance(effect.get(), ticks, Math.min(4, row.amplifier() + ampBonus)), source);
+            // Saturation and the like act every tick, so there a tick is an amount and not a time.
+            int ticks = (int) Math.max(effect.get().value().isInstantenous() ? 1 : 20, row.durationTicks() * durMul);
+            target.addEffect(new MobEffectInstance(effect.get(), ticks, Math.min(row.maxAmplifier(), row.amplifier() + ampBonus)), source);
         }
         return true;
     }
@@ -136,7 +146,7 @@ public class EffectInfuseAspect extends AbstractEffect {
         map.put(AugmentExtendTime.INSTANCE, "Lengthens the effect.");
         map.put(AugmentDurationDown.INSTANCE, "Shortens the effect.");
         map.put(AugmentAmplify.INSTANCE, "Strengthens the effect.");
-        map.put(AugmentVisTapped.INSTANCE, "Draws local chunk Vis to halve Mana cost and boost power.");
+        map.put(AugmentVisTapped.INSTANCE, "Draws local chunk Vis to lower Mana cost and boost power.");
     }
 
     @Override

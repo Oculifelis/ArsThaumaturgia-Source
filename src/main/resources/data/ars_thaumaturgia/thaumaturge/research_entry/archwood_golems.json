@@ -22,7 +22,10 @@
       ]
     },
     {
-      "text": "research.ars_thaumaturgia.archwood_golems.stage_1"
+      "text": "research.ars_thaumaturgia.archwood_golems.stage_1",
+      "recipes": [
+        "ars_thaumaturgia:arcane_workbench/sourcestone_bulwark"
+      ]
     }
   ],
   "note_aspects": [

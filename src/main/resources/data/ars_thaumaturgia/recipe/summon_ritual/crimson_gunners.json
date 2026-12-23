@@ -5,6 +5,14 @@
       "modid": "thaumaturgicbases"
     },
     {
+      "type": "neoforge:mod_loaded",
+      "modid": "thaumaturgicconcilium"
+    },
+    {
+      "type": "neoforge:item_exists",
+      "item": "thaumaturgicconcilium:crimson_duelist_spawn_egg"
+    },
+    {
       "type": "ars_thaumaturgia:feature",
       "feature": "compat_thaumaturgicbases"
     }
@@ -16,15 +24,15 @@
   "count": 3,
   "mobs": [
     {
-      "mob": "thaumaturge:cultist_knight",
+      "mob": "thaumaturgicconcilium:crimson_duelist",
       "weight": 3
     },
     {
-      "mob": "thaumaturge:cultist_ranger",
+      "mob": "thaumaturgicconcilium:crimson_seer",
       "weight": 2
     },
     {
-      "mob": "thaumaturge:cultist_cleric",
+      "mob": "thaumaturgicconcilium:crimson_bloodletter",
       "weight": 1
     }
   ],

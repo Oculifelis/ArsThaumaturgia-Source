@@ -69,7 +69,7 @@ public final class BasesCompat {
     });
     public static final DeferredHolder<WandRod, WandRod> BRACELET_ROD = RODS.register("bracelet_source_gem",
             () -> new WandRod(25, 0, ArsThaumaturgia.id("textures/models/wand_rod_sourcewood.png"),
-                    ArchwoodWandUpdate.allPrimals(25, 40), false, false, false));
+                    ArchwoodWandUpdate.allPrimals(40), false, false, false));
     public static final DeferredItem<SourceGemBraceletItem> SOURCE_GEM_BRACELET = ITEMS.register("source_gem_casting_bracelet",
             () -> new SourceGemBraceletItem(new Item.Properties().stacksTo(1)));
 

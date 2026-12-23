@@ -6,6 +6,7 @@ import com.arsthaumaturgia.data.ATGolemTables.BulwarkConfig;
 import com.arsthaumaturgia.data.ATGolemTables.ElementConfig;
 import com.arsthaumaturgia.data.ATGolemTables.WorkConfig;
 import com.arsthaumaturgia.registry.ATCritters;
+import com.fundamentum.damage.Elements;
 import com.fundamentum.element.ElementAuras;
 import com.fundamentum.element.ElementRef;
 import com.hollingsworth.arsnouveau.api.util.SourceUtil;
@@ -28,6 +29,7 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.tags.TagKey;
+import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.Entity;
@@ -77,6 +79,7 @@ public final class ArchwoodGolemEvents {
 
     public static void register(IEventBus bus) {
         bus.addListener(ArchwoodGolemEvents::onTick);
+        Elements.registerClassifier(ArchwoodGolemEvents::strikesWithEarth);
         bus.addListener(ArchwoodGolemEvents::onDamage);
         bus.addListener(ArchwoodGolemEvents::onFinalizeSpawn);
         bus.addListener((net.neoforged.neoforge.event.server.ServerStoppedEvent e) -> WARDS.clear());
@@ -99,9 +102,13 @@ public final class ArchwoodGolemEvents {
         if (!(body.level() instanceof ServerLevel level) || golem.properties() == null) return;
         WorkConfig work = ATGolemTables.work();
 
-        if (has(golem, ATCritters.TIDEBOUND) && body.isInWater()) {
-            Vec3 v = body.getDeltaMovement();
-            if (v.y < work.waterLift()) body.setDeltaMovement(v.x, work.waterLift(), v.z);
+        if (has(golem, ATCritters.TIDEBOUND)) {
+            if (body.isInWater()) {
+                Vec3 v = body.getDeltaMovement();
+                if (v.y < work.waterLift()) body.setDeltaMovement(v.x, work.waterLift(), v.z);
+            }
+            // paths have to follow the surface it is held at, from the shore on; the navigation is rebuilt now and then
+            if (body instanceof Mob mob && !mob.getNavigation().canFloat()) mob.getNavigation().setCanFloat(true);
         }
         if (has(golem, ATCritters.GUSTING) && body.tickCount % 10 == 0) gustPickup(level, golem, work);
 
@@ -155,7 +162,7 @@ public final class ArchwoodGolemEvents {
                     golem.animateSwing();
                 } else if (meals[0] > 0 && state.getBlock() instanceof BonemealableBlock crop && state.is(BlockTags.CROPS)
                         && crop.isValidBonemealTarget(level, pos, state)) {
-                    if (work.bonemealSource() > 0 && SourceUtil.takeSourceWithParticles(pos, level, 8, work.bonemealSource()) == null) {
+                    if (work.bonemealSource() > 0 && SourceUtil.takeSourceMultipleWithParticles(pos, level, 8, work.bonemealSource()) == null) {
                         meals[0] = 0;
                         return;
                     }
@@ -173,7 +180,7 @@ public final class ArchwoodGolemEvents {
             if (!(item.getItem().getItem() instanceof BlockItem bi)) continue;
             BlockPos spot = findPlantSpot(level, box, bi.getBlock());
             if (spot == null) return;
-            level.setBlock(spot, bi.getBlock().defaultBlockState(), Block.UPDATE_ALL);
+            if (!level.setBlock(spot, bi.getBlock().defaultBlockState(), Block.UPDATE_ALL)) return;
             item.getItem().shrink(1);
             if (item.getItem().isEmpty()) item.discard();
             golem.animateSwing();
@@ -240,6 +247,13 @@ public final class ArchwoodGolemEvents {
         if (has(golem, ATCritters.GUSTING)) knock(body, target, ATGolemTables.work().guardKnockback());
     }
 
+    /** A golem of an earth material strikes with earth, so its blow can start a reaction as well as leave the aura. */
+    private static boolean strikesWithEarth(Elements.Element element, DamageSource source) {
+        if (element != Elements.EARTH || !(source.getEntity() instanceof IGolemAPI golem) || !has(golem, ATCritters.ELEMENTAL)) return false;
+        ElementConfig el = ATGolemTables.element(materialId(source.getEntity().level(), golem));
+        return el != null && el.element().equals("#" + Elements.EARTH.damageTypes().location());
+    }
+
     private static void applyElement(LivingEntity target, ElementConfig el, LivingDamageEvent.Post event) {
         if (el.element().isEmpty() || el.auraTicks() <= 0) return;
         try {
@@ -270,7 +284,7 @@ public final class ArchwoodGolemEvents {
     public static boolean bulwarkPulse(ServerLevel level, LivingEntity body, BulwarkConfig cfg) {
         Map<UUID, Ward> wards = WARDS.computeIfAbsent(level.dimension(), k -> new HashMap<>());
         boolean fed = cfg.sourcePerPulse() <= 0
-                || SourceUtil.takeSourceWithParticles(body.blockPosition(), level, cfg.jarRange(), cfg.sourcePerPulse()) != null;
+                || SourceUtil.takeSourceMultipleWithParticles(body.blockPosition(), level, cfg.jarRange(), cfg.sourcePerPulse()) != null;
         if (!fed) {
             wards.remove(body.getUUID());
             return false;

@@ -13,12 +13,12 @@ import org.jetbrains.annotations.Nullable;
 
 /**
  * Source cost of Thaumaturge infusions. The Infusion Matrix mixin asks for the cost when a craft starts and draws it
- * in chunks while the craft runs; a cycle with no jar able to give the next chunk stalls the craft.
+ * in chunks while the craft runs; a cycle whose jars together cannot give the next chunk stalls the craft.
  */
 public final class InfusionSource {
     /** Cycles the cost is spread over when Source is plentiful. */
     private static final int CYCLES = 20;
-    /** Smallest and largest chunk drawn in one cycle; the largest fits in any single Source Jar. */
+    /** Smallest and largest chunk drawn in one cycle. */
     private static final int MIN_CHUNK = 100;
     private static final int MAX_CHUNK = 1000;
 
@@ -32,23 +32,23 @@ public final class InfusionSource {
             return 0;
         }
         int base = ATDataTables.infusionSourceCost(recipeId);
-        int scaled = (int) Math.round(base * ATConfig.INFUSION_SOURCE_MULTIPLIER.get());
+        int scaled = Math.clamp(Math.round(base * ATConfig.INFUSION_SOURCE_MULTIPLIER.get()), 0, Integer.MAX_VALUE);
         InfusionSourceCostEvent event = NeoForge.EVENT_BUS.post(new InfusionSourceCostEvent(level, matrix, player, recipeId, base, scaled));
         return Math.max(0, event.getCost());
     }
 
     /** Source to draw this cycle for a craft that costs {@code total} and still owes {@code owed}. */
     public static int chunk(int total, int owed) {
-        int per = Math.max(MIN_CHUNK, Math.min(MAX_CHUNK, (total + CYCLES - 1) / CYCLES));
+        int per = Math.clamp(Math.ceilDiv(total, CYCLES), MIN_CHUNK, MAX_CHUNK);
         return Math.min(owed, per);
     }
 
-    /** Draws {@code amount} Source from one jar near the matrix, with the Ars particle stream. */
+    /** Draws {@code amount} Source from the jars near the matrix, with the Ars particle stream. */
     public static boolean take(ServerLevel level, BlockPos matrix, int amount) {
         if (amount <= 0) {
             return true;
         }
-        return SourceUtil.takeSourceWithParticles(matrix, level, ATConfig.INFUSION_SOURCE_RANGE.get(), amount) != null;
+        return SourceUtil.takeSourceMultipleWithParticles(matrix, level, ATConfig.INFUSION_SOURCE_RANGE.get(), amount) != null;
     }
 
     private InfusionSource() {}

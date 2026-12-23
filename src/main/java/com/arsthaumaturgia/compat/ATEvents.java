@@ -7,37 +7,57 @@ import com.arsthaumaturgia.critter.FamiliarWisp;
 import com.arsthaumaturgia.data.ATDataTables;
 import com.arsthaumaturgia.fx.ATFx;
 import com.arsthaumaturgia.glyph.AugmentVisTapped;
+import com.arsthaumaturgia.infusion.InfusionPoints;
+import com.arsthaumaturgia.glyph.CastTap;
+import com.arsthaumaturgia.glyph.EffectEssentiaSiphon;
 import com.arsthaumaturgia.item.SourceFocusItem;
 import com.arsthaumaturgia.perk.ATPerks;
 import com.arsthaumaturgia.registry.ATRegistry;
+import com.arsthaumaturgia.spell.ArsBridgeDesign;
+import com.arsthaumaturgia.spell.ArsSpellBridgeBehavior;
+import com.hollingsworth.arsnouveau.api.block.IPrismaticBlock;
 import com.hollingsworth.arsnouveau.api.event.ManaRegenCalcEvent;
 import com.hollingsworth.arsnouveau.api.event.SpellCostCalcEvent;
 import com.hollingsworth.arsnouveau.api.event.SpellProjectileHitEvent;
 import com.hollingsworth.arsnouveau.api.mana.IManaCap;
+import com.hollingsworth.arsnouveau.api.spell.AbstractSpellPart;
 import com.hollingsworth.arsnouveau.api.spell.Spell;
 import com.hollingsworth.arsnouveau.api.spell.SpellContext;
+import com.hollingsworth.arsnouveau.api.util.BlockUtil;
 import com.hollingsworth.arsnouveau.api.util.CuriosUtil;
 import com.hollingsworth.arsnouveau.setup.registry.BlockRegistry;
 import com.hollingsworth.arsnouveau.setup.registry.CapabilityRegistry;
 import com.leclowndu93150.thaumaturge.api.aura.AuraHelper;
+import com.leclowndu93150.thaumaturge.api.aspect.IAspect;
 import com.leclowndu93150.thaumaturge.api.crucible.CrucibleEvent;
 import com.leclowndu93150.thaumaturge.api.damagesource.TTDamageSources;
 import com.leclowndu93150.thaumaturge.api.infusion.InfusionCraftedEvent;
 import com.leclowndu93150.thaumaturge.api.spell.SpellNode;
+import com.leclowndu93150.thaumaturge.content.recipe.crucible.CrucibleRecipe;
+import com.leclowndu93150.thaumaturge.content.wands.WandEconomy;
+import com.leclowndu93150.thaumaturge.content.wands.WandVisHelper;
+import com.leclowndu93150.thaumaturge.registry.TTRecipeTypes;
+import com.leclowndu93150.thaumaturge.api.spell.Spells;
 import net.minecraft.core.BlockPos;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.world.damagesource.DamageTypes;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.crafting.RecipeHolder;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.EntityHitResult;
 import net.minecraft.world.phys.Vec3;
 
+import java.util.HashMap;
 import java.util.Map;
 import java.util.WeakHashMap;
 
@@ -46,38 +66,56 @@ import java.util.WeakHashMap;
  */
 public final class ATEvents {
     private static final int SOURCELINK_RANGE = 6;
+    /** Below what the cheapest essentia pays in an Essentia Sourcelink, so crafting to waste aspects never pays. */
+    private static final int SOURCE_PER_POINT = 4;
     private static final String RESONANCE_NEXT_ARS_UNTIL = "ars_thaumaturgia_res_ars";
     private static final String RESONANCE_NEXT_THAUM_UNTIL = "ars_thaumaturgia_res_thaum";
     private static final long RESONANCE_WINDOW_TICKS = 100L; // 5 seconds
     private static final Map<LivingEntity, CastPayment> THAUM_PAYMENTS = new WeakHashMap<>();
+    private static final Map<LivingEntity, Integer> CENTIVIS_PAID = new WeakHashMap<>();
 
     private record CastPayment(ItemStack focus, com.leclowndu93150.thaumaturge.api.spell.Spell spell,
                                long tick, double mana, boolean resonance) {}
 
     private ATEvents() {}
 
+    /** An infusion pays the nearest Aurelian Sourcelink for the aspects it used up beyond what the result holds. */
     public static void onInfusionCrafted(InfusionCraftedEvent event) {
         ServerLevel level = event.getLevel();
         BlockPos matrixPos = event.getMatrixPos();
-
-        for (BlockPos pos : BlockPos.betweenClosed(matrixPos.offset(-SOURCELINK_RANGE, -4, -SOURCELINK_RANGE), matrixPos.offset(SOURCELINK_RANGE, 4, SOURCELINK_RANGE))) {
-            if (!level.isLoaded(pos)) continue;
-            if (level.getBlockEntity(pos) instanceof AurelianSourcelinkBlockEntity link) {
-                link.receiveCatalyticBurst(level, matrixPos, 350);
-            }
-        }
+        if (!(level.getBlockEntity(matrixPos) instanceof InfusionPoints matrix)) return;
+        int used = matrix.arsThaumaturgia$pointsUsed() + InfusionPoints.of(event.getCatalyst());
+        burst(level, matrixPos, 4, used - InfusionPoints.of(event.getResult()), 350);
     }
 
     public static void onCrucibleCrafted(CrucibleEvent.Crafted event) {
         if (!(event.getLevel() instanceof ServerLevel level)) return;
-        BlockPos cruciblePos = event.getPos();
+        int used = event.getConsumed().totalAmount();
+        for (RecipeHolder<CrucibleRecipe> holder : level.getRecipeManager().getAllRecipesFor(TTRecipeTypes.CRUCIBLE.get())) {
+            if (holder.value().aspects() != event.getConsumed()) continue;
+            // The event does not say which catalyst was thrown in, so count the one worth least.
+            int catalyst = Integer.MAX_VALUE;
+            for (ItemStack stack : holder.value().catalyst().getItems()) {
+                catalyst = Math.min(catalyst, InfusionPoints.of(stack.copyWithCount(1)));
+            }
+            if (catalyst != Integer.MAX_VALUE) used += catalyst;
+            break;
+        }
+        burst(level, event.getPos(), 3, used - InfusionPoints.of(event.getResult()), 120);
+    }
 
-        for (BlockPos pos : BlockPos.betweenClosed(cruciblePos.offset(-SOURCELINK_RANGE, -3, -SOURCELINK_RANGE), cruciblePos.offset(SOURCELINK_RANGE, 3, SOURCELINK_RANGE))) {
+    /** Pays {@link #SOURCE_PER_POINT} for each aspect point a craft lost, up to {@code cap}, to the nearest link with room. */
+    private static void burst(ServerLevel level, BlockPos from, int height, int lost, int cap) {
+        if (lost <= 0) return;
+        AurelianSourcelinkBlockEntity nearest = null;
+        for (BlockPos pos : BlockPos.betweenClosed(from.offset(-SOURCELINK_RANGE, -height, -SOURCELINK_RANGE), from.offset(SOURCELINK_RANGE, height, SOURCELINK_RANGE))) {
             if (!level.isLoaded(pos)) continue;
-            if (level.getBlockEntity(pos) instanceof AurelianSourcelinkBlockEntity link) {
-                link.receiveCatalyticBurst(level, cruciblePos, 120);
+            if (level.getBlockEntity(pos) instanceof AurelianSourcelinkBlockEntity link && link.getSource() < link.getMaxSource()
+                    && (nearest == null || pos.distSqr(from) < nearest.getBlockPos().distSqr(from))) {
+                nearest = link;
             }
         }
+        if (nearest != null) nearest.receiveCatalyticBurst(level, from, Math.min(cap, lost * SOURCE_PER_POINT));
     }
 
     // --- Thaumaturge Focus Cast Pricing, Mana-Channel, Thread Discounts & Resonance Weaving ---
@@ -88,6 +126,7 @@ public final class ATEvents {
         THAUM_PAYMENTS.remove(caster);
         ItemStack focus = event.focus();
         float visCost = event.visCost();
+        boolean bridged = false;
 
         // A focus can be traded after inscription, so enforce research when it is cast as well.
         if (!focus.isEmpty() && focus.has(ATRegistry.BOUND_ARS_SPELL.get())) {
@@ -97,17 +136,28 @@ public final class ATEvents {
                 return;
             }
             Spell arsSpell = focus.get(ATRegistry.BOUND_ARS_SPELL.get());
-            if (arsSpell != null && !arsSpell.isEmpty()) {
-                visCost = SourceFocusItem.computeVisCost(arsSpell);
+            ArsBridgeDesign design = ArsBridgeDesign.of(event.spell(), level.registryAccess());
+            if (arsSpell != null && !arsSpell.isEmpty() && design.present()) {
+                bridged = true;
+                if (design.usesForm() && caster instanceof ServerPlayer player
+                        && !ArsSpellBridgeBehavior.canStart(player, arsSpell, design.atOnce())) {
+                    event.setCanceled(true);
+                    return;
+                }
+                float arsCost = SourceFocusItem.computeVisCost(arsSpell);
                 // If wrapped under additional Thaumaturge delivery/modifier nodes (Tier 3), apply wrapper multiplier
                 if (event.spell().nodes().size() > 2) {
-                    visCost *= ATDataTables.focusPricing().wrappedCostMultiplier();
+                    arsCost *= ATDataTables.focusPricing().wrappedCostMultiplier();
                 }
+                // Every landing is a full Ars spell. The other parts keep Thaumaturge's own price and its share for a pulse or charge.
+                float whole = Spells.analyze(event.spell(), null, level.registryAccess(), null).vis();
+                float others = Spells.analyze(ArsBridgeDesign.withoutBridge(event.spell()), null, level.registryAccess(), null).vis();
+                visCost = arsCost * design.hits() + (whole > 0 ? visCost * others / whole : 0);
             }
         }
 
-        // 1b. Glyph Echo: the second resolve costs half again
-        if (com.arsthaumaturgia.spell.GlyphEchoBehavior.has(event.spell())) {
+        // 1b. Glyph Echo: the second resolve costs half again, and only an Ars spell resolves twice
+        if (bridged && com.arsthaumaturgia.spell.GlyphEchoBehavior.has(event.spell())) {
             visCost *= com.arsthaumaturgia.spell.GlyphEchoBehavior.VIS_MULTIPLIER;
         }
 
@@ -168,6 +218,46 @@ public final class ATEvents {
         }
     }
 
+    /** A focus that casts Essentia Siphon costs the wand at least {@code min_siphon_vis}, whatever caps and gear take off. */
+    public static Map<ResourceKey<IAspect>, Integer> siphonFloor(Player player, ItemStack wand, ItemStack focus,
+            com.leclowndu93150.thaumaturge.api.spell.Spell spell, Map<ResourceKey<IAspect>, Integer> costs) {
+        Spell arsSpell = focus.get(ATRegistry.BOUND_ARS_SPELL.get());
+        if (arsSpell == null || !hasSiphon(arsSpell) || !ArsBridgeDesign.of(spell, player.registryAccess()).present()) return costs;
+        float least = ATDataTables.focusPricing().minSiphonVis() * WandEconomy.CENTIVIS_PER_VIS;
+        float owed = 0;
+        for (var cost : costs.entrySet()) {
+            owed += cost.getValue() * WandVisHelper.getConsumptionModifier(wand, player, cost.getKey(), false);
+        }
+        if (owed <= 0 || owed >= least) return costs;
+        Map<ResourceKey<IAspect>, Integer> raised = new HashMap<>();
+        for (var cost : costs.entrySet()) {
+            float modifier = WandVisHelper.getConsumptionModifier(wand, player, cost.getKey(), false);
+            // The wand rounds each share down after its own discount.
+            double share = Math.ceil(cost.getValue() * modifier * least / owed);
+            raised.put(cost.getKey(), modifier <= 0 ? cost.getValue() : (int) Math.ceil(share / modifier + 0.001));
+        }
+        return raised;
+    }
+
+    private static boolean hasSiphon(Spell spell) {
+        for (AbstractSpellPart part : spell.recipe()) {
+            if (part == EffectEssentiaSiphon.INSTANCE) return true;
+        }
+        return false;
+    }
+
+    /** Notes what the wand really lost for the cast about to run, after caps and gear. */
+    public static void noteVisPaid(LivingEntity caster, int centivis) {
+        CENTIVIS_PAID.put(caster, centivis);
+    }
+
+    /** Centivis paid for the cast now starting: 0 when nobody paid, unlimited in Creative. */
+    public static int takeVisPaid(LivingEntity caster) {
+        Integer paid = CENTIVIS_PAID.remove(caster);
+        if (caster instanceof Player player && player.getAbilities().instabuild) return Integer.MAX_VALUE;
+        return paid == null ? 0 : paid;
+    }
+
     public static void onThaumSpellCastPost(com.leclowndu93150.thaumaturge.api.spell.event.SpellCastEvent.Post event) {
         LivingEntity caster = event.caster();
         if (hasResonanceRing(caster)) {
@@ -187,23 +277,23 @@ public final class ATEvents {
 
     private static int applyArsDiscounts(SpellContext context, int cost) {
         if (context == null || cost <= 0) return cost;
-        if (context.getSpell().getInstanceCount(AugmentVisTapped.INSTANCE) > 0) {
-            cost = Math.max(1, Math.round(cost * 0.5f));
-        }
+        int saving = CastTap.saving(context);
+        if (saving > 0) cost = Math.max(1, cost - saving);
         if (hasResonance(context.getUnwrappedCaster(), RESONANCE_NEXT_ARS_UNTIL)) {
             cost = Math.max(1, Math.round(cost * 0.8f));
         }
         return cost;
     }
 
-    public static void onArsManaPaid(SpellContext context) {
+    public static void onArsManaPaid(SpellContext context, double paid) {
         LivingEntity caster = context.getUnwrappedCaster();
         if (caster == null || caster.level().isClientSide()) return;
+        CastTap.pay(context);
         if (hasResonanceRing(caster)) {
             caster.getPersistentData().remove(RESONANCE_NEXT_ARS_UNTIL);
             caster.getPersistentData().putLong(RESONANCE_NEXT_THAUM_UNTIL, caster.level().getGameTime() + RESONANCE_WINDOW_TICKS);
         }
-        com.arsthaumaturgia.critter.CritterEvents.onArsManaPaid(caster);
+        com.arsthaumaturgia.critter.CritterEvents.onArsManaPaid(caster, paid);
     }
 
     private static boolean hasResonance(LivingEntity caster, String key) {
@@ -239,32 +329,36 @@ public final class ATEvents {
         LivingEntity owner = proj.getOwner() instanceof LivingEntity l ? l : null;
 
         if (hit instanceof EntityHitResult ehr && ehr.getEntity() instanceof LivingEntity target) {
+            // The spell itself flies through its own caster.
+            if (target == proj.getOwner()) return;
             switch (effect.effect()) {
                 case "ignite" -> {
                     target.igniteForTicks(effect.durationTicks());
-                    if (effect.bonusDamage() > 0) target.hurt(sl.damageSources().onFire(), effect.bonusDamage());
+                    hurtBesideSpell(target, sl.damageSources().source(DamageTypes.ON_FIRE, proj, owner), effect.bonusDamage());
                 }
                 case "chill" -> {
                     target.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, effect.durationTicks(), effect.amplifier()));
-                    if (effect.bonusDamage() > 0) target.hurt(sl.damageSources().freeze(), effect.bonusDamage());
+                    hurtBesideSpell(target, sl.damageSources().source(DamageTypes.FREEZE, proj, owner), effect.bonusDamage());
                 }
                 case "shred" -> {
                     target.addEffect(new MobEffectInstance(MobEffects.WEAKNESS, effect.durationTicks(), effect.amplifier()));
-                    if (effect.bonusDamage() > 0) target.hurt(sl.damageSources().magic(), effect.bonusDamage());
+                    hurtBesideSpell(target, sl.damageSources().indirectMagic(proj, owner), effect.bonusDamage());
                 }
                 case "heal" -> target.heal(4.0f);
                 case "flux_phage" -> {
                     target.addEffect(new MobEffectInstance(MobEffects.WITHER, effect.durationTicks(), effect.amplifier()));
-                    if (effect.bonusDamage() > 0) target.hurt(TTDamageSources.eldritchSpell(sl, owner), effect.bonusDamage());
+                    hurtBesideSpell(target, TTDamageSources.eldritchSpell(sl, owner), effect.bonusDamage());
                 }
                 case "glow" -> target.addEffect(new MobEffectInstance(MobEffects.GLOWING, effect.durationTicks(), 0));
                 default -> {}
             }
             ATFx.spawnBurst(sl, target.blockPosition().above(), ATFx.SOURCE_VIOLET, ATFx.BRASS_GOLD, 8);
         } else if (hit instanceof BlockHitResult bhr) {
+            // Another prism turns the spell on instead of ending it.
+            if (sl.getBlockState(bhr.getBlockPos()).getBlock() instanceof IPrismaticBlock) return;
             BlockPos pos = bhr.getBlockPos().relative(bhr.getDirection());
             if ("glow".equals(effect.effect()) && sl.isEmptyBlock(pos)) {
-                sl.setBlock(pos, BlockRegistry.LIGHT_BLOCK.defaultBlockState(), 3);
+                if (BlockUtil.destroyRespectsClaim(owner, sl, pos)) sl.setBlock(pos, BlockRegistry.LIGHT_BLOCK.defaultBlockState(), 3);
             } else if ("pull".equals(effect.effect())) {
                 Vec3 center = Vec3.atCenterOf(pos);
                 for (ItemEntity item : sl.getEntitiesOfClass(ItemEntity.class, new AABB(pos).inflate(5.0))) {
@@ -274,6 +368,15 @@ public final class ATEvents {
             }
             ATFx.spawnBurst(sl, pos, ATFx.SOURCE_VIOLET, ATFx.BRASS_GOLD, 6);
         }
+    }
+
+    /** The bonus lands just before the spell, so it must not start the hurt cooldown that would swallow the spell. */
+    private static void hurtBesideSpell(LivingEntity target, DamageSource source, float amount) {
+        // Ars Nouveau's own damage spares allies the same way.
+        if (amount <= 0 || source.getEntity() != null && target.isAlliedTo(source.getEntity())) return;
+        int cooldown = target.invulnerableTime;
+        target.hurt(source, amount);
+        target.invulnerableTime = cooldown;
     }
 
     public static boolean hasResonanceRing(LivingEntity entity) {

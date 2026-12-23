@@ -14,7 +14,7 @@
     "item": "ars_thaumaturgia:revolver_frame_overcharge",
     "damage": 22.0,
     "speed": 4.0,
-    "delay": 5,
+    "delay": 10,
     "shots": 2,
     "life": 200,
     "burn": 0.0

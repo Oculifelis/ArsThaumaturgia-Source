@@ -1,6 +1,7 @@
 package com.arsthaumaturgia.data;
 
 import com.arsthaumaturgia.ArsThaumaturgia;
+import com.arsthaumaturgia.block.EssentiaSourcelinkBlockEntity;
 import com.fundamentum.data.DataTable;
 import com.fundamentum.data.DataTables;
 import com.google.gson.JsonObject;
@@ -16,11 +17,15 @@ public final class ATDataTables {
     public record AspectSourceValue(ResourceLocation aspect, int source, float flux) {}
 
     public record VisCondenserConfig(int sourcePerVis, int maxCentivisPerSecond, int jarSearchRange, int workbenchRange) {
-        public static final VisCondenserConfig DEFAULT = new VisCondenserConfig(100, 200, 6, 8);
+        public static final VisCondenserConfig DEFAULT = new VisCondenserConfig(100, 1200, 6, 8);
     }
 
-    public record ArsFocusPricing(double visPerMana, float minVisCost, int tier1MaxGlyphs, int tier2MaxGlyphs, int tier3MaxGlyphs, float wrappedCostMultiplier) {
-        public static final ArsFocusPricing DEFAULT = new ArsFocusPricing(0.04, 1.0f, 6, 8, 10, 1.25f);
+    /** How often a Thaumaturge part lands a bound Ars spell in one cast: {@code base + perSetting * } the part's setting. */
+    public record DeliveryHits(float base, String setting, float perSetting) {}
+
+    public record ArsFocusPricing(double visPerMana, float minVisCost, float minSiphonVis, int tier1MaxGlyphs, int tier2MaxGlyphs, int tier3MaxGlyphs, float wrappedCostMultiplier,
+                                  Map<ResourceLocation, DeliveryHits> deliveryHits) {
+        public static final ArsFocusPricing DEFAULT = new ArsFocusPricing(0.04, 1.0f, 1.0f, 6, 8, 10, 1.25f, defaultDeliveryHits());
 
         public int maxGlyphsForTier(int tier) {
             return switch (tier) {
@@ -35,7 +40,7 @@ public final class ATDataTables {
     public record InfusionSourceCost(ResourceLocation recipe, int source) {}
 
     /** What Infuse Aspect gives for an aspect: a mob effect (or none) and optional seconds of fire. */
-    public record InfuseAspectEffect(ResourceLocation aspect, ResourceLocation effect, int durationTicks, int amplifier, int igniteSeconds) {}
+    public record InfuseAspectEffect(ResourceLocation aspect, ResourceLocation effect, int durationTicks, int amplifier, int igniteSeconds, int maxAmplifier) {}
 
     /** Stats for one Brass Mage Robes piece: armour, toughness, Ars max mana and regen, and the spell cost discount. */
     public record MageRobeStats(ResourceLocation item, int armor, float toughness, int maxMana, int manaRegen, int discount) {}
@@ -110,7 +115,7 @@ public final class ATDataTables {
         o.addProperty("toughness", 0);
         o.addProperty("max_mana", 30);
         o.addProperty("mana_regen", 1);
-        o.addProperty("discount", 2);
+        o.addProperty("discount", 3);
         map.put(id, o);
     }
 
@@ -135,6 +140,10 @@ public final class ATDataTables {
         putInfusionSource(map, "source_focus_archmage", 10000);
         putInfusionSource(map, "spell_whip", 2500);
         putInfusionSource(map, "sourcewood_lance", 3000);
+        putInfusionSource(map, "node_focus_sourcebloom", 3000);
+        putInfusionSource(map, "revolver_frame_glyph", 3000);
+        putInfusionSource(map, "revolver_frame_overcharge", 3000);
+        putInfusionSource(map, "revolver_frame_sigil", 3000);
         putInfusionSource(map, "void_chakram", 4000);
         putInfusionSource(map, "staff_rod_sourcewood", 16000);
         return map;
@@ -156,14 +165,15 @@ public final class ATDataTables {
 
     private static AspectSourceValue decodeAspectValue(JsonObject obj) {
         ResourceLocation aspect = ResourceLocation.parse(obj.get("aspect").getAsString());
-        int source = obj.has("source") ? Math.max(1, obj.get("source").getAsInt()) : 30;
+        // One point has to fit in an empty Essentia Sourcelink.
+        int source = obj.has("source") ? Math.clamp(obj.get("source").getAsInt(), 1, EssentiaSourcelinkBlockEntity.CAPACITY) : 7;
         float flux = obj.has("flux") ? Math.max(0.0f, obj.get("flux").getAsFloat()) : 0.0f;
         return new AspectSourceValue(aspect, source, flux);
     }
 
     private static VisCondenserConfig decodeCondenserConfig(JsonObject obj) {
         int sourcePerVis = obj.has("source_per_vis") ? Math.max(10, obj.get("source_per_vis").getAsInt()) : 100;
-        int maxCvis = obj.has("max_centivis_per_second") ? Math.max(10, obj.get("max_centivis_per_second").getAsInt()) : 200;
+        int maxCvis = obj.has("max_centivis_per_second") ? Math.max(10, obj.get("max_centivis_per_second").getAsInt()) : VisCondenserConfig.DEFAULT.maxCentivisPerSecond();
         int jarRange = obj.has("jar_search_range") ? Math.max(1, Math.min(16, obj.get("jar_search_range").getAsInt())) : 6;
         int wbRange = obj.has("workbench_range") ? Math.max(1, Math.min(16, obj.get("workbench_range").getAsInt())) : 8;
         return new VisCondenserConfig(sourcePerVis, maxCvis, jarRange, wbRange);
@@ -172,20 +182,50 @@ public final class ATDataTables {
     private static ArsFocusPricing decodeFocusPricing(JsonObject obj) {
         double visPerMana = obj.has("vis_per_mana") ? Math.max(0.005, obj.get("vis_per_mana").getAsDouble()) : 0.04;
         float minVis = obj.has("min_vis_cost") ? Math.max(0.1f, obj.get("min_vis_cost").getAsFloat()) : 1.0f;
+        float minSiphon = obj.has("min_siphon_vis") ? Math.max(0.0f, obj.get("min_siphon_vis").getAsFloat()) : 1.0f;
         int t1 = obj.has("tier1_max_glyphs") ? Math.max(1, obj.get("tier1_max_glyphs").getAsInt()) : 6;
         int t2 = obj.has("tier2_max_glyphs") ? Math.max(t1, obj.get("tier2_max_glyphs").getAsInt()) : 8;
         int t3 = obj.has("tier3_max_glyphs") ? Math.max(t2, obj.get("tier3_max_glyphs").getAsInt()) : 10;
         float wrapMult = obj.has("wrapped_cost_multiplier") ? Math.max(1.0f, obj.get("wrapped_cost_multiplier").getAsFloat()) : 1.25f;
-        return new ArsFocusPricing(visPerMana, minVis, t1, t2, t3, wrapMult);
+        Map<ResourceLocation, DeliveryHits> hits = new HashMap<>(defaultDeliveryHits());
+        if (obj.has("delivery_hits")) {
+            for (var entry : obj.getAsJsonObject("delivery_hits").entrySet()) {
+                JsonObject o = entry.getValue().getAsJsonObject();
+                hits.put(ResourceLocation.parse(entry.getKey()), new DeliveryHits(
+                        o.has("base") ? Math.max(0.0f, o.get("base").getAsFloat()) : 0.0f,
+                        o.has("setting") ? o.get("setting").getAsString() : "",
+                        o.has("per_setting") ? Math.max(0.0f, o.get("per_setting").getAsFloat()) : 0.0f));
+            }
+        }
+        return new ArsFocusPricing(visPerMana, minVis, minSiphon, t1, t2, t3, wrapMult, Map.copyOf(hits));
+    }
+
+    /** Built-in counts, matching {@code delivery_hits} in the shipped ars_focus_pricing file. */
+    private static Map<ResourceLocation, DeliveryHits> defaultDeliveryHits() {
+        Map<ResourceLocation, DeliveryHits> map = new HashMap<>();
+        map.put(ResourceLocation.parse("thaumaturge:fan"), new DeliveryHits(0, "count", 1));
+        map.put(ResourceLocation.parse("thaumaturge:scatter"), new DeliveryHits(0, "forks", 1));
+        map.put(ResourceLocation.parse("thaumaturge:pierce"), new DeliveryHits(1, "level", 1));
+        map.put(ResourceLocation.parse("thaumaturge:chain"), new DeliveryHits(1, "jumps", 1));
+        map.put(ResourceLocation.parse("thaumaturge:spray"), new DeliveryHits(3, "", 0));
+        map.put(ResourceLocation.parse("thaumaturge:lob"), new DeliveryHits(3, "", 0));
+        map.put(ResourceLocation.parse("thaumaturge:aura"), new DeliveryHits(4, "", 0));
+        map.put(ResourceLocation.parse("thaumaturge:cloud"), new DeliveryHits(0, "duration", 0.5f));
+        map.put(ResourceLocation.parse("thaumaturge:wall"), new DeliveryHits(0, "duration", 1));
+        map.put(ResourceLocation.parse("thaumaturge:sprite"), new DeliveryHits(0, "duration", 0.67f));
+        map.put(ResourceLocation.parse("thaumaturge:spellbat"), new DeliveryHits(5, "", 0));
+        map.put(ResourceLocation.parse("thaumaturge:plan"), new DeliveryHits(9, "", 0));
+        return map;
     }
 
     private static InfuseAspectEffect decodeInfuseAspect(JsonObject obj) {
         ResourceLocation aspect = ResourceLocation.parse(obj.get("aspect").getAsString());
         ResourceLocation effect = obj.has("effect") ? ResourceLocation.parse(obj.get("effect").getAsString()) : null;
-        int dur = obj.has("duration_ticks") ? Math.max(20, obj.get("duration_ticks").getAsInt()) : 200;
+        int dur = obj.has("duration_ticks") ? Math.max(1, obj.get("duration_ticks").getAsInt()) : 200;
         int amp = obj.has("amplifier") ? Math.max(0, obj.get("amplifier").getAsInt()) : 0;
         int fire = obj.has("ignite_seconds") ? Math.max(0, obj.get("ignite_seconds").getAsInt()) : 0;
-        return new InfuseAspectEffect(aspect, effect, dur, amp, fire);
+        int max = obj.has("max_amplifier") ? Math.max(0, obj.get("max_amplifier").getAsInt()) : 4;
+        return new InfuseAspectEffect(aspect, effect, dur, amp, fire, max);
     }
 
     /** Built-in Infuse Aspect table, matching the JSON files in data/ars_thaumaturgia/ars_thaumaturgia/infuse_aspect. */
@@ -198,35 +238,51 @@ public final class ATDataTables {
             o.addProperty("duration_ticks", Integer.parseInt(row[2]));
             o.addProperty("amplifier", Integer.parseInt(row[3]));
             if (!row[4].equals("0")) o.addProperty("ignite_seconds", Integer.parseInt(row[4]));
+            if (!row[5].equals("4")) o.addProperty("max_amplifier", Integer.parseInt(row[5]));
             map.put(ResourceLocation.parse("thaumaturge:" + row[0]), o);
         }
         return map;
     }
 
-    /** aspect, mob effect, ticks, amplifier, seconds of fire. */
+    /** aspect, mob effect, ticks, amplifier, seconds of fire, highest amplifier Amplify can reach. */
     public static final String[][] INFUSE_ASPECT_DEFAULTS = {
-            {"aer", "minecraft:speed", "200", "0", "0"},
-            {"ignis", "", "20", "0", "4"},
-            {"aqua", "minecraft:water_breathing", "400", "0", "0"},
-            {"terra", "minecraft:resistance", "200", "0", "0"},
-            {"ordo", "minecraft:absorption", "300", "0", "0"},
-            {"perditio", "minecraft:weakness", "160", "0", "0"},
-            {"victus", "minecraft:regeneration", "120", "0", "0"},
-            {"mortuus", "minecraft:wither", "100", "0", "0"},
-            {"lux", "minecraft:glowing", "300", "0", "0"},
-            {"tenebrae", "minecraft:blindness", "100", "0", "0"},
-            {"motus", "minecraft:jump_boost", "200", "0", "0"},
-            {"gelum", "minecraft:slowness", "120", "1", "0"},
-            {"volatus", "minecraft:slow_falling", "200", "0", "0"},
-            {"potentia", "minecraft:strength", "160", "0", "0"},
-            {"sensus", "minecraft:night_vision", "400", "0", "0"},
-            {"vacuos", "minecraft:hunger", "200", "0", "0"},
-            {"alienis", "minecraft:levitation", "40", "0", "0"},
-            {"vitium", "minecraft:nausea", "160", "0", "0"},
-            {"spiritus", "minecraft:invisibility", "200", "0", "0"},
-            {"metallum", "minecraft:haste", "200", "0", "0"},
-            {"bestia", "minecraft:strength", "100", "0", "0"},
-            {"herba", "minecraft:saturation", "20", "0", "0"},
+            {"aer", "minecraft:speed", "200", "0", "0", "1"},
+            {"ignis", "", "20", "0", "4", "4"},
+            {"aqua", "minecraft:water_breathing", "400", "0", "0", "1"},
+            {"terra", "minecraft:resistance", "200", "0", "0", "1"},
+            {"ordo", "minecraft:absorption", "300", "0", "0", "1"},
+            {"perditio", "minecraft:weakness", "160", "0", "0", "1"},
+            {"victus", "minecraft:regeneration", "120", "0", "0", "1"},
+            {"mortuus", "minecraft:wither", "100", "0", "0", "1"},
+            {"lux", "minecraft:glowing", "300", "0", "0", "1"},
+            {"tenebrae", "minecraft:blindness", "100", "0", "0", "1"},
+            {"motus", "minecraft:jump_boost", "200", "0", "0", "1"},
+            {"gelum", "minecraft:slowness", "120", "1", "0", "2"},
+            {"volatus", "minecraft:slow_falling", "200", "0", "0", "1"},
+            {"potentia", "minecraft:strength", "160", "0", "0", "1"},
+            {"sensus", "minecraft:night_vision", "400", "0", "0", "1"},
+            {"vacuos", "minecraft:hunger", "200", "0", "0", "1"},
+            {"alienis", "minecraft:levitation", "40", "0", "0", "1"},
+            {"vitium", "minecraft:nausea", "160", "0", "0", "1"},
+            {"spiritus", "minecraft:invisibility", "200", "0", "0", "1"},
+            {"metallum", "minecraft:haste", "200", "0", "0", "1"},
+            {"bestia", "minecraft:strength", "100", "0", "0", "1"},
+            {"herba", "minecraft:saturation", "3", "0", "0", "0"},
+            {"exanimis", "minecraft:weakness", "160", "0", "0", "1"},
+            {"humanus", "minecraft:regeneration", "100", "0", "0", "1"},
+            {"praecantatio", "ars_nouveau:spell_damage", "200", "0", "0", "1"},
+            {"auram", "ars_nouveau:spell_damage", "200", "0", "0", "1"},
+            {"vinculum", "minecraft:slowness", "160", "0", "0", "1"},
+            {"instrumentum", "minecraft:haste", "200", "0", "0", "1"},
+            {"machina", "minecraft:haste", "200", "0", "0", "1"},
+            {"fabrico", "minecraft:haste", "200", "0", "0", "1"},
+            {"alkimia", "minecraft:fire_resistance", "200", "0", "0", "0"},
+            {"aversio", "minecraft:strength", "100", "0", "0", "1"},
+            {"cognitio", "minecraft:luck", "300", "0", "0", "1"},
+            {"desiderium", "minecraft:luck", "300", "0", "0", "1"},
+            {"permutatio", "minecraft:speed", "160", "0", "0", "1"},
+            {"praemunio", "minecraft:absorption", "200", "0", "0", "1"},
+            {"vitreus", "minecraft:night_vision", "300", "0", "0", "0"},
     };
 
     public static InfuseAspectEffect infuseEffect(ResourceLocation aspectId) {
@@ -242,19 +298,46 @@ public final class ATDataTables {
         return new PrismAspectEffect(aspect, effect, dur, amp, dmg);
     }
 
+    /** Built-in values, matching the JSON files shipped in data/ars_thaumaturgia/ars_thaumaturgia/aspect_source_values. */
     private static Map<ResourceLocation, JsonObject> defaultAspectValues() {
         Map<ResourceLocation, JsonObject> map = new HashMap<>();
-        putAspect(map, "thaumaturge:aer", 30, 0.0f);
-        putAspect(map, "thaumaturge:terra", 30, 0.0f);
-        putAspect(map, "thaumaturge:ignis", 35, 0.0f);
-        putAspect(map, "thaumaturge:aqua", 30, 0.0f);
-        putAspect(map, "thaumaturge:ordo", 35, 0.0f);
-        putAspect(map, "thaumaturge:perditio", 35, 0.05f);
-        putAspect(map, "thaumaturge:praecantatio", 160, 0.0f);
-        putAspect(map, "thaumaturge:potentia", 140, 0.0f);
-        putAspect(map, "thaumaturge:auram", 180, 0.0f);
-        putAspect(map, "thaumaturge:alkimia", 130, 0.0f);
-        putAspect(map, "thaumaturge:vitium", 280, 0.35f);
+        putAspect(map, "thaumaturge:aer", 6, 0.0f);
+        putAspect(map, "thaumaturge:terra", 6, 0.0f);
+        putAspect(map, "thaumaturge:ignis", 7, 0.0f);
+        putAspect(map, "thaumaturge:aqua", 6, 0.0f);
+        putAspect(map, "thaumaturge:ordo", 7, 0.0f);
+        putAspect(map, "thaumaturge:perditio", 7, 0.05f);
+        putAspect(map, "thaumaturge:praecantatio", 26, 0.0f);
+        putAspect(map, "thaumaturge:potentia", 22, 0.0f);
+        putAspect(map, "thaumaturge:auram", 29, 0.0f);
+        putAspect(map, "thaumaturge:alkimia", 21, 0.0f);
+        putAspect(map, "thaumaturge:vitium", 4, 0.1f);
+        putAspect(map, "thaumaturge:alienis", 28, 0.12f);
+        putAspect(map, "thaumaturge:aversio", 13, 0.0f);
+        putAspect(map, "thaumaturge:bestia", 10, 0.0f);
+        putAspect(map, "thaumaturge:cognitio", 18, 0.0f);
+        putAspect(map, "thaumaturge:desiderium", 18, 0.0f);
+        putAspect(map, "thaumaturge:exanimis", 15, 0.08f);
+        putAspect(map, "thaumaturge:fabrico", 12, 0.0f);
+        putAspect(map, "thaumaturge:gelum", 10, 0.0f);
+        putAspect(map, "thaumaturge:herba", 10, 0.0f);
+        putAspect(map, "thaumaturge:humanus", 14, 0.0f);
+        putAspect(map, "thaumaturge:instrumentum", 10, 0.0f);
+        putAspect(map, "thaumaturge:lux", 15, 0.0f);
+        putAspect(map, "thaumaturge:machina", 14, 0.0f);
+        putAspect(map, "thaumaturge:metallum", 10, 0.0f);
+        putAspect(map, "thaumaturge:mortuus", 12, 0.05f);
+        putAspect(map, "thaumaturge:motus", 10, 0.0f);
+        putAspect(map, "thaumaturge:permutatio", 14, 0.0f);
+        putAspect(map, "thaumaturge:praemunio", 14, 0.0f);
+        putAspect(map, "thaumaturge:sensus", 11, 0.0f);
+        putAspect(map, "thaumaturge:spiritus", 16, 0.0f);
+        putAspect(map, "thaumaturge:tenebrae", 14, 0.05f);
+        putAspect(map, "thaumaturge:vacuos", 9, 0.0f);
+        putAspect(map, "thaumaturge:victus", 13, 0.0f);
+        putAspect(map, "thaumaturge:vinculum", 12, 0.0f);
+        putAspect(map, "thaumaturge:vitreus", 11, 0.0f);
+        putAspect(map, "thaumaturge:volatus", 13, 0.0f);
         return map;
     }
 
@@ -269,7 +352,7 @@ public final class ATDataTables {
     private static Map<ResourceLocation, JsonObject> defaultCondenserConfig() {
         JsonObject o = new JsonObject();
         o.addProperty("source_per_vis", 100);
-        o.addProperty("max_centivis_per_second", 200);
+        o.addProperty("max_centivis_per_second", 1200);
         o.addProperty("jar_search_range", 6);
         o.addProperty("workbench_range", 8);
         return Map.of(ArsThaumaturgia.id("defaults"), o);
@@ -279,6 +362,7 @@ public final class ATDataTables {
         JsonObject o = new JsonObject();
         o.addProperty("vis_per_mana", 0.04);
         o.addProperty("min_vis_cost", 1.0);
+        o.addProperty("min_siphon_vis", 1.0);
         o.addProperty("tier1_max_glyphs", 6);
         o.addProperty("tier2_max_glyphs", 8);
         o.addProperty("tier3_max_glyphs", 10);
@@ -311,7 +395,7 @@ public final class ATDataTables {
 
     public static AspectSourceValue aspectValue(ResourceLocation aspectId) {
         AspectSourceValue val = ASPECT_SOURCE_VALUES.get(aspectId);
-        return val != null ? val : new AspectSourceValue(aspectId, 45, 0.0f);
+        return val != null ? val : new AspectSourceValue(aspectId, 7, 0.0f);
     }
 
     public static VisCondenserConfig condenserConfig() {

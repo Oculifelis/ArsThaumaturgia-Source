@@ -13,7 +13,8 @@ public final class SourcebloomNodes {
     private SourcebloomNodes() {}
 
     public static boolean near(ServerLevel level, BlockPos pos) {
-        int r = Math.max(1, ATCrossoverTables.i("sourcebloom", "radius", 8));
+        if (!com.arsthaumaturgia.compat.OptionalCompat.active(com.arsthaumaturgia.compat.OptionalCompat.BASES)) return false;
+        int r = ATCrossoverTables.i("sourcebloom", "radius", 8);
         long r2 = (long) r * r;
         int cx0 = (pos.getX() - r) >> 4, cx1 = (pos.getX() + r) >> 4;
         int cz0 = (pos.getZ() - r) >> 4, cz1 = (pos.getZ() + r) >> 4;

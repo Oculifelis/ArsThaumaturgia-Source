@@ -1,0 +1,7 @@
+{
+  "aspect": "thaumaturge:praecantatio",
+  "effect": "ars_nouveau:spell_damage",
+  "duration_ticks": 200,
+  "amplifier": 0,
+  "max_amplifier": 1
+}

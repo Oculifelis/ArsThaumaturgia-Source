@@ -2,5 +2,7 @@
   "vis_discount": 0.1,
   "mana_regen_bonus": 0.15,
   "vis_refund": 0.5,
-  "mana_refund": 10
+  "vis_per_mana": 0.001,
+  "mana_refund": 10,
+  "mana_per_vis": 5.0
 }

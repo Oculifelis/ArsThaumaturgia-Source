@@ -30,6 +30,10 @@ final class CrossoverSelfTest {
 
         // Candles around a brazier: 4 candles at 5% each take 20% off and add 4 to the range.
         for (int i = 0; i < 4; i++) level.setBlock(base.offset(i - 2, 0, 2), Blocks.CANDLE.defaultBlockState(), Block.UPDATE_CLIENTS);
+        if (ArsBlockHooks.count(level, base, ArsBlockHooks.RITUAL_CANDLES, 3, 0) != 0)
+            failures.add("Zero candle limit still counted a candle");
+        if (com.arsthaumaturgia.infusion.InfusionSource.chunk(Integer.MAX_VALUE, 2000) != 1000)
+            failures.add("Large infusion cost overflowed");
         if (ArsBlockHooks.ritualCost(level, base, 1000) != 800) failures.add("ritual candle cost " + ArsBlockHooks.ritualCost(level, base, 1000));
         if (ArsBlockHooks.ritualRange(level, base, 6) != 10) failures.add("ritual candle range " + ArsBlockHooks.ritualRange(level, base, 6));
 
@@ -79,8 +83,20 @@ final class CrossoverSelfTest {
                     new ItemStack(BuiltInRegistries.ITEM.get(ResourceLocation.parse("taintedmagic:fluxed_shard")), 2));
             level.addFreshEntity(shard);
             link.eatItems(level, 4);
-            if (link.getSource() != 300) failures.add("umbral sourcelink ate shards for " + link.getSource());
+            if (link.getSource() != 8) failures.add("umbral sourcelink ate shards for " + link.getSource());
             if (shard.isAlive()) failures.add("umbral sourcelink left the shards");
+            link.setSource(link.getMaxSource() - 4);
+            ItemEntity expensive = new ItemEntity(level, pos.getX() + 0.5, pos.getY() + 1.2, pos.getZ() + 0.5,
+                    new ItemStack(BuiltInRegistries.ITEM.get(ResourceLocation.parse("taintedmagic:warped_shard"))));
+            ItemEntity cheap = new ItemEntity(level, pos.getX() + 0.5, pos.getY() + 1.2, pos.getZ() + 0.5,
+                    new ItemStack(BuiltInRegistries.ITEM.get(ResourceLocation.parse("taintedmagic:fluxed_shard")), 2));
+            level.addFreshEntity(expensive);
+            level.addFreshEntity(cheap);
+            link.eatItems(level, 4);
+            if (!expensive.isAlive() || !cheap.isAlive() || cheap.getItem().getCount() != 1 || link.getSource() != link.getMaxSource())
+                failures.add("Umbral Sourcelink did not consume exactly one fitting shard");
+            expensive.discard();
+            cheap.discard();
             if (!recipe(level, "arcane_workbench/umbral_sourcelink")) failures.add("missing umbral sourcelink recipe");
             if (!recipe(level, "apparatus/shadowmetal_spell_katana")) failures.add("missing spell katana recipe");
             if (!new ItemStack(com.arsthaumaturgia.compat.tainted.TaintedCompat.SPELL_KATANA.get()).is(SpellboundGear.TAG)) {

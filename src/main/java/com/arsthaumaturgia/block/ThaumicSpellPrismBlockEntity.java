@@ -28,7 +28,10 @@ import org.jetbrains.annotations.Nullable;
 public class ThaumicSpellPrismBlockEntity extends BlockEntity implements IEssentiaTransport {
     public static final String PROJ_ASPECT_TAG = "ars_thaumaturgia_prism_aspect";
     public static final int MAX_ESSENTIA = 16;
-    private static final int SUCTION = 48;
+    /** Strong enough to pull through a tube from a labelled jar, which holds on to its essentia below 64. */
+    private static final int SUCTION = 128;
+    /** Blocks per tick a prism may speed a spell up to. */
+    private static final double MAX_ACCELERATED_SPEED = 4.0;
 
     private @Nullable Holder<IAspect> storedAspect = null;
     private int storedAmount = 0;
@@ -64,8 +67,10 @@ public class ThaumicSpellPrismBlockEntity extends BlockEntity implements IEssent
 
         projectile.getPersistentData().putString(PROJ_ASPECT_TAG, aspectId.toString());
         if ("accelerate".equals(effect.effect())) {
-            projectile.setDeltaMovement(projectile.getDeltaMovement().scale(1.6));
-            projectile.expireTime += 40;
+            double speed = projectile.getDeltaMovement().length();
+            if (speed > 0 && speed < MAX_ACCELERATED_SPEED) {
+                projectile.setDeltaMovement(projectile.getDeltaMovement().scale(Math.min(1.6, MAX_ACCELERATED_SPEED / speed)));
+            }
         }
 
         ATFx.spawnBurst(level, worldPosition, color, ATFx.BRASS_GOLD, 10);
@@ -82,6 +87,7 @@ public class ThaumicSpellPrismBlockEntity extends BlockEntity implements IEssent
     private void pullAdjacentEssentia(ServerLevel level) {
         for (Direction dir : Direction.values()) {
             BlockPos neighbor = worldPosition.relative(dir);
+            if (!level.isLoaded(neighbor)) continue;
             IEssentiaTransport transport = level.getCapability(EssentiaCapabilities.TRANSPORT, neighbor, dir.getOpposite());
             if (transport == null || !transport.canOutputTo(dir.getOpposite())) continue;
             if (transport.getMinimumSuction() > SUCTION) continue;
@@ -107,7 +113,7 @@ public class ThaumicSpellPrismBlockEntity extends BlockEntity implements IEssent
 
     @Override
     public int addEssentia(Holder<IAspect> type, int count, Direction side) {
-        if (count <= 0 || storedAmount >= MAX_ESSENTIA) return 0;
+        if (type == null || count <= 0 || storedAmount >= MAX_ESSENTIA) return 0;
         if (storedAspect != null && !storedAspect.equals(type)) return 0;
         ResourceLocation rl = type.unwrapKey().map(ResourceKey::location).orElse(null);
         if (rl == null || ATDataTables.prismEffect(rl) == null) return 0;
@@ -178,7 +184,7 @@ public class ThaumicSpellPrismBlockEntity extends BlockEntity implements IEssent
     @Override
     protected void loadAdditional(CompoundTag tag, HolderLookup.Provider registries) {
         super.loadAdditional(tag, registries);
-        storedAmount = tag.getInt("Amount");
+        storedAmount = Math.clamp(tag.getInt("Amount"), 0, MAX_ESSENTIA);
         storedAspect = null;
         if (tag.contains("Aspect") && storedAmount > 0) {
             ResourceLocation rl = ResourceLocation.tryParse(tag.getString("Aspect"));

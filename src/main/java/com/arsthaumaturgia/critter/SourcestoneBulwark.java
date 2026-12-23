@@ -146,6 +146,12 @@ public class SourcestoneBulwark extends PathfinderMob {
     }
 
     @Override
+    protected void dropCustomDeathLoot(ServerLevel level, DamageSource source, boolean recentlyHit) {
+        super.dropCustomDeathLoot(level, source, recentlyHit);
+        spawnAtLocation(ATCritters.SOURCESTONE_BULWARK_ITEM.get());
+    }
+
+    @Override
     public void remove(RemovalReason reason) {
         if (!level().isClientSide) ArchwoodGolemEvents.removeWard(level(), getUUID());
         super.remove(reason);

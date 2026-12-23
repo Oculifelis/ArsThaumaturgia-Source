@@ -179,12 +179,13 @@ public final class ATCritters {
             () -> new ItemSealPlacer(ArsThaumaturgia.id("ritual"), new Item.Properties())));
     public static final DeferredHolder<SealType, SealType> RITUAL = SEALS.register("ritual",
             () -> SealType.builder(com.arsthaumaturgia.critter.RitualSealBehavior::new)
+                    .persistent(com.arsthaumaturgia.critter.RitualSealBehavior.CODEC, com.arsthaumaturgia.critter.RitualSealBehavior.class)
                     .filter(1, com.leclowndu93150.thaumaturge.api.golems.seals.SealFilterMode.PLAIN)
                     .area().placer(SEAL_RITUAL).build());
 
     public static final ResourceLocation MAGE_HAT_ID = ArsThaumaturgia.id("mage_hat");
     public static final ResourceLocation DRYGMY_MASK_ID = ArsThaumaturgia.id("drygmy_mask");
-    public static final GolemAccessory MAGE_HAT = new GolemAccessory(MAGE_HAT_ID, GolemAccessory.Group.HAT, 0, 1.25f, 1.0f, 1.5f, 0, false);
+    public static final GolemAccessory MAGE_HAT = new GolemAccessory(MAGE_HAT_ID, GolemAccessory.Group.HAT, 0, 1.25f, 1.0f, 1.0f, 0, false);
     public static final GolemAccessory DRYGMY_MASK = new GolemAccessory(DRYGMY_MASK_ID, GolemAccessory.Group.EYES, 0, 1.0f, 1.0f, 1.0f, 2, true);
     public static final DeferredItem<Item> GOLEM_MAGE_HAT = tab(ITEMS.register("golem_mage_hat", () -> new Item(new Item.Properties().stacksTo(16))));
     public static final DeferredItem<Item> GOLEM_DRYGMY_MASK = tab(ITEMS.register("golem_drygmy_mask", () -> new Item(new Item.Properties().stacksTo(16))));

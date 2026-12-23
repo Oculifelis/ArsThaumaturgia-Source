@@ -77,12 +77,12 @@ public class EffectPurifyAura extends AbstractEffect {
     public void addAugmentDescriptions(java.util.Map<AbstractAugment, String> map) {
         super.addAugmentDescriptions(map);
         map.put(AugmentAmplify.INSTANCE, "Increases the amount of Flux scrubbed per cast.");
-        map.put(AugmentExtract.INSTANCE, "Precipitates a Vitium Vis Crystal from scrubbed Flux.");
-        map.put(AugmentVisTapped.INSTANCE, "Draws local chunk Vis to halve Mana cost and boost scrubbing.");
+        map.put(AugmentExtract.INSTANCE, "Yields a Vitium Vis Crystal when the spell removes at least 1.5 Flux.");
+        map.put(AugmentVisTapped.INSTANCE, "Draws local chunk Vis to lower Mana cost and boost scrubbing.");
     }
 
     @Override
     public String getBookDescription() {
-        return "Scrubs Flux from the local chunk Aura. Augmenting with Extract crystallizes scrubbed Flux into a Vitium Vis Crystal.";
+        return "Scrubs Flux from the local chunk Aura. Extract yields a Vitium Vis Crystal after removing at least 1.5 Flux in one cast.";
     }
 }
