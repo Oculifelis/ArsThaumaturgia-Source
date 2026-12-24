@@ -1,0 +1,56 @@
+{
+  "category": "ars_thaumaturgia:ars_thaumaturgia",
+  "name": "research.ars_thaumaturgia.source_golem_seals.title",
+  "parents": [
+    "~ars_thaumaturgia:unlock_ars_thaumaturgia",
+    "thaumaturge:control_seals"
+  ],
+  "column": 2,
+  "row": 6,
+  "icons": [
+    "ars_thaumaturgia:seal_source_ferry"
+  ],
+  "stages": [
+    {
+      "text": "research.ars_thaumaturgia.source_golem_seals.stage_0",
+      "required_knowledge": [
+        {
+          "type": "theory",
+          "category": "thaumaturge:golemancy",
+          "amount": 1
+        },
+        {
+          "type": "theory",
+          "category": "thaumaturge:auromancy",
+          "amount": 1
+        }
+      ],
+      "required_research": [
+        "ars_thaumaturgia:milestone_ritual_brazier",
+        "ars_thaumaturgia:milestone_source_jar"
+      ]
+    },
+    {
+      "text": "research.ars_thaumaturgia.source_golem_seals.stage_1",
+      "recipes": [
+        "ars_thaumaturgia:crucible/seal_source_ferry",
+        "ars_thaumaturgia:crucible/seal_ritual"
+      ]
+    }
+  ],
+  "note_aspects": [
+    {
+      "aspect": "thaumaturge:machina",
+      "amount": 3
+    },
+    {
+      "aspect": "thaumaturge:cognitio",
+      "amount": 3
+    },
+    {
+      "aspect": "thaumaturge:auram",
+      "amount": 2
+    }
+  ],
+  "complexity": 2
+}

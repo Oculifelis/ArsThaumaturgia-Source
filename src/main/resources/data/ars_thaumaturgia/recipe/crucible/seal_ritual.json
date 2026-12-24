@@ -14,7 +14,7 @@
     "item": "thaumaturge:seal_blank"
   },
   "research": {
-    "entry": "ars_thaumaturgia:sourcewood_golems"
+    "entry": "ars_thaumaturgia:source_golem_seals"
   },
   "result": {
     "count": 1,

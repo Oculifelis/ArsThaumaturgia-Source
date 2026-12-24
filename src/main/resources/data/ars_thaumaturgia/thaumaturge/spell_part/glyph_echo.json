@@ -9,7 +9,7 @@
   "icon": "ars_thaumaturgia:textures/foci/glyph_echo.png",
   "max_per_spell": 1,
   "research": {
-    "entry": "ars_thaumaturgia:source_foci"
+    "entry": "ars_thaumaturgia:glyph_echo"
   },
   "vis": 0.5
 }

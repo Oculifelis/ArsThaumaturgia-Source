@@ -22,7 +22,7 @@ abstract class GlyphMixin {
     private void arsThaumaturgia$requireResearch(Level level, Player player, InteractionHand hand,
             CallbackInfoReturnable<InteractionResultHolder<ItemStack>> info) {
         if (!level.isClientSide() && !ATGlyphs.canLearn(player, spellPart.getRegistryName())) {
-            ATGlyphs.showResearchRequired(player);
+            ATGlyphs.showResearchRequired(player, spellPart.getRegistryName());
             info.setReturnValue(InteractionResultHolder.fail(player.getItemInHand(hand)));
         }
     }

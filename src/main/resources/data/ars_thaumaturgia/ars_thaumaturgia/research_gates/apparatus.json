@@ -1,0 +1,10 @@
+{
+  "ars_thaumaturgia:source_focus_adept": "ars_thaumaturgia:adept_source_focus",
+  "ars_thaumaturgia:wand_cap_source_gem": "ars_thaumaturgia:source_gem_cap",
+  "ars_thaumaturgia:ring_dual_resonance": "ars_thaumaturgia:thaumic_threads",
+  "ars_thaumaturgia:thread_aura_siphoning": "ars_thaumaturgia:thaumic_threads",
+  "ars_thaumaturgia:thread_revealing": "ars_thaumaturgia:thaumic_threads",
+  "ars_thaumaturgia:thread_runic_warding": "ars_thaumaturgia:warding_threads",
+  "ars_thaumaturgia:thread_warp_warding": "ars_thaumaturgia:warding_threads",
+  "ars_thaumaturgia:shadowmetal_spell_katana": "ars_thaumaturgia:shadowmetal_spell_katana"
+}

@@ -1,0 +1,16 @@
+{
+  "category": "ars_thaumaturgia:milestones",
+  "name": "research.ars_thaumaturgia.milestone_spell_prism.title",
+  "parents": [],
+  "column": 0,
+  "row": 4,
+  "icons": [
+    "ars_nouveau:spell_prism"
+  ],
+  "stages": [
+    {
+      "text": "research.ars_thaumaturgia.milestone_spell_prism.stage_0"
+    }
+  ],
+  "complexity": 1
+}

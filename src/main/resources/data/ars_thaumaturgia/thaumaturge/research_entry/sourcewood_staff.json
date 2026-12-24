@@ -1,0 +1,54 @@
+{
+  "category": "ars_thaumaturgia:ars_thaumaturgia",
+  "name": "research.ars_thaumaturgia.sourcewood_staff.title",
+  "parents": [
+    "ars_thaumaturgia:sourcewood_wand",
+    "thaumaturge:staves"
+  ],
+  "column": 4,
+  "row": -6,
+  "icons": [
+    "ars_thaumaturgia:staff_rod_sourcewood"
+  ],
+  "stages": [
+    {
+      "text": "research.ars_thaumaturgia.sourcewood_staff.stage_0",
+      "required_knowledge": [
+        {
+          "type": "theory",
+          "category": "thaumaturge:auromancy",
+          "amount": 1
+        },
+        {
+          "type": "theory",
+          "category": "thaumaturge:infusion",
+          "amount": 1
+        }
+      ],
+      "required_research": [
+        "ars_thaumaturgia:milestone_wilden_tribute"
+      ]
+    },
+    {
+      "text": "research.ars_thaumaturgia.sourcewood_staff.stage_1",
+      "recipes": [
+        "ars_thaumaturgia:infusion/staff_rod_sourcewood"
+      ]
+    }
+  ],
+  "note_aspects": [
+    {
+      "aspect": "thaumaturge:herba",
+      "amount": 5
+    },
+    {
+      "aspect": "thaumaturge:praecantatio",
+      "amount": 5
+    },
+    {
+      "aspect": "thaumaturge:potentia",
+      "amount": 5
+    }
+  ],
+  "complexity": 3
+}

@@ -243,11 +243,13 @@ final class FocusPartsSelfTest {
     private void unresearched() {
         var player = t.login("ATUnread");
         var golem = t.golemAt(base.north(3));
-        PlayerResearchAccess.of(player).forget(SourceFocusItem.RESEARCH_SOURCE_FOCI);
+        PlayerResearchAccess.of(player).forget(ArsThaumaturgia.id("source_foci"));
+        PlayerResearchAccess.of(player).forget(ArsThaumaturgia.id("archmage_source_focus"));
         t.check(!sneakBind(player, ATRegistry.SOURCE_FOCUS_NOVICE.get(), MethodTouch.INSTANCE, EffectHarm.INSTANCE), "a player without the research bound a Source Focus");
         var paid = cast(player, RealPathSelfTest.harmFocus(), 500, golem);
         t.check(paid.centivis == 0 && lost(golem) == 0, "a player without the research cast a traded focus for " + paid.centivis + " centivis and " + lost(golem) + " damage");
-        ResearchManager.complete(player, SourceFocusItem.RESEARCH_SOURCE_FOCI);
+        ResearchManager.complete(player, ArsThaumaturgia.id("source_foci"));
+        ResearchManager.complete(player, ArsThaumaturgia.id("archmage_source_focus"));
         paid = cast(player, RealPathSelfTest.harmFocus(), 500, golem);
         t.check(paid.centivis > 0 && lost(golem) > 0, "the same focus did not work once the research was done");
     }

@@ -1,0 +1,8 @@
+{
+  "background": "thaumaturge:textures/gui/gui_research_back_4_smooth.png",
+  "overlay_background": "thaumaturge:textures/gui/gui_research_back_over.png",
+  "icon": "ars_thaumaturgia:textures/gui/research/tab_ars_thaumaturgia.png",
+  "index": 13,
+  "required_research": "ars_thaumaturgia:milestones_never_shown",
+  "formula": []
+}

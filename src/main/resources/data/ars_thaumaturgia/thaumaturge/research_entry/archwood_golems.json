@@ -2,11 +2,11 @@
   "category": "ars_thaumaturgia:ars_thaumaturgia",
   "name": "research.ars_thaumaturgia.archwood_golems.title",
   "parents": [
-    "ars_thaumaturgia:sourcewood_golems"
+    "~ars_thaumaturgia:unlock_ars_thaumaturgia",
+    "thaumaturge:golem_combat_adv"
   ],
-  "column": 0,
-  "row": 8,
-  "meta": [],
+  "column": 4,
+  "row": 6,
   "icons": [
     "ars_nouveau:red_archwood_log"
   ],
@@ -15,10 +15,18 @@
       "text": "research.ars_thaumaturgia.archwood_golems.stage_0",
       "required_knowledge": [
         {
-          "type": "observation",
+          "type": "theory",
           "category": "thaumaturge:golemancy",
           "amount": 1
+        },
+        {
+          "type": "theory",
+          "category": "thaumaturge:auromancy",
+          "amount": 1
         }
+      ],
+      "required_research": [
+        "ars_thaumaturgia:milestone_mage_spell_book"
       ]
     },
     {

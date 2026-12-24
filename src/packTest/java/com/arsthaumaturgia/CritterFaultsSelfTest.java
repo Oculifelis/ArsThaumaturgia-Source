@@ -482,6 +482,7 @@ final class CritterFaultsSelfTest {
         put(jarB, TTBlocks.JAR_NORMAL.get().defaultBlockState());
         storage(jarA).insert(ordo(), 40, false);
         use(at.offset(-4, -1, 2), new ItemStack(ItemsRegistry.STARBUNCLE_CHARM.get()));
+        com.leclowndu93150.thaumaturge.content.research.ResearchManager.complete(player, ArsThaumaturgia.id("critter_helpers"));
         Starbuncle starby = starby();
         click(starby, new ItemStack(TTItems.PHIAL.get()));
         check(starby.dynamicBehavior instanceof EssentiaCourierBehavior, "The Phial did not make a courier");
@@ -583,7 +584,7 @@ final class CritterFaultsSelfTest {
 
         var focus = new ItemStack(com.arsthaumaturgia.registry.ATRegistry.SOURCE_FOCUS_NOVICE.get());
         com.arsthaumaturgia.registry.ATRegistry.SOURCE_FOCUS_NOVICE.get().bindSpell(focus, new Spell(MethodSelf.INSTANCE, EffectIgnite.INSTANCE), null);
-        com.leclowndu93150.thaumaturge.content.research.ResearchManager.complete(player, com.arsthaumaturgia.item.SourceFocusItem.RESEARCH_SOURCE_FOCI);
+        com.leclowndu93150.thaumaturge.content.research.ResearchManager.complete(player, ArsThaumaturgia.id("source_foci"));
         var wand = new ItemStack(TTItems.WAND.get());
         TTItems.WAND.get().socketFocus(wand, focus);
         var primals = TTAspects.PRIMALS;

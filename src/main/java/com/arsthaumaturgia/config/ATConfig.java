@@ -78,7 +78,7 @@ public final class ATConfig {
 
         b.push("progression");
         REQUIRE_RESEARCH_GATING = b
-                .comment("When true, addon glyphs, Source Foci, crossover apparatus recipes, wisp binding, and thaumic mob jar placement require matching Thaumonomicon research.")
+                .comment("When true, addon glyphs, Source Foci, crossover apparatus recipes, crossover rituals started by hand, wisp binding, Starbuncle couriers, and thaumic mob jar placement require matching Thaumonomicon research.")
                 .define("requireResearchGating", true);
         b.pop();
 

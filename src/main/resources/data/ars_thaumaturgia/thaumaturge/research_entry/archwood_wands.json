@@ -2,23 +2,35 @@
   "category": "ars_thaumaturgia:ars_thaumaturgia",
   "name": "research.ars_thaumaturgia.archwood_wands.title",
   "parents": [
-    "ars_thaumaturgia:source_foci"
+    "~ars_thaumaturgia:unlock_ars_thaumaturgia",
+    "thaumaturge:rod_greatwood",
+    "thaumaturge:rod_blaze",
+    "thaumaturge:rod_ice",
+    "thaumaturge:rod_obsidian",
+    "thaumaturge:rod_reed"
   ],
-  "column": -2,
+  "column": 4,
   "row": -2,
-  "meta": [],
   "icons": [
-    "ars_thaumaturgia:wand_rod_sourcewood"
+    "ars_thaumaturgia:wand_rod_blazing_archwood"
   ],
   "stages": [
     {
       "text": "research.ars_thaumaturgia.archwood_wands.stage_0",
       "required_knowledge": [
         {
-          "type": "observation",
-          "category": "thaumaturge:basics",
+          "type": "theory",
+          "category": "thaumaturge:auromancy",
+          "amount": 1
+        },
+        {
+          "type": "theory",
+          "category": "thaumaturge:infusion",
           "amount": 1
         }
+      ],
+      "required_research": [
+        "ars_thaumaturgia:milestone_enchanting_apparatus"
       ]
     },
     {
@@ -27,11 +39,7 @@
         "ars_thaumaturgia:arcane_workbench/wand_rod_blazing_archwood",
         "ars_thaumaturgia:arcane_workbench/wand_rod_cascading_archwood",
         "ars_thaumaturgia:arcane_workbench/wand_rod_flourishing_archwood",
-        "ars_thaumaturgia:arcane_workbench/wand_rod_vexing_archwood",
-        "ars_thaumaturgia:infusion/wand_rod_sourcewood",
-        "ars_thaumaturgia:infusion/staff_rod_sourcewood",
-        "ars_thaumaturgia:arcane_workbench/wand_cap_source_gem_inert",
-        "ars_thaumaturgia:arcane_workbench/source_gem_casting_bracelet"
+        "ars_thaumaturgia:arcane_workbench/wand_rod_vexing_archwood"
       ]
     }
   ],

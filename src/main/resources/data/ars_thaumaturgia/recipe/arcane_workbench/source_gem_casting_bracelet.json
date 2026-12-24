@@ -7,6 +7,10 @@
     {
       "type": "ars_thaumaturgia:feature",
       "feature": "compat_thaumaturgicbases"
+    },
+    {
+      "type": "neoforge:item_exists",
+      "item": "thaumaturgicbases:casting_bracelet"
     }
   ],
   "type": "thaumaturge:arcane_workbench_shaped",
@@ -53,7 +57,7 @@
     "N N"
   ],
   "research": {
-    "entry": "ars_thaumaturgia:archwood_wands"
+    "entry": "ars_thaumaturgia:source_gem_bracelet"
   },
   "result": {
     "id": "ars_thaumaturgia:source_gem_casting_bracelet",

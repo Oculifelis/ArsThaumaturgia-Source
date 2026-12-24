@@ -1,0 +1,51 @@
+{
+  "category": "ars_thaumaturgia:ars_thaumaturgia",
+  "name": "research.ars_thaumaturgia.woven_focus_effects.title",
+  "parents": [
+    "ars_thaumaturgia:source_foci",
+    "thaumaturge:focus_bolt"
+  ],
+  "column": -2,
+  "row": -4,
+  "icons": [
+    "thaumaturge:focus_2"
+  ],
+  "stages": [
+    {
+      "text": "research.ars_thaumaturgia.woven_focus_effects.stage_0",
+      "required_knowledge": [
+        {
+          "type": "theory",
+          "category": "thaumaturge:auromancy",
+          "amount": 1
+        },
+        {
+          "type": "theory",
+          "category": "thaumaturge:auromancy",
+          "amount": 1
+        }
+      ],
+      "required_research": [
+        "ars_thaumaturgia:milestone_mage_spell_book"
+      ]
+    },
+    {
+      "text": "research.ars_thaumaturgia.woven_focus_effects.stage_1"
+    }
+  ],
+  "note_aspects": [
+    {
+      "aspect": "thaumaturge:praecantatio",
+      "amount": 4
+    },
+    {
+      "aspect": "thaumaturge:auram",
+      "amount": 3
+    },
+    {
+      "aspect": "thaumaturge:vinculum",
+      "amount": 2
+    }
+  ],
+  "complexity": 2
+}

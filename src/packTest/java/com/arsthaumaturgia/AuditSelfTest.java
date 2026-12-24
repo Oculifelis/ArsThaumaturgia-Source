@@ -2,7 +2,6 @@ package com.arsthaumaturgia;
 
 import com.arsthaumaturgia.block.SourceStabilizerPylonBlockEntity;
 import com.arsthaumaturgia.config.ATConfig;
-import com.arsthaumaturgia.item.SourceFocusItem;
 import com.arsthaumaturgia.registry.ATRegistry;
 import com.arsthaumaturgia.spell.ArsSpellBridgeBehavior;
 import com.hollingsworth.arsnouveau.api.spell.Spell;
@@ -16,8 +15,6 @@ import com.hollingsworth.arsnouveau.common.spell.method.MethodSelf;
 import com.hollingsworth.arsnouveau.setup.registry.BlockRegistry;
 import com.hollingsworth.arsnouveau.setup.registry.CapabilityRegistry;
 import com.hollingsworth.arsnouveau.setup.registry.DataComponentRegistry;
-import com.leclowndu93150.thaumaturge.api.research.IResearchEntry;
-import com.leclowndu93150.thaumaturge.api.research.pool.AspectPoolAccess;
 import com.leclowndu93150.thaumaturge.api.aspect.TTAspects;
 import com.leclowndu93150.thaumaturge.api.spell.CastStyle;
 import com.leclowndu93150.thaumaturge.api.spell.SpellNode;
@@ -65,6 +62,8 @@ final class AuditSelfTest {
     }
 
     private static void testManaChannel(ServerLevel level, ServerPlayer player, List<String> failures) {
+        ResearchManager.complete(player, ArsThaumaturgia.id("archmage_source_focus"));
+        ResearchManager.complete(player, ArsThaumaturgia.id("woven_focus_effects"));
         var focus = new ItemStack(ATRegistry.SOURCE_FOCUS_ARCHMAGE.get());
         var channel = ResourceKey.create(SpellPart.REGISTRY_KEY, ArsThaumaturgia.id("mana_channel"));
         var ray = ResourceKey.create(SpellPart.REGISTRY_KEY, ArsThaumaturgia.id("prism_ray"));
@@ -128,7 +127,8 @@ final class AuditSelfTest {
 
         var wandUser = FakePlayerFactory.get(level, new GameProfile(UUID.randomUUID(), "ATFocusCast"));
         wandUser.setPos(player.position());
-        ResearchManager.complete(wandUser, SourceFocusItem.RESEARCH_SOURCE_FOCI);
+        ResearchManager.complete(wandUser, ArsThaumaturgia.id("source_foci"));
+        ResearchManager.complete(wandUser, ArsThaumaturgia.id("adept_source_focus"));
         var wand = new ItemStack(TTItems.WAND.get());
         var wandItem = TTItems.WAND.get();
         wandItem.socketFocus(wand, ignis);
@@ -142,12 +142,11 @@ final class AuditSelfTest {
     }
 
     private static void testProgression(ServerLevel level, ServerPlayer player, List<String> failures) {
-        var registry = level.registryAccess().registryOrThrow(IResearchEntry.REGISTRY_KEY);
         var unlock = ArsThaumaturgia.id("unlock_ars_thaumaturgia");
         var jars = ArsThaumaturgia.id("critter_jars");
         ResearchManager.complete(player, unlock);
-        if (!ResearchManager.unlockRequested(player, jars) || ResearchManager.advanceStage(player, jars)) {
-            failures.add("Thaumic Critter Jars should require an observation before completion");
+        if (ResearchManager.unlockRequested(player, jars) || ResearchManager.advanceStage(player, jars)) {
+            failures.add("Thaumic Critter Jars should need progress in both mods before completion");
         }
 
         var jar = new ItemStack(BlockRegistry.MOB_JAR.get().asItem());
@@ -166,11 +165,8 @@ final class AuditSelfTest {
         if (blockItem.place(context).consumesAction() || jar.getCount() != 1) {
             failures.add("Unresearched player could place a filled Thaumic Mob Jar");
         }
-        for (var aspect : registry.get(jars).noteAspects().entries()) {
-            AspectPoolAccess.grant(player, aspect.aspect(), aspect.amount());
-        }
-        if (!ResearchManager.advanceStage(player, jars) || !blockItem.place(context).consumesAction()) {
-            failures.add("Thaumic Mob Jar could not be placed after completing the observation");
+        if (!ResearchManager.complete(player, jars) || !blockItem.place(context).consumesAction()) {
+            failures.add("Thaumic Mob Jar could not be placed after completing its chapter");
         }
         level.removeBlock(support.above(), false);
         level.removeBlock(support, false);
@@ -193,7 +189,7 @@ final class AuditSelfTest {
             }
         };
         apparatus.setLevel(level);
-        var foci = ArsThaumaturgia.id("source_foci");
+        var foci = ArsThaumaturgia.id("adept_source_focus");
         if (apparatus.craftingPossible(reagent, player)) failures.add("Locked Adept Focus apparatus recipe passed");
         ResearchManager.complete(player, foci);
         if (!apparatus.craftingPossible(reagent, player)) failures.add("Unlocked Adept Focus apparatus recipe failed");

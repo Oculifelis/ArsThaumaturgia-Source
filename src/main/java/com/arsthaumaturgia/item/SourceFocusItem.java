@@ -3,6 +3,7 @@ package com.arsthaumaturgia.item;
 import com.arsthaumaturgia.ArsThaumaturgia;
 import com.arsthaumaturgia.compat.ATResearchGate;
 import com.arsthaumaturgia.data.ATDataTables;
+import com.arsthaumaturgia.data.ATProgression;
 import com.arsthaumaturgia.fx.ATFx;
 import com.arsthaumaturgia.registry.ATRegistry;
 import com.arsthaumaturgia.spell.SourceFocusAffinity;
@@ -16,6 +17,7 @@ import com.leclowndu93150.thaumaturge.api.spell.SpellNode;
 import com.leclowndu93150.thaumaturge.api.spell.Spells;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
@@ -28,14 +30,13 @@ import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.world.level.Level;
 
 import java.util.List;
+import java.util.Optional;
 
 /**
  * Thaumaturge Wand Focus capable of binding and casting a custom Ars Nouveau Spell using Vis.
  * Registered in data/thaumaturge/data_maps/item/spell_focus.json across three tiers (Novice, Adept, Archmage).
  */
 public class SourceFocusItem extends Item implements IScribeable {
-    public static final ResourceLocation RESEARCH_SOURCE_FOCI = ArsThaumaturgia.id("source_foci");
-
     private final int focusTier;
 
     public SourceFocusItem(int focusTier, Properties properties) {
@@ -51,6 +52,11 @@ public class SourceFocusItem extends Item implements IScribeable {
         return ATDataTables.focusPricing().maxGlyphsForTier(focusTier);
     }
 
+    /** The chapter of this focus tier, when the player has not finished it. */
+    public static Optional<ResourceLocation> missingChapter(Player player, ItemStack focus) {
+        return ATResearchGate.missingChapter(player, ATProgression.FOCI, BuiltInRegistries.ITEM.getKey(focus.getItem()));
+    }
+
     /**
      * Binds an Ars Nouveau Spell onto this focus, stamping both the Ars Spell component
      * and the matching Thaumaturge SpellNode so any Thaumaturge Wand/Staff/Gauntlet can cast it.
@@ -59,8 +65,9 @@ public class SourceFocusItem extends Item implements IScribeable {
         if (arsSpell == null || arsSpell.isEmpty() || !arsSpell.isValid()) {
             return false;
         }
-        if (player != null && !ATResearchGate.hasCompletedResearch(player, RESEARCH_SOURCE_FOCI)) {
-            player.displayClientMessage(Component.translatable("message.ars_thaumaturgia.research_required").withStyle(ChatFormatting.RED), true);
+        var chapter = missingChapter(player, focusStack);
+        if (chapter.isPresent()) {
+            ATResearchGate.showRequired(player, chapter.get());
             return false;
         }
         int maxGlyphs = maxGlyphs();

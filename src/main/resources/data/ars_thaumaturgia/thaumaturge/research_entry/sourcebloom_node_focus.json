@@ -1,0 +1,72 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:mod_loaded",
+      "modid": "thaumaturgicbases"
+    },
+    {
+      "type": "ars_thaumaturgia:feature",
+      "feature": "compat_thaumaturgicbases"
+    },
+    {
+      "type": "neoforge:item_exists",
+      "item": "thaumaturgicbases:node_focus"
+    },
+    {
+      "type": "neoforge:item_exists",
+      "item": "thaumaturgicbases:node_manipulator"
+    }
+  ],
+  "category": "ars_thaumaturgia:ars_thaumaturgia",
+  "name": "research.ars_thaumaturgia.sourcebloom_node_focus.title",
+  "parents": [
+    "~ars_thaumaturgia:unlock_ars_thaumaturgia",
+    "thaumaturgicbases:node_foci"
+  ],
+  "column": -8,
+  "row": 2,
+  "icons": [
+    "thaumaturgicbases:node_focus"
+  ],
+  "stages": [
+    {
+      "text": "research.ars_thaumaturgia.sourcebloom_node_focus.stage_0",
+      "required_knowledge": [
+        {
+          "type": "theory",
+          "category": "thaumaturge:auromancy",
+          "amount": 1
+        },
+        {
+          "type": "theory",
+          "category": "thaumaturge:infusion",
+          "amount": 1
+        }
+      ],
+      "required_research": [
+        "ars_thaumaturgia:milestone_archmage_spell_book"
+      ]
+    },
+    {
+      "text": "research.ars_thaumaturgia.sourcebloom_node_focus.stage_1",
+      "recipes": [
+        "ars_thaumaturgia:infusion/node_focus_sourcebloom"
+      ]
+    }
+  ],
+  "note_aspects": [
+    {
+      "aspect": "thaumaturge:auram",
+      "amount": 5
+    },
+    {
+      "aspect": "thaumaturge:praecantatio",
+      "amount": 4
+    },
+    {
+      "aspect": "thaumaturge:herba",
+      "amount": 3
+    }
+  ],
+  "complexity": 3
+}

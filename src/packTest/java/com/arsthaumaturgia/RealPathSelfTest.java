@@ -486,6 +486,11 @@ final class RealPathSelfTest {
             var golem = t.golemAt(t.base.north(2));
             var beside = t.golemAt(t.base.north(2).east(1));
             AuraHelper.addVis(level, player.blockPosition(), 200);
+            // Thaumaturge turns Vis over a chunk's base into Flux at random, so give the chunks room for it.
+            for (var pos : new BlockPos[] {player.blockPosition(), golem.blockPosition()}) {
+                var aura = com.leclowndu93150.thaumaturge.content.aura.AuraManager.chunkAt(level, new net.minecraft.world.level.ChunkPos(pos));
+                aura.setBase((short) Math.max(aura.getBase(), aura.getVis() * 1.5F));
+            }
             var plain = new ItemStack(com.arsthaumaturgia.compat.tainted.TaintedCompat.SPELL_KATANA.get());
             var bound = plain.copy();
             bound.set(ATRegistry.BOUND_ARS_SPELL.get(), new Spell(MethodTouch.INSTANCE, EffectHarm.INSTANCE));

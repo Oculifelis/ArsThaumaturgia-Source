@@ -1,0 +1,58 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "ars_thaumaturgia:feature",
+      "feature": "glyphs"
+    }
+  ],
+  "category": "ars_thaumaturgia:ars_thaumaturgia",
+  "name": "research.ars_thaumaturgia.crossover_glyphs_2.title",
+  "parents": [
+    "ars_thaumaturgia:crossover_glyphs",
+    "thaumaturge:focus_elemental",
+    "thaumaturge:infusion"
+  ],
+  "column": -4,
+  "row": -4,
+  "icons": [
+    "ars_thaumaturgia:glyph_flux_lance"
+  ],
+  "stages": [
+    {
+      "text": "research.ars_thaumaturgia.crossover_glyphs_2.stage_0",
+      "required_knowledge": [
+        {
+          "type": "theory",
+          "category": "thaumaturge:auromancy",
+          "amount": 1
+        },
+        {
+          "type": "theory",
+          "category": "thaumaturge:infusion",
+          "amount": 1
+        }
+      ],
+      "required_research": [
+        "ars_thaumaturgia:milestone_mage_spell_book"
+      ]
+    },
+    {
+      "text": "research.ars_thaumaturgia.crossover_glyphs_2.stage_1"
+    }
+  ],
+  "note_aspects": [
+    {
+      "aspect": "thaumaturge:praecantatio",
+      "amount": 4
+    },
+    {
+      "aspect": "thaumaturge:cognitio",
+      "amount": 3
+    },
+    {
+      "aspect": "thaumaturge:auram",
+      "amount": 3
+    }
+  ],
+  "complexity": 2
+}

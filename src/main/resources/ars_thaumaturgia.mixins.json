@@ -17,6 +17,7 @@
     "MobJarResearchMixin",
     "NodeManipulatorMixin",
     "RevealingThreadMixin",
+    "RitualBrazierResearchMixin",
     "RitualCandleMixin",
     "SaplingBoostMixin",
     "ScribesTileMixin",

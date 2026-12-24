@@ -130,10 +130,13 @@ public final class ATEvents {
 
         // A focus can be traded after inscription, so enforce research when it is cast as well.
         if (!focus.isEmpty() && focus.has(ATRegistry.BOUND_ARS_SPELL.get())) {
-            if (caster instanceof Player player && !ATResearchGate.hasCompletedResearch(player, SourceFocusItem.RESEARCH_SOURCE_FOCI)) {
-                ATResearchGate.showRequired(player, SourceFocusItem.RESEARCH_SOURCE_FOCI);
-                event.setCanceled(true);
-                return;
+            if (caster instanceof Player player) {
+                var chapter = SourceFocusItem.missingChapter(player, focus);
+                if (chapter.isPresent()) {
+                    ATResearchGate.showRequired(player, chapter.get());
+                    event.setCanceled(true);
+                    return;
+                }
             }
             Spell arsSpell = focus.get(ATRegistry.BOUND_ARS_SPELL.get());
             ArsBridgeDesign design = ArsBridgeDesign.of(event.spell(), level.registryAccess());

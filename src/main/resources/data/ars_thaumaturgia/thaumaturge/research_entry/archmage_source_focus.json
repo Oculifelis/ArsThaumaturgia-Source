@@ -1,0 +1,61 @@
+{
+  "category": "ars_thaumaturgia:ars_thaumaturgia",
+  "name": "research.ars_thaumaturgia.archmage_source_focus.title",
+  "parents": [
+    "ars_thaumaturgia:adept_source_focus",
+    "thaumaturge:focus_greater"
+  ],
+  "column": 0,
+  "row": -6,
+  "meta": [
+    "spiky"
+  ],
+  "icons": [
+    "ars_thaumaturgia:source_focus_archmage"
+  ],
+  "stages": [
+    {
+      "text": "research.ars_thaumaturgia.archmage_source_focus.stage_0",
+      "required_knowledge": [
+        {
+          "type": "theory",
+          "category": "thaumaturge:auromancy",
+          "amount": 1
+        },
+        {
+          "type": "theory",
+          "category": "thaumaturge:infusion",
+          "amount": 1
+        }
+      ],
+      "required_research": [
+        "ars_thaumaturgia:milestone_archmage_spell_book"
+      ]
+    },
+    {
+      "text": "research.ars_thaumaturgia.archmage_source_focus.stage_1",
+      "recipes": [
+        "ars_thaumaturgia:infusion/source_focus_archmage"
+      ]
+    }
+  ],
+  "note_aspects": [
+    {
+      "aspect": "thaumaturge:praecantatio",
+      "amount": 6
+    },
+    {
+      "aspect": "thaumaturge:vitreus",
+      "amount": 4
+    },
+    {
+      "aspect": "thaumaturge:auram",
+      "amount": 5
+    },
+    {
+      "aspect": "thaumaturge:potentia",
+      "amount": 3
+    }
+  ],
+  "complexity": 3
+}

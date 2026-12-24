@@ -38,7 +38,7 @@
     }
   ],
   "research": {
-    "entry": "ars_thaumaturgia:source_armaments"
+    "entry": "ars_thaumaturgia:thauminite_spell_turret"
   },
   "result": {
     "id": "ars_thaumaturgia:thauminite_spell_turret"

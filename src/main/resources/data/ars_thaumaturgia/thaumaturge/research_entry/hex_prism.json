@@ -1,0 +1,60 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "ars_thaumaturgia:feature",
+      "feature": "machines"
+    }
+  ],
+  "category": "ars_thaumaturgia:ars_thaumaturgia",
+  "name": "research.ars_thaumaturgia.hex_prism.title",
+  "parents": [
+    "ars_thaumaturgia:vis_condenser",
+    "thaumaturge:vis_relay"
+  ],
+  "column": -6,
+  "row": 2,
+  "icons": [
+    "ars_thaumaturgia:hex_prism_upgrade"
+  ],
+  "stages": [
+    {
+      "text": "research.ars_thaumaturgia.hex_prism.stage_0",
+      "required_knowledge": [
+        {
+          "type": "theory",
+          "category": "thaumaturge:auromancy",
+          "amount": 1
+        },
+        {
+          "type": "theory",
+          "category": "thaumaturge:infusion",
+          "amount": 1
+        }
+      ],
+      "required_research": [
+        "ars_thaumaturgia:milestone_wilden_tribute"
+      ]
+    },
+    {
+      "text": "research.ars_thaumaturgia.hex_prism.stage_1",
+      "recipes": [
+        "ars_thaumaturgia:infusion/hex_prism_upgrade"
+      ]
+    }
+  ],
+  "note_aspects": [
+    {
+      "aspect": "thaumaturge:vitreus",
+      "amount": 5
+    },
+    {
+      "aspect": "thaumaturge:praecantatio",
+      "amount": 4
+    },
+    {
+      "aspect": "thaumaturge:ordo",
+      "amount": 4
+    }
+  ],
+  "complexity": 3
+}

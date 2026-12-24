@@ -4,6 +4,7 @@ import com.arsthaumaturgia.data.ATCritterTables;
 import com.arsthaumaturgia.data.ATCrossoverTables;
 import com.arsthaumaturgia.data.ATDataTables;
 import com.arsthaumaturgia.data.ATGolemTables;
+import com.arsthaumaturgia.data.ATProgression;
 import com.fundamentum.data.DataTable;
 import com.fundamentum.data.DataTables;
 import com.google.gson.JsonElement;
@@ -69,7 +70,7 @@ final class TablesSelfTest {
     }
 
     private void collect() throws Exception {
-        for (Class<?> owner : List.of(ATDataTables.class, ATCritterTables.class, ATGolemTables.class, ATCrossoverTables.class)) {
+        for (Class<?> owner : List.of(ATDataTables.class, ATCritterTables.class, ATGolemTables.class, ATCrossoverTables.class, ATProgression.class)) {
             for (Field field : owner.getDeclaredFields()) {
                 if (Modifier.isStatic(field.getModifiers()) && field.getType() == DataTable.class) tables.add((DataTable<?>) field.get(null));
             }

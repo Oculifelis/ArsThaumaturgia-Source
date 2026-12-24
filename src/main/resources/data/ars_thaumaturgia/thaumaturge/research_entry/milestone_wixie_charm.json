@@ -1,0 +1,16 @@
+{
+  "category": "ars_thaumaturgia:milestones",
+  "name": "research.ars_thaumaturgia.milestone_wixie_charm.title",
+  "parents": [],
+  "column": 6,
+  "row": 4,
+  "icons": [
+    "ars_nouveau:wixie_charm"
+  ],
+  "stages": [
+    {
+      "text": "research.ars_thaumaturgia.milestone_wixie_charm.stage_0"
+    }
+  ],
+  "complexity": 1
+}

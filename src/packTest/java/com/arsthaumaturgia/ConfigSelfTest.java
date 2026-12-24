@@ -15,7 +15,10 @@ import com.leclowndu93150.thaumaturge.api.recipe.ResearchGated;
 import com.leclowndu93150.thaumaturge.api.research.IResearchEntry;
 import com.leclowndu93150.thaumaturge.api.research.ResearchIcon;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Registry;
 import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
@@ -30,6 +33,7 @@ import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.common.util.FakePlayerFactory;
 import net.neoforged.neoforge.event.tick.ServerTickEvent;
+import net.neoforged.neoforge.registries.RegistryManager;
 
 import java.nio.file.Files;
 import java.util.ArrayList;
@@ -177,7 +181,32 @@ public final class ConfigSelfTest {
     }
 
     /** With these switches, every research page has an icon and its parents, and every loaded recipe can be unlocked. */
+    /** Our values in another mod's data map have to be there with its switch on, and gone with it off. */
+    private static <T> void dataMap(MinecraftServer server, ResourceKey<Registry<T>> registry, String map, String thing, Object ours, ATFeatures feature, String modid) {
+        if (!OptionalCompat.loaded(modid)) return;
+        var type = RegistryManager.getDataMap(registry, ResourceLocation.parse(map));
+        if (type == null) {
+            failures.add("there is no data map " + map);
+            return;
+        }
+        var holder = server.registryAccess().registryOrThrow(registry).getHolder(ResourceKey.create(registry, ResourceLocation.parse(thing)));
+        if (holder.isEmpty()) {
+            // Our own enchantments leave with the same switch.
+            if (feature.on() || !thing.startsWith(ArsThaumaturgia.MODID + ":")) failures.add("there is no " + thing);
+            return;
+        }
+        Object value = holder.get().getData(type);
+        // Bases already gives every burnable log a lower value, so only our own number counts there.
+        boolean there = ours == null ? value != null : ours.equals(value);
+        notes.add(map + " gives " + thing + " " + value);
+        if (there != feature.on()) failures.add(map + (there ? " still has" : " lost") + " the value for " + thing);
+    }
+
     private static void groups(MinecraftServer server) {
+        dataMap(server, Registries.ITEM, "thaumaturgicbases:campfire_logs", "ars_nouveau:blue_archwood_log", 6400, ATFeatures.COMPAT_BASES, OptionalCompat.BASES);
+        for (String id : List.of("ars_thaumaturgia:deep_reserve", "ars_nouveau:mana_boost")) {
+            dataMap(server, Registries.ENCHANTMENT, "thaumaturgictinkerer:enchanter_cost", id, null, ATFeatures.COMPAT_TINKERER, "thaumaturgictinkerer");
+        }
         StringBuilder off = new StringBuilder("off:");
         for (ATFeatures f : ATFeatures.values()) if (!f.on()) off.append(' ').append(f.key());
         notes.add(off.toString());

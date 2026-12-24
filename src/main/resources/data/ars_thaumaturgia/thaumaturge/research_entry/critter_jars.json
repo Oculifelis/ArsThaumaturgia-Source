@@ -2,11 +2,11 @@
   "category": "ars_thaumaturgia:ars_thaumaturgia",
   "name": "research.ars_thaumaturgia.critter_jars.title",
   "parents": [
-    "ars_thaumaturgia:unlock_ars_thaumaturgia"
+    "~ars_thaumaturgia:unlock_ars_thaumaturgia",
+    "thaumaturge:warded_jars"
   ],
-  "column": -2,
+  "column": -6,
   "row": 4,
-  "meta": [],
   "icons": [
     "ars_nouveau:mob_jar"
   ],
@@ -15,15 +15,22 @@
       "text": "research.ars_thaumaturgia.critter_jars.stage_0",
       "required_knowledge": [
         {
-          "type": "observation",
-          "category": "thaumaturge:basics",
+          "type": "theory",
+          "category": "thaumaturge:alchemy",
+          "amount": 1
+        },
+        {
+          "type": "theory",
+          "category": "thaumaturge:auromancy",
           "amount": 1
         }
+      ],
+      "required_research": [
+        "ars_thaumaturgia:milestone_containment_jar"
       ]
     },
     {
-      "text": "research.ars_thaumaturgia.critter_jars.stage_1",
-      "recipes": []
+      "text": "research.ars_thaumaturgia.critter_jars.stage_1"
     }
   ],
   "note_aspects": [

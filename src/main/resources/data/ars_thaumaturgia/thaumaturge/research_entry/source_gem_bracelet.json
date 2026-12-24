@@ -1,0 +1,68 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:mod_loaded",
+      "modid": "thaumaturgicbases"
+    },
+    {
+      "type": "ars_thaumaturgia:feature",
+      "feature": "compat_thaumaturgicbases"
+    },
+    {
+      "type": "neoforge:item_exists",
+      "item": "thaumaturgicbases:casting_bracelet"
+    }
+  ],
+  "category": "ars_thaumaturgia:ars_thaumaturgia",
+  "name": "research.ars_thaumaturgia.source_gem_bracelet.title",
+  "parents": [
+    "~ars_thaumaturgia:unlock_ars_thaumaturgia",
+    "thaumaturgicbases:bracelets"
+  ],
+  "column": 6,
+  "row": -4,
+  "icons": [
+    "ars_thaumaturgia:source_gem_casting_bracelet"
+  ],
+  "stages": [
+    {
+      "text": "research.ars_thaumaturgia.source_gem_bracelet.stage_0",
+      "required_knowledge": [
+        {
+          "type": "theory",
+          "category": "thaumaturge:auromancy",
+          "amount": 1
+        },
+        {
+          "type": "theory",
+          "category": "thaumaturge:artifice",
+          "amount": 1
+        }
+      ],
+      "required_research": [
+        "ars_thaumaturgia:milestone_enchanting_apparatus"
+      ]
+    },
+    {
+      "text": "research.ars_thaumaturgia.source_gem_bracelet.stage_1",
+      "recipes": [
+        "ars_thaumaturgia:arcane_workbench/source_gem_casting_bracelet"
+      ]
+    }
+  ],
+  "note_aspects": [
+    {
+      "aspect": "thaumaturge:praecantatio",
+      "amount": 3
+    },
+    {
+      "aspect": "thaumaturge:vitreus",
+      "amount": 3
+    },
+    {
+      "aspect": "thaumaturge:instrumentum",
+      "amount": 2
+    }
+  ],
+  "complexity": 2
+}

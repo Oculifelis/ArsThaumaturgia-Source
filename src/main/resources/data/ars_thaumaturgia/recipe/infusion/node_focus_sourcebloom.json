@@ -7,6 +7,14 @@
     {
       "type": "ars_thaumaturgia:feature",
       "feature": "compat_thaumaturgicbases"
+    },
+    {
+      "type": "neoforge:item_exists",
+      "item": "thaumaturgicbases:node_focus"
+    },
+    {
+      "type": "neoforge:item_exists",
+      "item": "thaumaturgicbases:node_manipulator"
     }
   ],
   "type": "thaumaturge:infusion",
@@ -55,7 +63,7 @@
   ],
   "instability": 3,
   "research": {
-    "entry": "ars_thaumaturgia:source_bridges"
+    "entry": "ars_thaumaturgia:sourcebloom_node_focus"
   },
   "result": {
     "id": "thaumaturgicbases:node_focus",

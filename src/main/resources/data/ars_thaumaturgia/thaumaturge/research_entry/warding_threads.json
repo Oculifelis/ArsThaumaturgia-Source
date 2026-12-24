@@ -1,0 +1,52 @@
+{
+  "category": "ars_thaumaturgia:ars_thaumaturgia",
+  "name": "research.ars_thaumaturgia.warding_threads.title",
+  "parents": [
+    "ars_thaumaturgia:thaumic_threads",
+    "thaumaturge:runic_shielding",
+    "thaumaturge:sane_soap"
+  ],
+  "column": 6,
+  "row": 0,
+  "icons": [
+    "ars_thaumaturgia:thread_runic_warding"
+  ],
+  "stages": [
+    {
+      "text": "research.ars_thaumaturgia.warding_threads.stage_0",
+      "required_knowledge": [
+        {
+          "type": "theory",
+          "category": "thaumaturge:infusion",
+          "amount": 1
+        },
+        {
+          "type": "theory",
+          "category": "thaumaturge:alchemy",
+          "amount": 1
+        }
+      ],
+      "required_research": [
+        "ars_thaumaturgia:milestone_mage_spell_book"
+      ]
+    },
+    {
+      "text": "research.ars_thaumaturgia.warding_threads.stage_1"
+    }
+  ],
+  "note_aspects": [
+    {
+      "aspect": "thaumaturge:praemunio",
+      "amount": 4
+    },
+    {
+      "aspect": "thaumaturge:praecantatio",
+      "amount": 3
+    },
+    {
+      "aspect": "thaumaturge:spiritus",
+      "amount": 3
+    }
+  ],
+  "complexity": 3
+}

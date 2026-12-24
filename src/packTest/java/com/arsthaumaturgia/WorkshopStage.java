@@ -318,4 +318,29 @@ abstract class WorkshopStage {
             data.setFlux(flux);
         }
     }
+
+    /** Every chunk the scene filled. Flux drifts between chunks, so only the whole field shows what the ritual took. */
+    protected float fluxInField() {
+        float sum = 0;
+        for (int x = -6; x <= 6; x++) for (int z = -6; z <= 6; z++) {
+            var data = aura(x, z);
+            if (data != null) sum += data.getFlux();
+        }
+        return sum;
+    }
+
+    /** Room for the Flux, so Thaumaturge's own random Flux events (in full chunks and in nearly empty ones) stay out of the count. */
+    protected void roomyAura(Runnable scene) {
+        var bases = new java.util.IdentityHashMap<com.leclowndu93150.thaumaturge.content.aura.AuraData, Short>();
+        for (int x = -6; x <= 6; x++) for (int z = -6; z <= 6; z++) {
+            var data = aura(x, z);
+            if (data != null) bases.put(data, data.getBase());
+        }
+        bases.keySet().forEach(data -> data.setBase((short) 120));
+        try {
+            scene.run();
+        } finally {
+            bases.forEach((data, base) -> data.setBase(base));
+        }
+    }
 }

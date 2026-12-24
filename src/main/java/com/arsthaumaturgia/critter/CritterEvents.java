@@ -1,6 +1,8 @@
 package com.arsthaumaturgia.critter;
 
+import com.arsthaumaturgia.ArsThaumaturgia;
 import com.arsthaumaturgia.compat.ATAspectNames;
+import com.arsthaumaturgia.compat.ATResearchGate;
 import com.arsthaumaturgia.data.ATCritterTables;
 import com.arsthaumaturgia.data.ATCritterTables.SourceFedConfig;
 import com.arsthaumaturgia.data.ATCritterTables.WispFamiliarConfig;
@@ -16,6 +18,7 @@ import com.leclowndu93150.thaumaturge.api.golems.IGolemAPI;
 import com.leclowndu93150.thaumaturge.registry.TTItems;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.LivingEntity;
@@ -67,6 +70,11 @@ public final class CritterEvents {
             }
             starby.setBehavior(new StarbyTransportBehavior(starby, new CompoundTag()));
             if (player != null) player.displayClientMessage(Component.translatable("message.ars_thaumaturgia.courier.off"), true);
+            return false;
+        }
+        ResourceLocation chapter = ArsThaumaturgia.id("critter_helpers");
+        if (!ATResearchGate.hasCompletedResearch(player, chapter)) {
+            ATResearchGate.showRequired(player, chapter);
             return false;
         }
         starby.setBehavior(new EssentiaCourierBehavior(starby, new CompoundTag()));

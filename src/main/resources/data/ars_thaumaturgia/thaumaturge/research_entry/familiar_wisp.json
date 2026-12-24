@@ -2,11 +2,11 @@
   "category": "ars_thaumaturgia:ars_thaumaturgia",
   "name": "research.ars_thaumaturgia.familiar_wisp.title",
   "parents": [
-    "ars_thaumaturgia:unlock_ars_thaumaturgia"
+    "~ars_thaumaturgia:unlock_ars_thaumaturgia",
+    "thaumaturge:infusion"
   ],
-  "column": 2,
+  "column": -4,
   "row": 6,
-  "meta": [],
   "icons": [
     "ars_nouveau:ritual_binding"
   ],
@@ -15,15 +15,22 @@
       "text": "research.ars_thaumaturgia.familiar_wisp.stage_0",
       "required_knowledge": [
         {
-          "type": "observation",
-          "category": "thaumaturge:basics",
+          "type": "theory",
+          "category": "thaumaturge:infusion",
+          "amount": 1
+        },
+        {
+          "type": "theory",
+          "category": "thaumaturge:auromancy",
           "amount": 1
         }
+      ],
+      "required_research": [
+        "ars_thaumaturgia:milestone_familiar"
       ]
     },
     {
-      "text": "research.ars_thaumaturgia.familiar_wisp.stage_1",
-      "recipes": []
+      "text": "research.ars_thaumaturgia.familiar_wisp.stage_1"
     }
   ],
   "note_aspects": [

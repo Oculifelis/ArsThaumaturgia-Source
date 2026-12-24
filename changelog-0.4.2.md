@@ -23,6 +23,13 @@
 - Fixed empty recipe pages and items missing from the research book
 - Fixed config switches that left parts of a group turned on
 - Added a Thread slot to each piece of the Brass Mage Robes
+- Changed the research tab so every chapter needs progress in both Thaumaturge and Ars Nouveau
+- Changed the research tab to have more and smaller chapters, so some may need to be finished again
+- Changed the Adept and Archmage Source Foci to need their own chapters before they can be bound or cast
+- Changed the ten glyphs to open across three chapters
+- Changed the ritual tablets to need their chapter before they can be started by hand
+- Changed Starbuncle couriers to need the Critter Helpers chapter
+- Changed locked items to name the chapter they need
 - Changed how much Source essentia, crystals and infusions pay and cost
 - Changed Source Focus prices to follow how often the spell can land
 - Changed Vis-Tapped to lower the Mana cost of the part it follows
@@ -35,6 +42,7 @@
 - Fixed missing part names on the Source Gem Casting Bracelet
 - Added the Brass Mage Robes, a light armor set that adds mana and lowers spell costs
 - Added config switches for machines, glyphs, rituals, weapons, robes and each compat module
+- Added datapack files for the Ars Nouveau progress each chapter needs and for what each chapter opens
 - Added an issue tracker link to the mod info
 
 - Added three tiers of Source Focus for casting Ars Nouveau spells from a Thaumaturge wand

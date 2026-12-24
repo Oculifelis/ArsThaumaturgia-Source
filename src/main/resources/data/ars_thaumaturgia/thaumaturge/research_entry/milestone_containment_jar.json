@@ -1,0 +1,16 @@
+{
+  "category": "ars_thaumaturgia:milestones",
+  "name": "research.ars_thaumaturgia.milestone_containment_jar.title",
+  "parents": [],
+  "column": 6,
+  "row": 2,
+  "icons": [
+    "ars_nouveau:mob_jar"
+  ],
+  "stages": [
+    {
+      "text": "research.ars_thaumaturgia.milestone_containment_jar.stage_0"
+    }
+  ],
+  "complexity": 1
+}

@@ -78,6 +78,7 @@ public final class ArsThaumSelfTest {
             ThematicSelfTest.run(server.overworld(), failures);
             CrossoverSelfTest.run(server.overworld(), failures);
             ProgressionSelfTest.run(server.overworld(), failures);
+            GatesSelfTest.run(server.overworld(), failures);
             GearSelfTest.run(server.overworld(), failures);
             LangSelfTest.run(server, failures);
             SourceRecipeSelfTest.run(server.overworld(), failures);

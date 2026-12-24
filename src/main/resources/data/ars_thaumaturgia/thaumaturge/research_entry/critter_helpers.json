@@ -2,12 +2,11 @@
   "category": "ars_thaumaturgia:ars_thaumaturgia",
   "name": "research.ars_thaumaturgia.critter_helpers.title",
   "parents": [
-    "ars_thaumaturgia:unlock_ars_thaumaturgia",
-    "thaumaturge:base_alchemy"
+    "~ars_thaumaturgia:unlock_ars_thaumaturgia",
+    "thaumaturge:tubes"
   ],
-  "column": 2,
+  "column": -4,
   "row": 4,
-  "meta": [],
   "icons": [
     "ars_thaumaturgia:wixie_crucible_cap"
   ],
@@ -16,10 +15,19 @@
       "text": "research.ars_thaumaturgia.critter_helpers.stage_0",
       "required_knowledge": [
         {
-          "type": "observation",
-          "category": "thaumaturge:basics",
+          "type": "theory",
+          "category": "thaumaturge:alchemy",
+          "amount": 1
+        },
+        {
+          "type": "theory",
+          "category": "thaumaturge:auromancy",
           "amount": 1
         }
+      ],
+      "required_research": [
+        "ars_thaumaturgia:milestone_starbuncle_charm",
+        "ars_thaumaturgia:milestone_wixie_charm"
       ]
     },
     {

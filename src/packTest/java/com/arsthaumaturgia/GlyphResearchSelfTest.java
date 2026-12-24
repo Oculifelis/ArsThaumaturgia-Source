@@ -17,7 +17,6 @@ import com.hollingsworth.arsnouveau.setup.registry.ItemsRegistry;
 import com.leclowndu93150.thaumaturge.api.capability.PlayerResearchAccess;
 import com.leclowndu93150.thaumaturge.api.research.IResearchCategory;
 import com.leclowndu93150.thaumaturge.api.research.IResearchEntry;
-import com.leclowndu93150.thaumaturge.api.research.pool.AspectPoolAccess;
 import com.leclowndu93150.thaumaturge.api.research.scan.ScanTarget;
 import com.leclowndu93150.thaumaturge.api.research.scan.ScanningManager;
 import com.leclowndu93150.thaumaturge.content.research.ResearchManager;
@@ -37,29 +36,33 @@ import java.util.UUID;
 final class GlyphResearchSelfTest {
     private GlyphResearchSelfTest() {}
 
+    private static final ResourceLocation GLYPHS = ArsThaumaturgia.id("crossover_glyphs");
+    private static final ResourceLocation GLYPHS_2 = ArsThaumaturgia.id("crossover_glyphs_2");
+
     static void run(ServerLevel level, List<String> failures) {
         var player = FakePlayerFactory.get(level, new GameProfile(UUID.randomUUID(), "ATGlyphTest"));
         var knowledge = PlayerResearchAccess.of(player);
         var category = level.registryAccess().registryOrThrow(IResearchCategory.REGISTRY_KEY)
                 .get(ArsThaumaturgia.id("ars_thaumaturgia"));
-        var entry = level.registryAccess().registryOrThrow(IResearchEntry.REGISTRY_KEY).get(ATGlyphs.RESEARCH);
+        var entry = level.registryAccess().registryOrThrow(IResearchEntry.REGISTRY_KEY).get(GLYPHS);
         var unlock = ArsThaumaturgia.id("unlock_ars_thaumaturgia");
         if (category == null || entry == null || entry.category().value() != category
                 || !category.requiredResearch().equals(java.util.Optional.of(unlock))) {
             failures.add("Crossover Glyphs is missing from the dedicated scan-gated Ars Thaumaturgia tab");
             return;
         }
-        if (ResearchManager.unlockRequested(player, ATGlyphs.RESEARCH)) {
+        if (ResearchManager.unlockRequested(player, GLYPHS)) {
             failures.add("Crossover Glyphs was accessible before discovering the Ars Thaumaturgia tab");
         }
         var sourceGem = BuiltInRegistries.ITEM.get(ResourceLocation.parse("ars_nouveau:source_gem"));
+        ResearchManager.complete(player, ResourceLocation.parse("thaumaturge:base_auromancy"));
         ScanningManager.scan(player, ScanTarget.stack(new ItemStack(sourceGem)));
-        if (!knowledge.hasCompleted(unlock) || !ResearchManager.unlockRequested(player, ATGlyphs.RESEARCH)) {
+        if (!knowledge.hasCompleted(unlock) || !ResearchManager.unlockRequested(player, GLYPHS)) {
             failures.add("Scanning a Source Gem did not reveal the Ars Thaumaturgia tab and its glyph research");
             return;
         }
-        if (ResearchManager.advanceStage(player, ATGlyphs.RESEARCH) || knowledge.hasCompleted(ATGlyphs.RESEARCH)) {
-            failures.add("Crossover Glyphs completed without its Observation");
+        if (ResearchManager.advanceStage(player, GLYPHS) || knowledge.hasCompleted(GLYPHS)) {
+            failures.add("Crossover Glyphs completed without its theory and spell book");
         }
 
         var id = EffectAspectize.INSTANCE.getRegistryName();
@@ -105,13 +108,7 @@ final class GlyphResearchSelfTest {
             ATConfig.REQUIRE_RESEARCH_GATING.set(gating);
         }
 
-        for (var aspect : entry.noteAspects().entries()) {
-            AspectPoolAccess.grant(player, aspect.aspect(), aspect.amount());
-        }
-        if (!ResearchManager.advanceStage(player, ATGlyphs.RESEARCH) || !knowledge.hasCompleted(ATGlyphs.RESEARCH)) {
-            failures.add("Crossover Glyphs did not complete after the Thaumaturgy Observation");
-            return;
-        }
+        ResearchManager.complete(player, GLYPHS);
         table.setRecipe(recipe, player);
         if (table.recipe != recipe) failures.add("Researched glyph could not be scribed");
         player.setItemInHand(hand, glyph);
@@ -120,6 +117,11 @@ final class GlyphResearchSelfTest {
             failures.add("Researched glyph could not be learned from its item");
         }
         player.setItemInHand(hand, codex);
+        codex.getItem().use(level, player, hand);
+        if (codex.getCount() != 1 || playerData.knowsGlyph(EffectFluxLance.INSTANCE)) {
+            failures.add("The first glyph chapter opened a glyph of the second");
+        }
+        ResearchManager.complete(player, GLYPHS_2);
         codex.getItem().use(level, player, hand);
         if (!codex.isEmpty() || !playerData.knowsGlyph(EffectFluxLance.INSTANCE)) {
             failures.add("Researched glyph could not be learned from an Annotated Codex");

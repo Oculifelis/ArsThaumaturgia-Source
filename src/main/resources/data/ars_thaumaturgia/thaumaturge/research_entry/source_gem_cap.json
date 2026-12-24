@@ -1,0 +1,54 @@
+{
+  "category": "ars_thaumaturgia:ars_thaumaturgia",
+  "name": "research.ars_thaumaturgia.source_gem_cap.title",
+  "parents": [
+    "~ars_thaumaturgia:unlock_ars_thaumaturgia",
+    "thaumaturge:cap_thaumium"
+  ],
+  "column": 6,
+  "row": -2,
+  "icons": [
+    "ars_thaumaturgia:wand_cap_source_gem"
+  ],
+  "stages": [
+    {
+      "text": "research.ars_thaumaturgia.source_gem_cap.stage_0",
+      "required_knowledge": [
+        {
+          "type": "theory",
+          "category": "thaumaturge:auromancy",
+          "amount": 1
+        },
+        {
+          "type": "theory",
+          "category": "thaumaturge:alchemy",
+          "amount": 1
+        }
+      ],
+      "required_research": [
+        "ars_thaumaturgia:milestone_mage_spell_book"
+      ]
+    },
+    {
+      "text": "research.ars_thaumaturgia.source_gem_cap.stage_1",
+      "recipes": [
+        "ars_thaumaturgia:arcane_workbench/wand_cap_source_gem_inert"
+      ]
+    }
+  ],
+  "note_aspects": [
+    {
+      "aspect": "thaumaturge:vitreus",
+      "amount": 4
+    },
+    {
+      "aspect": "thaumaturge:praecantatio",
+      "amount": 3
+    },
+    {
+      "aspect": "thaumaturge:permutatio",
+      "amount": 2
+    }
+  ],
+  "complexity": 2
+}

@@ -71,6 +71,7 @@ public class ArsThaumaturgia {
         ATCritterTables.bootstrap();
         com.arsthaumaturgia.data.ATGolemTables.bootstrap();
         com.arsthaumaturgia.data.ATCrossoverTables.bootstrap();
+        com.arsthaumaturgia.data.ATProgression.bootstrap();
         ATCritters.register(modBus);
         FamiliarRegistry.registerFamiliar(new WispFamiliarHolder());
         FamiliarRegistry.registerFamiliar(new com.arsthaumaturgia.critter.PechFamiliarHolder());
@@ -88,6 +89,9 @@ public class ArsThaumaturgia {
         modBus.addListener(this::registerCapabilities);
         modBus.addListener(this::registerWorkbenchVisSources);
 
+        NeoForge.EVENT_BUS.addListener(com.arsthaumaturgia.compat.ATMilestones::onAdvancement);
+        NeoForge.EVENT_BUS.addListener(com.arsthaumaturgia.compat.ATMilestones::onLogin);
+        NeoForge.EVENT_BUS.addListener(com.arsthaumaturgia.compat.ATMilestones::onDatapackSync);
         NeoForge.EVENT_BUS.addListener(ATEvents::onInfusionCrafted);
         NeoForge.EVENT_BUS.addListener(ATEvents::onCrucibleCrafted);
         NeoForge.EVENT_BUS.addListener(ATEvents::onThaumSpellCastPre);

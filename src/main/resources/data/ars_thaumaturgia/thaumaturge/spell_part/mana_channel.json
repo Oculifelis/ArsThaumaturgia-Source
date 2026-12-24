@@ -9,7 +9,7 @@
   "icon": "ars_thaumaturgia:textures/foci/mana_channel.png",
   "max_per_spell": 1,
   "research": {
-    "entry": "ars_thaumaturgia:source_foci"
+    "entry": "ars_thaumaturgia:woven_focus_effects"
   },
   "vis": 0.0
 }

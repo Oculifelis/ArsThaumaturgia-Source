@@ -1,13 +1,18 @@
 {
+  "neoforge:conditions": [
+    {
+      "type": "ars_thaumaturgia:feature",
+      "feature": "weapons"
+    }
+  ],
   "category": "ars_thaumaturgia:ars_thaumaturgia",
   "name": "research.ars_thaumaturgia.source_armaments.title",
   "parents": [
-    "ars_thaumaturgia:infusion_stabilization",
-    "thaumaturge:base_infusion"
+    "~ars_thaumaturgia:unlock_ars_thaumaturgia",
+    "thaumaturge:elemental_tools"
   ],
   "column": 4,
-  "row": 1,
-  "meta": [],
+  "row": 2,
   "icons": [
     "ars_nouveau:enchanters_sword"
   ],
@@ -16,22 +21,25 @@
       "text": "research.ars_thaumaturgia.source_armaments.stage_0",
       "required_knowledge": [
         {
-          "type": "observation",
+          "type": "theory",
           "category": "thaumaturge:infusion",
           "amount": 1
+        },
+        {
+          "type": "theory",
+          "category": "thaumaturge:artifice",
+          "amount": 1
         }
+      ],
+      "required_research": [
+        "ars_thaumaturgia:milestone_mage_spell_book"
       ]
     },
     {
       "text": "research.ars_thaumaturgia.source_armaments.stage_1",
       "recipes": [
         "ars_thaumaturgia:infusion/spell_whip",
-        "ars_thaumaturgia:infusion/sourcewood_lance",
-        "ars_thaumaturgia:infusion/void_chakram",
-        "ars_thaumaturgia:arcane_workbench/thauminite_spell_turret",
-        "ars_thaumaturgia:infusion/revolver_frame_sigil",
-        "ars_thaumaturgia:infusion/revolver_frame_glyph",
-        "ars_thaumaturgia:infusion/revolver_frame_overcharge"
+        "ars_thaumaturgia:infusion/sourcewood_lance"
       ]
     }
   ],

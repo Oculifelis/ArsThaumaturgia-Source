@@ -1,5 +1,6 @@
 package com.arsthaumaturgia;
 
+import com.arsthaumaturgia.config.ATConfig;
 import com.arsthaumaturgia.registry.ATRegistry;
 import com.arsthaumaturgia.ritual.RitualEldritchScrying;
 import com.arsthaumaturgia.ritual.RitualWarpSoothing;
@@ -20,6 +21,7 @@ import com.leclowndu93150.thaumaturge.api.aspect.TTAspects;
 import com.leclowndu93150.thaumaturge.api.aura.AuraHelper;
 import com.leclowndu93150.thaumaturge.api.wands.WandCap;
 import com.leclowndu93150.thaumaturge.api.wands.WandRod;
+import com.leclowndu93150.thaumaturge.content.research.ResearchManager;
 import com.leclowndu93150.thaumaturge.api.warp.WarpHelper;
 import com.leclowndu93150.thaumaturge.api.warp.WarpType;
 import com.leclowndu93150.thaumaturge.content.entity.EntityCultist;
@@ -314,6 +316,7 @@ final class RitualWandSelfTest {
 
     private void soothingChat() {
         var player = login("ATSoother", base.south(2));
+        ResearchManager.complete(player, ArsThaumaturgia.id("thaumic_rituals"));
         var tile = brazier(player, RitualWarpSoothing.ID);
         advance(5);
         for (int use = 1; use <= 2; use++) {
@@ -343,12 +346,20 @@ final class RitualWandSelfTest {
         log("warp soothing: 60 frames of tooltip wrote " + lines[0] + " chat lines");
         check(tooltip.size() >= 120, "the brazier's tooltip was empty");
         check(lines[0] == 0, "60 frames of the brazier's tooltip wrote " + lines[0] + " chat lines");
-        tile.startRitual(viewer);
+        // This viewer has no research, and only the chat line is looked at here.
+        boolean gating = ATConfig.REQUIRE_RESEARCH_GATING.get();
+        try {
+            ATConfig.REQUIRE_RESEARCH_GATING.set(false);
+            tile.startRitual(viewer);
+        } finally {
+            ATConfig.REQUIRE_RESEARCH_GATING.set(gating);
+        }
         check(lines[0] == 0, "the client's half of the click wrote a second chat line");
     }
 
     private void soothingWaits() {
         var player = login("ATWarped", base.south(2));
+        ResearchManager.complete(player, ArsThaumaturgia.id("thaumic_rituals"));
         var tile = brazier(player, RitualWarpSoothing.ID);
         click(player, base, new ItemStack(item("thaumaturge:bath_salts")));
         WarpHelper.addWarp(player, 5, WarpType.TEMPORARY);
@@ -405,6 +416,7 @@ final class RitualWandSelfTest {
         level.setBlock(amber, block("thaumaturge:ore_amber").defaultBlockState(), Block.UPDATE_CLIENTS);
         try {
             var player = login("ATSeer", base.south(2));
+            ResearchManager.complete(player, ArsThaumaturgia.id("thaumic_rituals"));
             var bystander = login("ATBystander", base.south(30));
             stand(player, base.south(2));
             var tile = brazier(player, RitualEldritchScrying.ID);

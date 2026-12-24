@@ -181,13 +181,16 @@ final class MachineSelfTest extends WorkshopStage {
                     "two " + p.aspect + " made " + p.link.getSource() + " Source, wanted " + 2 * p.source);
         }
 
+        roomyAura(this::essentiaFlux);
+    }
+
+    private void essentiaFlux() {
         BlockPos taint = at.offset(8, 0, 2);
         setAura(0, 0);
         essentiaJar(taint, "vitium", 20);
         put(taint.above(), ATRegistry.ESSENTIA_SOURCELINK.get());
         tick(105);
-        float flux = 0;
-        for (int x = -2; x <= 2; x++) for (int z = -2; z <= 2; z++) flux += aura(x, z).getFlux();
+        float flux = fluxInField();
         EssentiaSourcelinkBlockEntity link = be(taint.above());
         check(link.getSource() == 80, "twenty Vitium made " + link.getSource() + " Source, wanted 80");
         check(flux > 1.5f && flux < 2.5f, "twenty Vitium put " + flux + " Flux in the air, wanted 2");

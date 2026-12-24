@@ -1,0 +1,65 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "ars_thaumaturgia:feature",
+      "feature": "weapons"
+    }
+  ],
+  "category": "ars_thaumaturgia:ars_thaumaturgia",
+  "name": "research.ars_thaumaturgia.void_chakram.title",
+  "parents": [
+    "ars_thaumaturgia:source_armaments",
+    "thaumaturge:base_eldritch"
+  ],
+  "column": 6,
+  "row": 2,
+  "icons": [
+    "ars_thaumaturgia:void_chakram"
+  ],
+  "stages": [
+    {
+      "text": "research.ars_thaumaturgia.void_chakram.stage_0",
+      "required_knowledge": [
+        {
+          "type": "theory",
+          "category": "thaumaturge:infusion",
+          "amount": 1
+        },
+        {
+          "type": "theory",
+          "category": "thaumaturge:artifice",
+          "amount": 1
+        },
+        {
+          "type": "theory",
+          "category": "thaumaturge:eldritch",
+          "amount": 1
+        }
+      ],
+      "required_research": [
+        "ars_thaumaturgia:milestone_wilden_tribute"
+      ]
+    },
+    {
+      "text": "research.ars_thaumaturgia.void_chakram.stage_1",
+      "recipes": [
+        "ars_thaumaturgia:infusion/void_chakram"
+      ]
+    }
+  ],
+  "note_aspects": [
+    {
+      "aspect": "thaumaturge:aversio",
+      "amount": 4
+    },
+    {
+      "aspect": "thaumaturge:vacuos",
+      "amount": 4
+    },
+    {
+      "aspect": "thaumaturge:motus",
+      "amount": 3
+    }
+  ],
+  "complexity": 3
+}

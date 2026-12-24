@@ -1,0 +1,16 @@
+{
+  "category": "ars_thaumaturgia:milestones",
+  "name": "research.ars_thaumaturgia.milestone_familiar.title",
+  "parents": [],
+  "column": 4,
+  "row": 2,
+  "icons": [
+    "ars_nouveau:ritual_binding"
+  ],
+  "stages": [
+    {
+      "text": "research.ars_thaumaturgia.milestone_familiar.stage_0"
+    }
+  ],
+  "complexity": 1
+}

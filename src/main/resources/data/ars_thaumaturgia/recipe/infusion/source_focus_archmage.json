@@ -55,7 +55,7 @@
   ],
   "instability": 5,
   "research": {
-    "entry": "ars_thaumaturgia:source_foci"
+    "entry": "ars_thaumaturgia:archmage_source_focus"
   },
   "result": {
     "id": "ars_thaumaturgia:source_focus_archmage",

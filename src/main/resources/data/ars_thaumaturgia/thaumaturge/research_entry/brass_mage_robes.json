@@ -8,11 +8,11 @@
   "category": "ars_thaumaturgia:ars_thaumaturgia",
   "name": "research.ars_thaumaturgia.brass_mage_robes.title",
   "parents": [
-    "ars_thaumaturgia:thaumic_threads"
+    "~ars_thaumaturgia:unlock_ars_thaumaturgia",
+    "thaumaturge:metallurgy@2"
   ],
-  "column": 4,
-  "row": -2,
-  "meta": [],
+  "column": 8,
+  "row": 0,
   "icons": [
     "ars_thaumaturgia:brass_mage_circlet"
   ],
@@ -21,10 +21,14 @@
       "text": "research.ars_thaumaturgia.brass_mage_robes.stage_0",
       "required_knowledge": [
         {
-          "type": "observation",
-          "category": "thaumaturge:basics",
+          "type": "theory",
+          "category": "thaumaturge:alchemy",
           "amount": 1
         }
+      ],
+      "required_research": [
+        "ars_thaumaturgia:milestone_magebloom",
+        "ars_thaumaturgia:milestone_enchanting_apparatus"
       ]
     },
     {

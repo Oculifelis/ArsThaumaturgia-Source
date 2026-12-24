@@ -471,7 +471,13 @@ final class ProgressionSelfTest {
         place("thaumaturgictinkerer:infused_farmland", base.east());
         level.setBlockAndUpdate(plant.west(), Blocks.GLOWSTONE.defaultBlockState());
         level.setBlockAndUpdate(plant.above().west(), Blocks.GLOWSTONE.defaultBlockState());
-        server.tickServer(() -> true);
+        // Light spreads on its own thread, and a sapling needs 9 above it. Ticks here take no time, so wait by the clock.
+        long until = System.nanoTime() + 30_000_000_000L;
+        while (level.getMaxLocalRawBrightness(plant.above()) < 9 && System.nanoTime() < until) {
+            server.tickServer(() -> true);
+            java.util.concurrent.locks.LockSupport.parkNanos(5_000_000L);
+        }
+        check(level.getMaxLocalRawBrightness(plant.above()) >= 9, "no light reached the sapling");
         BlockState young = Blocks.OAK_SAPLING.defaultBlockState();
         int grown = 0;
         for (int i = 0; i < 1400; i++) {

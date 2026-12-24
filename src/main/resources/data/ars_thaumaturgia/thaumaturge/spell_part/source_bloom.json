@@ -8,7 +8,7 @@
   "fx": "thaumaturge:sparkle",
   "icon": "ars_thaumaturgia:textures/foci/source_bloom.png",
   "research": {
-    "entry": "ars_thaumaturgia:source_foci"
+    "entry": "ars_thaumaturgia:woven_focus_effects"
   },
   "vis": 2.0
 }

@@ -17,7 +17,7 @@ abstract class ScribesTileMixin {
     private void arsThaumaturgia$requireResearch(RecipeHolder<GlyphRecipe> recipe, Player player, CallbackInfo info) {
         if (recipe.value().output.getItem() instanceof Glyph glyph
                 && !ATGlyphs.canScribe(player, glyph.spellPart.getRegistryName())) {
-            ATGlyphs.showResearchRequired(player);
+            ATGlyphs.showResearchRequired(player, glyph.spellPart.getRegistryName());
             info.cancel();
         }
     }

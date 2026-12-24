@@ -1,0 +1,16 @@
+{
+  "category": "ars_thaumaturgia:milestones",
+  "name": "research.ars_thaumaturgia.milestone_enchanting_apparatus.title",
+  "parents": [],
+  "column": 8,
+  "row": 0,
+  "icons": [
+    "ars_nouveau:enchanting_apparatus"
+  ],
+  "stages": [
+    {
+      "text": "research.ars_thaumaturgia.milestone_enchanting_apparatus.stage_0"
+    }
+  ],
+  "complexity": 1
+}

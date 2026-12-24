@@ -46,8 +46,8 @@ final class RitualSelfTest extends WorkshopStage {
 
     @Override
     protected void scenes() {
-        scene("flux cleansing", this::fluxCleansing);
-        scene("flux cleansing short of source", this::fluxCleansingShort);
+        scene("flux cleansing", () -> roomyAura(this::fluxCleansing));
+        scene("flux cleansing short of source", () -> roomyAura(this::fluxCleansingShort));
         scene("warp soothing", this::warpSoothing);
         scene("eldritch scrying", this::scrying);
         scene("eldritch scrying after a reload", this::scryingReload);
@@ -95,22 +95,23 @@ final class RitualSelfTest extends WorkshopStage {
         var vitium = essentiaJar(at.north(), "vitium", 0);
         brazier(RitualFluxCleansing.ID);
         tick(40);
-        check(source.getSource() == 5000 && fluxAround() > 260, "the ritual worked before it was lit");
+        check(source.getSource() == 5000 && vitium.amountOf(aspect("vitium")) == 0 && fluxAround() > 260, "the ritual worked before it was lit");
         light();
         check(running(), "an empty hand did not light the brazier");
-        float before = fluxAround();
+        float before = fluxAround(), field = fluxInField();
         int ticks = 0;
         while (tile().ritual != null && ticks < 2000) {
             tick(1);
             ticks++;
         }
         int spent = 5000 - source.getSource(), got = vitium.amountOf(aspect("vitium"));
-        log("flux cleansing: {} ticks, {} Source, flux of 9 chunks {} to {}, {} Vitium", ticks, spent, before, fluxAround(), got);
+        log("flux cleansing: {} ticks, {} Source, flux of 9 chunks {} to {}, of the field {} to {}, {} Vitium", ticks, spent, before, fluxAround(), field, fluxInField(), got);
         check(ticks < 2000, "the ritual never ended");
         check(ticks >= 1200 && ticks <= 1360, "the ritual took " + ticks + " ticks, wanted about 1300");
         check(spent == 2400, "it cost " + spent + " Source, wanted 2400");
         check(got >= 47 && got <= 54, "12 cycles left " + got + " Vitium, wanted up to 54");
-        check(before - fluxAround() >= 150, "the flux around only fell by " + (before - fluxAround()));
+        check(field - fluxInField() >= 190, "the flux of the field only fell by " + (field - fluxInField()) + ", wanted about 216");
+        check(before - fluxAround() >= 90, "the flux around only fell by " + (before - fluxAround()));
     }
 
     private void fluxCleansingShort() {

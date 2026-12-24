@@ -115,11 +115,11 @@ public final class ATRegistry {
 
     public static final DeferredHolder<WandRod, WandRod> ROD_SOURCEWOOD = WAND_RODS.register("sourcewood", () ->
             new WandRod(125, 10, ArsThaumaturgia.id("textures/models/wand_rod_sourcewood.png"),
-                    ArchwoodWandUpdate.allPrimals(40), true, false, true, ArsThaumaturgia.id("archwood_wands")));
+                    ArchwoodWandUpdate.allPrimals(40), true, false, true, ArsThaumaturgia.id("sourcewood_wand")));
 
     public static final DeferredHolder<WandRod, WandRod> STAFF_SOURCEWOOD = WAND_RODS.register("sourcewood_staff", () ->
             new WandRod(250, 18, ArsThaumaturgia.id("textures/models/staff_rod_sourcewood.png"),
-                    ArchwoodWandUpdate.allPrimals(25), true, true, true, ArsThaumaturgia.id("archwood_wands")));
+                    ArchwoodWandUpdate.allPrimals(25), true, true, true, ArsThaumaturgia.id("sourcewood_staff")));
 
     public static final DeferredHolder<WandCap, WandCap> CAP_SOURCE_GEM = WAND_CAPS.register("source_gem", () ->
             new WandCap(0.88f, Map.of(

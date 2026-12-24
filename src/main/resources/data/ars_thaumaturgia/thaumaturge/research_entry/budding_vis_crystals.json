@@ -2,12 +2,11 @@
   "category": "ars_thaumaturgia:ars_thaumaturgia",
   "name": "research.ars_thaumaturgia.budding_vis_crystals.title",
   "parents": [
-    "ars_thaumaturgia:unlock_ars_thaumaturgia",
-    "thaumaturge:base_infusion"
+    "~ars_thaumaturgia:unlock_ars_thaumaturgia",
+    "thaumaturge:crystal_farmer"
   ],
   "column": 0,
   "row": 4,
-  "meta": [],
   "icons": [
     "ars_thaumaturgia:budding_aer_crystal"
   ],
@@ -16,10 +15,18 @@
       "text": "research.ars_thaumaturgia.budding_vis_crystals.stage_0",
       "required_knowledge": [
         {
-          "type": "observation",
-          "category": "thaumaturge:basics",
+          "type": "theory",
+          "category": "thaumaturge:infusion",
+          "amount": 1
+        },
+        {
+          "type": "theory",
+          "category": "thaumaturge:auromancy",
           "amount": 1
         }
+      ],
+      "required_research": [
+        "ars_thaumaturgia:milestone_enchanting_apparatus"
       ]
     },
     {

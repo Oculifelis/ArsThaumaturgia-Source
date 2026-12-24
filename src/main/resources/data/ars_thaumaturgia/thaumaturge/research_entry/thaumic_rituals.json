@@ -1,0 +1,52 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "ars_thaumaturgia:feature",
+      "feature": "rituals"
+    }
+  ],
+  "category": "ars_thaumaturgia:ars_thaumaturgia",
+  "name": "research.ars_thaumaturgia.thaumic_rituals.title",
+  "parents": [
+    "~ars_thaumaturgia:unlock_ars_thaumaturgia",
+    "thaumaturge:base_alchemy"
+  ],
+  "column": -6,
+  "row": -2,
+  "icons": [
+    "ars_thaumaturgia:ritual_eldritch_scrying"
+  ],
+  "stages": [
+    {
+      "text": "research.ars_thaumaturgia.thaumic_rituals.stage_0",
+      "required_knowledge": [
+        {
+          "type": "theory",
+          "category": "thaumaturge:alchemy",
+          "amount": 1
+        }
+      ],
+      "required_research": [
+        "ars_thaumaturgia:milestone_ritual_brazier"
+      ]
+    },
+    {
+      "text": "research.ars_thaumaturgia.thaumic_rituals.stage_1"
+    }
+  ],
+  "note_aspects": [
+    {
+      "aspect": "thaumaturge:praecantatio",
+      "amount": 3
+    },
+    {
+      "aspect": "thaumaturge:ignis",
+      "amount": 2
+    },
+    {
+      "aspect": "thaumaturge:cognitio",
+      "amount": 2
+    }
+  ],
+  "complexity": 1
+}

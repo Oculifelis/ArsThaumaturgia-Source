@@ -1,0 +1,64 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:mod_loaded",
+      "modid": "taintedmagic"
+    },
+    {
+      "type": "ars_thaumaturgia:feature",
+      "feature": "compat_taintedmagic"
+    }
+  ],
+  "category": "ars_thaumaturgia:ars_thaumaturgia",
+  "name": "research.ars_thaumaturgia.umbral_sourcelink.title",
+  "parents": [
+    "~ars_thaumaturgia:unlock_ars_thaumaturgia",
+    "taintedmagic:shadowmetal"
+  ],
+  "column": -6,
+  "row": 0,
+  "icons": [
+    "ars_thaumaturgia:umbral_sourcelink"
+  ],
+  "stages": [
+    {
+      "text": "research.ars_thaumaturgia.umbral_sourcelink.stage_0",
+      "required_knowledge": [
+        {
+          "type": "theory",
+          "category": "thaumaturge:alchemy",
+          "amount": 1
+        },
+        {
+          "type": "theory",
+          "category": "thaumaturge:auromancy",
+          "amount": 1
+        }
+      ],
+      "required_research": [
+        "ars_thaumaturgia:milestone_wilden_tribute"
+      ]
+    },
+    {
+      "text": "research.ars_thaumaturgia.umbral_sourcelink.stage_1",
+      "recipes": [
+        "ars_thaumaturgia:arcane_workbench/umbral_sourcelink"
+      ]
+    }
+  ],
+  "note_aspects": [
+    {
+      "aspect": "thaumaturge:vitium",
+      "amount": 3
+    },
+    {
+      "aspect": "thaumaturge:tenebrae",
+      "amount": 3
+    },
+    {
+      "aspect": "thaumaturge:potentia",
+      "amount": 3
+    }
+  ],
+  "complexity": 3
+}

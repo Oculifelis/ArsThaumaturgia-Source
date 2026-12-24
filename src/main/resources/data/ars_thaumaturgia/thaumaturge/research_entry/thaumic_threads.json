@@ -2,12 +2,12 @@
   "category": "ars_thaumaturgia:ars_thaumaturgia",
   "name": "research.ars_thaumaturgia.thaumic_threads.title",
   "parents": [
-    "ars_thaumaturgia:infusion_stabilization",
-    "ars_thaumaturgia:source_foci"
+    "ars_thaumaturgia:unlock_ars_thaumaturgia",
+    "thaumaturge:metallurgy@3",
+    "thaumaturge:infusion"
   ],
-  "column": 2,
-  "row": -2,
-  "meta": [],
+  "column": 4,
+  "row": 0,
   "icons": [
     "ars_thaumaturgia:ring_dual_resonance"
   ],
@@ -16,10 +16,19 @@
       "text": "research.ars_thaumaturgia.thaumic_threads.stage_0",
       "required_knowledge": [
         {
-          "type": "observation",
-          "category": "thaumaturge:basics",
+          "type": "theory",
+          "category": "thaumaturge:infusion",
+          "amount": 1
+        },
+        {
+          "type": "theory",
+          "category": "thaumaturge:auromancy",
           "amount": 1
         }
+      ],
+      "required_research": [
+        "ars_thaumaturgia:milestone_magebloom",
+        "ars_thaumaturgia:milestone_mage_spell_book"
       ]
     },
     {

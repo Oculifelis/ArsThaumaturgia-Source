@@ -2,10 +2,9 @@ package com.arsthaumaturgia.glyph;
 
 import com.arsthaumaturgia.ArsThaumaturgia;
 import com.arsthaumaturgia.compat.ATResearchGate;
+import com.arsthaumaturgia.data.ATProgression;
 import com.hollingsworth.arsnouveau.api.registry.GlyphRegistry;
 import com.hollingsworth.arsnouveau.setup.registry.CapabilityRegistry;
-import net.minecraft.ChatFormatting;
-import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.player.Player;
 
@@ -13,8 +12,6 @@ import net.minecraft.world.entity.player.Player;
  * Registers all 8 Ars Thaumaturgia crossover glyphs with Ars Nouveau.
  */
 public final class ATGlyphs {
-    public static final ResourceLocation RESEARCH = ArsThaumaturgia.id("crossover_glyphs");
-
     private ATGlyphs() {}
 
     public static void registerAll() {
@@ -31,8 +28,7 @@ public final class ATGlyphs {
     }
 
     public static boolean canScribe(Player player, ResourceLocation glyphId) {
-        return !ArsThaumaturgia.MODID.equals(glyphId.getNamespace())
-                || ATResearchGate.hasCompletedResearch(player, RESEARCH);
+        return ATResearchGate.missingChapter(player, ATProgression.GLYPHS, glyphId).isEmpty();
     }
 
     public static boolean canLearn(Player player, ResourceLocation glyphId) {
@@ -42,8 +38,8 @@ public final class ATGlyphs {
         return glyph == null || (playerData != null && playerData.knowsGlyph(glyph));
     }
 
-    public static void showResearchRequired(Player player) {
-        player.displayClientMessage(Component.translatable("message.ars_thaumaturgia.glyph_research_required")
-                .withStyle(ChatFormatting.RED), true);
+    public static void showResearchRequired(Player player, ResourceLocation glyphId) {
+        ATResearchGate.missingChapter(player, ATProgression.GLYPHS, glyphId)
+                .ifPresent(chapter -> ATResearchGate.showRequired(player, chapter));
     }
 }

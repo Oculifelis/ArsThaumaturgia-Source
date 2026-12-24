@@ -28,9 +28,9 @@ abstract class AnnotatedCodexMixin {
         }
 
         // A codex is consumed on learning. Keep it intact if some of its glyphs are still locked.
-        if (data.glyphIds().stream().anyMatch(id -> !ATGlyphs.canLearn(player, id))) {
-            ATGlyphs.showResearchRequired(player);
+        data.glyphIds().stream().filter(id -> !ATGlyphs.canLearn(player, id)).findFirst().ifPresent(id -> {
+            ATGlyphs.showResearchRequired(player, id);
             info.setReturnValue(InteractionResultHolder.fail(stack));
-        }
+        });
     }
 }

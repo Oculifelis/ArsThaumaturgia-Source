@@ -1,0 +1,16 @@
+{
+  "category": "ars_thaumaturgia:milestones",
+  "name": "research.ars_thaumaturgia.milestone_wilden_tribute.title",
+  "parents": [],
+  "column": 6,
+  "row": 0,
+  "icons": [
+    "ars_nouveau:wilden_tribute"
+  ],
+  "stages": [
+    {
+      "text": "research.ars_thaumaturgia.milestone_wilden_tribute.stage_0"
+    }
+  ],
+  "complexity": 1
+}

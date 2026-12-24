@@ -1,0 +1,16 @@
+{
+  "category": "ars_thaumaturgia:milestones",
+  "name": "research.ars_thaumaturgia.milestone_drygmy_charm.title",
+  "parents": [],
+  "column": 8,
+  "row": 4,
+  "icons": [
+    "ars_nouveau:drygmy_charm"
+  ],
+  "stages": [
+    {
+      "text": "research.ars_thaumaturgia.milestone_drygmy_charm.stage_0"
+    }
+  ],
+  "complexity": 1
+}

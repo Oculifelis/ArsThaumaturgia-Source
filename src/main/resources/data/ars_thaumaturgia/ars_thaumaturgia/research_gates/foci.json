@@ -1,0 +1,5 @@
+{
+  "ars_thaumaturgia:source_focus_novice": "ars_thaumaturgia:source_foci",
+  "ars_thaumaturgia:source_focus_adept": "ars_thaumaturgia:adept_source_focus",
+  "ars_thaumaturgia:source_focus_archmage": "ars_thaumaturgia:archmage_source_focus"
+}

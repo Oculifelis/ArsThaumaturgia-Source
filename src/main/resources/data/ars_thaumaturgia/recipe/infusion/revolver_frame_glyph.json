@@ -7,6 +7,14 @@
     {
       "type": "ars_thaumaturgia:feature",
       "feature": "compat_thaumaturgicbases"
+    },
+    {
+      "type": "neoforge:item_exists",
+      "item": "thaumaturgicbases:revolver"
+    },
+    {
+      "type": "neoforge:item_exists",
+      "item": "thaumaturgicbases:revolver_frame_flintlock"
     }
   ],
   "type": "thaumaturge:infusion",
@@ -49,7 +57,7 @@
   ],
   "instability": 4,
   "research": {
-    "entry": "ars_thaumaturgia:source_armaments"
+    "entry": "ars_thaumaturgia:glyph_frames"
   },
   "result": {
     "id": "ars_thaumaturgia:revolver_frame_glyph"

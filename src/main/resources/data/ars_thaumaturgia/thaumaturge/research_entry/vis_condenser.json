@@ -8,12 +8,11 @@
   "category": "ars_thaumaturgia:ars_thaumaturgia",
   "name": "research.ars_thaumaturgia.vis_condenser.title",
   "parents": [
-    "ars_thaumaturgia:source_bridges",
-    "thaumaturge:base_auromancy"
+    "~ars_thaumaturgia:unlock_ars_thaumaturgia",
+    "thaumaturge:vis_battery"
   ],
-  "column": 0,
+  "column": -4,
   "row": 2,
-  "meta": [],
   "icons": [
     "ars_thaumaturgia:prismatic_vis_condenser"
   ],
@@ -22,17 +21,25 @@
       "text": "research.ars_thaumaturgia.vis_condenser.stage_0",
       "required_knowledge": [
         {
-          "type": "observation",
-          "category": "thaumaturge:basics",
+          "type": "theory",
+          "category": "thaumaturge:auromancy",
+          "amount": 1
+        },
+        {
+          "type": "theory",
+          "category": "thaumaturge:artifice",
           "amount": 1
         }
+      ],
+      "required_research": [
+        "ars_thaumaturgia:milestone_spell_prism",
+        "ars_thaumaturgia:milestone_mage_spell_book"
       ]
     },
     {
       "text": "research.ars_thaumaturgia.vis_condenser.stage_1",
       "recipes": [
-        "ars_thaumaturgia:arcane_workbench/prismatic_vis_condenser",
-        "ars_thaumaturgia:infusion/hex_prism_upgrade"
+        "ars_thaumaturgia:arcane_workbench/prismatic_vis_condenser"
       ]
     }
   ],

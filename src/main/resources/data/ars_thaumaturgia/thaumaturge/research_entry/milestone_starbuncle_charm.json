@@ -1,0 +1,16 @@
+{
+  "category": "ars_thaumaturgia:milestones",
+  "name": "research.ars_thaumaturgia.milestone_starbuncle_charm.title",
+  "parents": [],
+  "column": 4,
+  "row": 4,
+  "icons": [
+    "ars_nouveau:starbuncle_charm"
+  ],
+  "stages": [
+    {
+      "text": "research.ars_thaumaturgia.milestone_starbuncle_charm.stage_0"
+    }
+  ],
+  "complexity": 1
+}

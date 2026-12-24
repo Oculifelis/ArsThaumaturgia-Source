@@ -1,8 +1,7 @@
 package com.arsthaumaturgia.mixin;
 
-import com.arsthaumaturgia.ArsThaumaturgia;
 import com.arsthaumaturgia.compat.ATResearchGate;
-import com.arsthaumaturgia.item.SourceFocusItem;
+import com.arsthaumaturgia.data.ATProgression;
 import com.hollingsworth.arsnouveau.common.block.tile.EnchantingApparatusTile;
 import com.hollingsworth.arsnouveau.common.crafting.recipes.IEnchantingRecipe;
 import com.llamalad7.mixinextras.sugar.Local;
@@ -27,15 +26,8 @@ abstract class ApparatusResearchMixin {
         if (recipe == null || !(((EnchantingApparatusTile) (Object) this).getLevel() instanceof ServerLevel level)) return;
         ItemStack result = recipe.getResultItem(level.registryAccess());
         ResourceLocation item = BuiltInRegistries.ITEM.getKey(result.getItem());
-        if (!item.getNamespace().equals(ArsThaumaturgia.MODID)) return;
-        ResourceLocation research = switch (item.getPath()) {
-            case "source_focus_adept" -> SourceFocusItem.RESEARCH_SOURCE_FOCI;
-            case "wand_cap_source_gem" -> ArsThaumaturgia.id("archwood_wands");
-            case "ring_dual_resonance", "thread_revealing", "thread_runic_warding", "thread_warp_warding",
-                    "thread_aura_siphoning" -> ArsThaumaturgia.id("thaumic_threads");
-            default -> null;
-        };
-        if (research == null || !ATResearchGate.isEnabled()
+        ResourceLocation research = ATProgression.chapterFor(ATProgression.APPARATUS, item).orElse(null);
+        if (research == null || !ATResearchGate.isEnabled() || !ATResearchGate.exists(level, research)
                 || (player != null && ATResearchGate.hasCompletedResearch(player, research))) return;
         if (player != null) ATResearchGate.showRequired(player, research);
         info.setReturnValue(false);

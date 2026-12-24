@@ -1,0 +1,16 @@
+{
+  "category": "ars_thaumaturgia:milestones",
+  "name": "research.ars_thaumaturgia.milestone_magebloom.title",
+  "parents": [],
+  "column": 2,
+  "row": 4,
+  "icons": [
+    "ars_nouveau:magebloom_crop"
+  ],
+  "stages": [
+    {
+      "text": "research.ars_thaumaturgia.milestone_magebloom.stage_0"
+    }
+  ],
+  "complexity": 1
+}

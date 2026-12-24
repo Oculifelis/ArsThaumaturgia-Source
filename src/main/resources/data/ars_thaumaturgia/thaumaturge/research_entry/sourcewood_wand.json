@@ -1,0 +1,54 @@
+{
+  "category": "ars_thaumaturgia:ars_thaumaturgia",
+  "name": "research.ars_thaumaturgia.sourcewood_wand.title",
+  "parents": [
+    "ars_thaumaturgia:archwood_wands",
+    "thaumaturge:rod_silverwood"
+  ],
+  "column": 4,
+  "row": -4,
+  "icons": [
+    "ars_thaumaturgia:wand_rod_sourcewood"
+  ],
+  "stages": [
+    {
+      "text": "research.ars_thaumaturgia.sourcewood_wand.stage_0",
+      "required_knowledge": [
+        {
+          "type": "theory",
+          "category": "thaumaturge:auromancy",
+          "amount": 1
+        },
+        {
+          "type": "theory",
+          "category": "thaumaturge:infusion",
+          "amount": 1
+        }
+      ],
+      "required_research": [
+        "ars_thaumaturgia:milestone_mage_spell_book"
+      ]
+    },
+    {
+      "text": "research.ars_thaumaturgia.sourcewood_wand.stage_1",
+      "recipes": [
+        "ars_thaumaturgia:infusion/wand_rod_sourcewood"
+      ]
+    }
+  ],
+  "note_aspects": [
+    {
+      "aspect": "thaumaturge:herba",
+      "amount": 4
+    },
+    {
+      "aspect": "thaumaturge:praecantatio",
+      "amount": 4
+    },
+    {
+      "aspect": "thaumaturge:auram",
+      "amount": 3
+    }
+  ],
+  "complexity": 3
+}

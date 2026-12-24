@@ -1,0 +1,16 @@
+{
+  "category": "ars_thaumaturgia:milestones",
+  "name": "research.ars_thaumaturgia.milestone_mage_spell_book.title",
+  "parents": [],
+  "column": 2,
+  "row": 0,
+  "icons": [
+    "ars_nouveau:apprentice_spell_book"
+  ],
+  "stages": [
+    {
+      "text": "research.ars_thaumaturgia.milestone_mage_spell_book.stage_0"
+    }
+  ],
+  "complexity": 1
+}

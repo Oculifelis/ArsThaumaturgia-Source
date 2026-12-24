@@ -50,6 +50,6 @@ public class AugmentVisTapped extends AbstractAugment {
 
     @Override
     public String getBookDescription() {
-        return "Draws up to 1.5 local Vis to cover up to half the paired effect’s Mana cost and adds a little spell power. Drawing Vis below 10% Aura leaks Flux.";
+        return "Draws up to 1.5 local Vis to cover up to half the paired effect's Mana cost and adds a little spell power. Drawing Vis below 10% Aura leaks Flux.";
     }
 }
