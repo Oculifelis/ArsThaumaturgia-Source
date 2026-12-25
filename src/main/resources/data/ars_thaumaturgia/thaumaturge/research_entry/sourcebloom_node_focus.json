@@ -20,11 +20,11 @@
   "category": "ars_thaumaturgia:ars_thaumaturgia",
   "name": "research.ars_thaumaturgia.sourcebloom_node_focus.title",
   "parents": [
-    "~ars_thaumaturgia:unlock_ars_thaumaturgia",
+    "ars_thaumaturgia:unlock_ars_thaumaturgia",
     "thaumaturgicbases:node_foci"
   ],
-  "column": -8,
-  "row": 2,
+  "column": -11,
+  "row": -1,
   "icons": [
     "thaumaturgicbases:node_focus"
   ],

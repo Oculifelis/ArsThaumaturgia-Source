@@ -479,9 +479,11 @@ final class CreatureSelfTest extends StageSelfTest {
         drop(new ItemStack(sapling, 2), Vec3.atBottomCenterOf(base.offset(2, 0, 2)));
         ISourceCap jar = sourceJar(base.offset(0, 0, -6), 1000);
         golem(player, base, "flourishing_archwood", false);
-        advance(45);
+        // Look right after the harvest: a picked pod can grow again on its next random tick.
+        until(45, () -> level.getBlockState(pod).getValue(CocoaBlock.AGE) < 2);
         check(level.getBlockState(pod).getValue(CocoaBlock.AGE) == 0 && lying(s -> s.is(BlockRegistry.BASTION_POD.asItem())) == 3,
                 "the ripe pod is " + level.getBlockState(pod) + " with " + lying(s -> s.is(BlockRegistry.BASTION_POD.asItem())) + " Bastion Pods picked, wanted 3");
+        until(45, () -> level.getBlockState(soil.above()).is(Block.byItem(sapling)));
         check(level.getBlockState(soil.above()).is(Block.byItem(sapling)) && lying(s -> s.is(sapling)) == 1,
                 "on the dirt stands " + level.getBlockState(soil.above()) + " and " + lying(s -> s.is(sapling)) + " of 2 saplings are left");
         until(300, () -> age(crop) == 7);
@@ -586,6 +588,33 @@ final class CreatureSelfTest extends StageSelfTest {
         player.setShiftKeyDown(false);
         int back = held(player, s -> s.is(ATCritters.SOURCESTONE_BULWARK_ITEM.get()));
         check(body.isRemoved() && back == 1, "sneaking with an empty hand gave " + back + " Bulwark items, gone " + body.isRemoved());
+
+        // Folding and placing it again keeps its wounds and its name.
+        ItemStack whole = fold(player, null, 0);
+        check(whole.getComponentsPatch().isEmpty(), "an unhurt, unnamed Bulwark folded into an item with " + whole.getComponentsPatch());
+        ItemStack hurt = fold(player, "Rampart", 123);
+        useOn(player, base.below(), hurt);
+        var again = level.getEntitiesOfClass(SourcestoneBulwark.class, new AABB(base).inflate(2)).getFirst();
+        saw("a Bulwark with 123 Health folded and came back with {} and the name {}", again.getHealth(), again.getCustomName());
+        check(near(again.getHealth(), 123, 0.01), "a folded Bulwark with 123 health came back with " + again.getHealth());
+        check(again.hasCustomName() && again.getCustomName().getString().equals("Rampart"), "a folded Bulwark came back named " + again.getCustomName());
+    }
+
+    /** Places a Bulwark, names it and cuts its health when asked, and folds it up again. */
+    private ItemStack fold(ServerPlayer player, String name, float health) {
+        player.getInventory().clearContent();
+        useOn(player, base.below(), new ItemStack(ATCritters.SOURCESTONE_BULWARK_ITEM.get()));
+        var body = level.getEntitiesOfClass(SourcestoneBulwark.class, new AABB(base).inflate(2)).getFirst();
+        if (name != null) body.setCustomName(net.minecraft.network.chat.Component.literal(name));
+        if (health > 0) body.setHealth(health);
+        player.setShiftKeyDown(true);
+        click(player, body, ItemStack.EMPTY);
+        player.setShiftKeyDown(false);
+        for (int i = 0; i < player.getInventory().getContainerSize(); i++) {
+            ItemStack stack = player.getInventory().getItem(i);
+            if (stack.is(ATCritters.SOURCESTONE_BULWARK_ITEM.get())) return player.getInventory().removeItemNoUpdate(i);
+        }
+        throw new IllegalStateException("the Bulwark did not fold");
     }
 
     /** Three paid pulses, then an empty jar. */

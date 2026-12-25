@@ -18,6 +18,9 @@ Data-driven tables let packs tune aspect yields, focus pricing, conversions, pri
 [[mixins]]
 config="ars_thaumaturgia.mixins.json"
 
+[[mixins]]
+config="ars_thaumaturgia.features.mixins.json"
+
 [[dependencies.${mod_id}]]
     modId="neoforge"
     type="required"

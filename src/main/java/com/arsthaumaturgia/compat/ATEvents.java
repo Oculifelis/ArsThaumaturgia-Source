@@ -1,5 +1,6 @@
 package com.arsthaumaturgia.compat;
 
+import com.hollingsworth.arsnouveau.common.entity.EntityProjectileSpell;
 import com.arsthaumaturgia.ArsThaumaturgia;
 import com.arsthaumaturgia.block.AurelianSourcelinkBlockEntity;
 import com.arsthaumaturgia.block.ThaumicSpellPrismBlockEntity;
@@ -81,6 +82,10 @@ public final class ATEvents {
 
     /** An infusion pays the nearest Aurelian Sourcelink for the aspects it used up beyond what the result holds. */
     public static void onInfusionCrafted(InfusionCraftedEvent event) {
+        // A better Source Focus keeps the spell inscribed on the one it was made from.
+        if (event.getCatalyst().getItem() instanceof SourceFocusItem && event.getResult().getItem() instanceof SourceFocusItem) {
+            event.getResult().applyComponents(event.getCatalyst().getComponentsPatch());
+        }
         ServerLevel level = event.getLevel();
         BlockPos matrixPos = event.getMatrixPos();
         if (!(level.getBlockEntity(matrixPos) instanceof InfusionPoints matrix)) return;
@@ -323,10 +328,14 @@ public final class ATEvents {
         if (!(proj.level() instanceof ServerLevel sl)) return;
         if (!proj.getPersistentData().contains(ThaumicSpellPrismBlockEntity.PROJ_ASPECT_TAG)) return;
 
-        ResourceLocation aspectId = ResourceLocation.tryParse(proj.getPersistentData().getString(ThaumicSpellPrismBlockEntity.PROJ_ASPECT_TAG));
-        if (aspectId == null) return;
-        ATDataTables.PrismAspectEffect effect = ATDataTables.prismEffect(aspectId);
-        if (effect == null) return;
+        for (ResourceLocation aspectId : ThaumicSpellPrismBlockEntity.aspectsOn(proj)) {
+            ATDataTables.PrismAspectEffect effect = ATDataTables.prismEffect(aspectId);
+            if (effect != null) applyPrismEffect(event, proj, sl, effect);
+        }
+    }
+
+    private static void applyPrismEffect(SpellProjectileHitEvent event, EntityProjectileSpell proj, ServerLevel sl,
+                                         ATDataTables.PrismAspectEffect effect) {
 
         var hit = event.getHitResult();
         LivingEntity owner = proj.getOwner() instanceof LivingEntity l ? l : null;

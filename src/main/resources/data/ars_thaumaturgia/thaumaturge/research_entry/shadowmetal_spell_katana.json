@@ -12,11 +12,11 @@
   "category": "ars_thaumaturgia:ars_thaumaturgia",
   "name": "research.ars_thaumaturgia.shadowmetal_spell_katana.title",
   "parents": [
-    "~ars_thaumaturgia:unlock_ars_thaumaturgia",
+    "ars_thaumaturgia:unlock_ars_thaumaturgia",
     "taintedmagic:shadowmetal_katana"
   ],
-  "column": 8,
-  "row": 4,
+  "column": 11,
+  "row": -1,
   "icons": [
     "taintedmagic:shadowmetal_katana"
   ],

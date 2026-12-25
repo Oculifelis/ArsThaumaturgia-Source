@@ -8,10 +8,10 @@
   "category": "ars_thaumaturgia:ars_thaumaturgia",
   "name": "research.ars_thaumaturgia.source_armaments.title",
   "parents": [
-    "~ars_thaumaturgia:unlock_ars_thaumaturgia",
+    "ars_thaumaturgia:unlock_ars_thaumaturgia",
     "thaumaturge:elemental_tools"
   ],
-  "column": 4,
+  "column": 6,
   "row": 2,
   "icons": [
     "ars_nouveau:enchanters_sword"

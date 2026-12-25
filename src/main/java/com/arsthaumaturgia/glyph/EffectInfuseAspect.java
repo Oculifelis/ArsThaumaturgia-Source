@@ -151,6 +151,6 @@ public class EffectInfuseAspect extends AbstractEffect {
 
     @Override
     public String getBookDescription() {
-        return "Reads the strongest Essentia aspect of the creature or block it touches and gives a short matching effect: Aer brings speed, Ignis sets fire, Gelum slows. Datapacks set the effect for each aspect.";
+        return "Reads the strongest Essentia aspect of the creature or block it touches and gives a short matching effect. Aer brings speed, Ignis sets fire and Gelum slows. On a block, good effects go to the caster and bad ones to creatures nearby. Datapacks set the effect for each aspect.";
     }
 }

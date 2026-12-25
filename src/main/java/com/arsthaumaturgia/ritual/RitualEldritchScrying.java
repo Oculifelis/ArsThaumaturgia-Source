@@ -183,7 +183,7 @@ public class RitualEldritchScrying extends AbstractRitual {
 
     @Override
     public String getLangDescription() {
-        return "Marks Aura Nodes, Eldritch Obelisks, Cinnabar and Amber ore within three chunks for three minutes. Players beside the brazier see them through walls, each in its aspect colour.";
+        return "Marks Aura Nodes, Eldritch Obelisks, Cinnabar and Amber ore within three chunks for three minutes. Players beside the brazier see them through walls, each in its aspect color. Costs 1,000 Source.";
     }
 
     @Override

@@ -410,7 +410,7 @@ final class CritterSelfTest {
         seal.filter().ifPresentOrElse(f -> f.setStack(0, new ItemStack(tablets.get(healing))), () -> failures.add("Ritual seal has no filter slot"));
         var cfg = ATCritterTables.ritualSeal();
         if (!brazier.equals(com.arsthaumaturgia.critter.RitualSealBehavior.findBrazier(level, seal, cfg))) failures.add("Ritual seal did not find its brazier");
-        if (!store.equals(com.arsthaumaturgia.critter.RitualSealBehavior.findStore(level, seal, brazier, healing, cfg))) failures.add("Ritual seal did not find the tablet chest");
+        if (!store.equals(com.arsthaumaturgia.critter.RitualSealBehavior.findStore(level, seal, brazier, healing::equals, cfg))) failures.add("Ritual seal did not find the tablet chest");
         place(level, brazier.north(), Blocks.REDSTONE_BLOCK.defaultBlockState());
         if (!com.arsthaumaturgia.critter.RitualSealBehavior.powered(level, seal)) failures.add("Ritual seal does not see redstone power");
         level.removeBlock(brazier.north(), false);

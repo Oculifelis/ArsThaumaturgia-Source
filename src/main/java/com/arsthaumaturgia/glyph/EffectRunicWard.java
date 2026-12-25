@@ -68,6 +68,6 @@ public class EffectRunicWard extends AbstractEffect {
 
     @Override
     public String getBookDescription() {
-        return "Surrounds the target with a temporary Runic Ward that absorbs incoming blows.";
+        return "Surrounds the target with a temporary Runic Ward that absorbs incoming blows for 25 seconds. Extend Time adds 15 seconds.";
     }
 }

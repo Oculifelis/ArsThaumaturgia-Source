@@ -47,9 +47,13 @@ final class AddonGearSelfTest extends StageSelfTest {
         scene("source gem cap", this::gemCap);
         if (ModList.get().isLoaded("thaumaturgicbases")) {
             scene("source gem casting bracelet", () -> Bases.bracelet(this));
-            scene("sigil frame", () -> Bases.sigil(this));
-            scene("glyph frame", () -> Bases.glyph(this));
-            scene("overcharge frame", () -> Bases.overcharge(this));
+            // Bases lets each player fire with either mouse button.
+            for (boolean left : new boolean[] {false, true}) {
+                String button = left ? ", left button" : ", right button";
+                scene("sigil frame" + button, () -> Bases.sigil(this, left));
+                scene("glyph frame" + button, () -> Bases.glyph(this, left));
+                scene("overcharge frame" + button, () -> Bases.overcharge(this, left));
+            }
         }
         if (ModList.get().isLoaded("thaumaturgictinkerer")) {
             scene("deep reserve and wellspring", this::books);
@@ -261,13 +265,43 @@ final class AddonGearSelfTest extends StageSelfTest {
             return cow;
         }
 
-        /** One pull of the trigger; returns the damage it did. */
+        /** One pull of the trigger, with the button this player fires with. */
+        private static void pull(AddonGearSelfTest t, ServerPlayer player) {
+            if (com.thaumaturgicbases.revolver.GunButtons.left(player)) {
+                com.thaumaturgicbases.revolver.GunButtons.attackFire(player, InteractionHand.MAIN_HAND);
+            } else {
+                player.gameMode.useItem(player, t.level, player.getMainHandItem(), InteractionHand.MAIN_HAND);
+            }
+        }
+
+        /** The other button never fires, loads or charges anything. */
+        private static void wrongButton(AddonGearSelfTest t, ServerPlayer player) {
+            if (!com.thaumaturgicbases.revolver.GunButtons.left(player)) return;
+            t.advance(40);
+            int had = shots(player.getMainHandItem());
+            double mana = mana(player).getCurrentMana();
+            player.gameMode.useItem(player, t.level, player.getMainHandItem(), InteractionHand.MAIN_HAND);
+            t.check(shots(player.getMainHandItem()) == had && mana(player).getCurrentMana() == mana,
+                    "the use key moved the shots from " + had + " to " + shots(player.getMainHandItem()) + " and took " + (mana - mana(player).getCurrentMana()) + " mana");
+        }
+
+        /** Pulls again and again during the delay between shots. None of it may cost or load anything. */
+        private static void spam(AddonGearSelfTest t, ServerPlayer player) {
+            int had = shots(player.getMainHandItem());
+            double mana = mana(player).getCurrentMana();
+            for (int i = 0; i < 3; i++) pull(t, player);
+            t.check(shots(player.getMainHandItem()) == had && mana(player).getCurrentMana() == mana,
+                    "pulls during the delay moved the shots from " + had + " to " + shots(player.getMainHandItem()) + " and took " + (mana - mana(player).getCurrentMana()) + " mana");
+        }
+
+        /** One shot, with more pulls right behind it; returns the damage it did. */
         private static float shoot(AddonGearSelfTest t, ServerPlayer player, Mob target) {
             target.setHealth(target.getMaxHealth());
             target.setPos(Vec3.atBottomCenterOf(t.base.north(5)));
             target.setDeltaMovement(Vec3.ZERO);
             look(player, target.getBoundingBox().getCenter());
-            player.gameMode.useItem(player, t.level, player.getMainHandItem(), InteractionHand.MAIN_HAND);
+            pull(t, player);
+            spam(t, player);
             t.until(12, () -> lost(target) > 0);
             return lost(target);
         }
@@ -282,16 +316,21 @@ final class AddonGearSelfTest extends StageSelfTest {
             t.advance(40);
             mana(player).setMana(200);
             double before = mana(player).getCurrentMana();
-            player.gameMode.useItem(player, t.level, player.getMainHandItem(), InteractionHand.MAIN_HAND);
+            pull(t, player);
             double paid = before - mana(player).getCurrentMana();
+            spam(t, player);
             t.saw("the Mana reload took {} and loaded {}", paid, shots(player.getMainHandItem()));
             t.check(near(paid, 60, 0.1), "the reload took " + paid + " mana, wanted 60");
             t.check(shots(player.getMainHandItem()) == want, "the reload loaded " + shots(player.getMainHandItem()) + " shots, wanted " + want);
+            wrongButton(t, player);
+            load(player.getMainHandItem(), 0);
+            wrongButton(t, player);
             t.advance(40);
         }
 
-        static void sigil(AddonGearSelfTest t) {
-            var player = t.login("ATSigil");
+        static void sigil(AddonGearSelfTest t, boolean left) {
+            var player = t.login("ATSigil" + (left ? "L" : "R"));
+            com.thaumaturgicbases.revolver.GunButtons.setLeft(player, left);
             t.bigMana(player);
             var cow = target(t);
             ItemStack gun = fit(t, player, gun(), "sigil");
@@ -322,8 +361,9 @@ final class AddonGearSelfTest extends StageSelfTest {
             t.check(!cow.hasEffect(MobEffects.GLOWING), "a gun without its Sigil frame still marks");
         }
 
-        static void glyph(AddonGearSelfTest t) {
-            var player = t.login("ATGlyph");
+        static void glyph(AddonGearSelfTest t, boolean left) {
+            var player = t.login("ATGlyph" + (left ? "L" : "R"));
+            com.thaumaturgicbases.revolver.GunButtons.setLeft(player, left);
             t.bigMana(player);
             var cow = target(t);
             player.setItemInHand(InteractionHand.MAIN_HAND, fit(t, player, gun(), "glyph"));
@@ -354,8 +394,9 @@ final class AddonGearSelfTest extends StageSelfTest {
             reload(t, player, cow, 2);
         }
 
-        static void overcharge(AddonGearSelfTest t) {
-            var player = t.login("ATOvercharge");
+        static void overcharge(AddonGearSelfTest t, boolean leftButton) {
+            var player = t.login("ATOvercharge" + (leftButton ? "L" : "R"));
+            com.thaumaturgicbases.revolver.GunButtons.setLeft(player, leftButton);
             t.bigMana(player);
             var cow = target(t);
             ItemStack gun = fit(t, player, gun(), "overcharge");
@@ -364,8 +405,9 @@ final class AddonGearSelfTest extends StageSelfTest {
             mana(player).setMana(mana(player).getMaxMana());
             double before = mana(player).getCurrentMana();
             look(player, cow.getBoundingBox().getCenter());
-            player.gameMode.useItem(player, t.level, player.getMainHandItem(), InteractionHand.MAIN_HAND);
+            pull(t, player);
             double paid = before - mana(player).getCurrentMana();
+            spam(t, player);
             t.until(12, () -> lost(cow) > 0);
             float hit = lost(cow);
             t.advance(20);

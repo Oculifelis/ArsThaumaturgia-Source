@@ -154,11 +154,7 @@ public class FamiliarPech extends FamiliarEntity {
 
     /** True when the player has a living Pech familiar bound to them. */
     public static boolean hasPech(LivingEntity player) {
-        if (!(player instanceof Player)) return false;
-        for (FamiliarEntity f : FamiliarEntity.FAMILIAR_SET) {
-            if (f instanceof FamiliarPech && !f.isRemoved() && player.getUUID().equals(f.getOwnerID())) return true;
-        }
-        return false;
+        return player instanceof Player && BoundFamiliar.has(player, FamiliarPech.class);
     }
 
     /** True when any part of the spell is aspected Perditio, chosen or by default. */

@@ -2,10 +2,10 @@
   "category": "ars_thaumaturgia:ars_thaumaturgia",
   "name": "research.ars_thaumaturgia.thaumic_sifting.title",
   "parents": [
-    "~ars_thaumaturgia:unlock_ars_thaumaturgia",
+    "ars_thaumaturgia:unlock_ars_thaumaturgia",
     "thaumaturge:base_alchemy"
   ],
-  "column": 4,
+  "column": -10,
   "row": 4,
   "icons": [
     "ars_thaumaturgia:amber_bearing_sand"

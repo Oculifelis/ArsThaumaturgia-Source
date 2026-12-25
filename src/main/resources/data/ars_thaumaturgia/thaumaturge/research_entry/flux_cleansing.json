@@ -10,8 +10,8 @@
   "parents": [
     "ars_thaumaturgia:thaumic_rituals"
   ],
-  "column": -6,
-  "row": -4,
+  "column": -8,
+  "row": -3,
   "icons": [
     "ars_thaumaturgia:ritual_flux_cleansing"
   ],

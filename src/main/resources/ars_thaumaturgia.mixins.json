@@ -4,31 +4,12 @@
   "package": "com.arsthaumaturgia.mixin",
   "compatibilityLevel": "JAVA_21",
   "mixins": [
-    "AnnotatedCodexMixin",
-    "ApparatusResearchMixin",
-    "ArmorUpgradeMixin",
     "ArsSpellPaymentMixin",
-    "BindingRitualResearchMixin",
     "CastRunAccessor",
-    "FamiliarScriptResearchMixin",
-    "GlyphMixin",
-    "InfusionSourceMixin",
-    "InfusionSurgeMixin",
-    "MobJarResearchMixin",
-    "NodeManipulatorMixin",
-    "RevealingThreadMixin",
-    "RitualBrazierResearchMixin",
-    "RitualCandleMixin",
-    "SaplingBoostMixin",
-    "ScribesTileMixin",
-    "SoulSiphonMixin",
     "SourceFocusSpellMixin",
     "SourceFocusValidationMixin",
-    "SpellCrossbowMixin",
-    "SummonRitualMobsMixin",
     "ThaumaturgeSpellEngineMixin",
-    "ThaumaturgeSpellPricingMixin",
-    "VolcanicFeederMixin"
+    "ThaumaturgeSpellPricingMixin"
   ],
   "injectors": {
     "defaultRequire": 1

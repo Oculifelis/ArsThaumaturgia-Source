@@ -181,6 +181,19 @@ final class GlyphSelfTest {
         return found;
     }
 
+    /** Counts and removes the crystals this player picked up, then the ones on the ground. */
+    private Map<String, Integer> crystals(ServerPlayer player) {
+        Map<String, Integer> found = crystals();
+        for (int i = 0; i < player.getInventory().getContainerSize(); i++) {
+            ItemStack stack = player.getInventory().getItem(i);
+            Holder<IAspect> aspect = EssentiaCrystalAccess.aspect(stack);
+            if (aspect == null) continue;
+            found.merge(aspect.unwrapKey().orElseThrow().location().getPath(), stack.getCount(), Integer::sum);
+            player.getInventory().setItem(i, ItemStack.EMPTY);
+        }
+        return found;
+    }
+
     private void click(ServerPlayer player, BlockPos pos, Direction face, ItemStack stack) {
         player.setItemInHand(InteractionHand.MAIN_HAND, stack);
         player.gameMode.useItemOn(player, level, stack, InteractionHand.MAIN_HAND,
@@ -859,6 +872,12 @@ final class GlyphSelfTest {
 
     // --- Summon Wisp ---
 
+    private String state(ServerPlayer player) {
+        Vec3 aim = Vec3.atCenterOf(spot.below()).add(0, 0.5, 0);
+        return "caster at " + player.position() + ", stage at " + t.base + ", eyes " + player.getEyePosition().distanceTo(aim) + " from the aim, reach "
+                + player.blockInteractionRange() + ", health " + player.getHealth() + ", looking at " + player.pick(player.blockInteractionRange(), 1, false).getType();
+    }
+
     private WispEntity summon(ServerPlayer player, AbstractSpellPart... augments) {
         var before = new HashSet<>(level.getEntitiesOfClass(WispEntity.class, new AABB(t.base).inflate(30)));
         var parts = new ArrayList<AbstractSpellPart>(List.of(MethodTouch.INSTANCE, EffectSummonWisp.INSTANCE));
@@ -866,7 +885,7 @@ final class GlyphSelfTest {
         cast(player, Vec3.atCenterOf(spot.below()).add(0, 0.5, 0), parts.toArray(AbstractSpellPart[]::new));
         var now = new ArrayList<>(level.getEntitiesOfClass(WispEntity.class, new AABB(t.base).inflate(30)));
         now.removeAll(before);
-        if (now.size() != 1) throw new IllegalStateException("one cast called " + now.size() + " wisps");
+        if (now.size() != 1) throw new IllegalStateException("one cast called " + now.size() + " wisps, " + state(player));
         return now.getFirst();
     }
 
@@ -934,8 +953,8 @@ final class GlyphSelfTest {
             t.advance(1);
             for (var entry : wisps.entrySet()) {
                 if (!entry.getValue().isRemoved() || gone.putIfAbsent(entry.getKey(), i) != null) continue;
-                // The player can pick up a crystal well before the next Wisp fades.
-                var dropped = crystals();
+                // A Wisp that fades beside its caster drops the crystal into their hands in the same tick.
+                var dropped = crystals(player);
                 String kind = entry.getValue().aspect().unwrapKey().orElseThrow().location().getPath();
                 t.check(dropped.equals(Map.of(kind, 1)), entry.getKey() + " Wisp dropped " + dropped + ", expected one " + kind);
                 dropped.forEach((id, count) -> left.merge(id, count, Integer::sum));
@@ -946,5 +965,27 @@ final class GlyphSelfTest {
         t.check(Math.abs(gone.getOrDefault("Extend Time", 0) - 900) <= 12, "a Wisp with Extend Time stayed " + gone.get("Extend Time") + " ticks, not 900");
         t.check(Math.abs(gone.getOrDefault("Duration Down", 0) - 300) <= 12, "a Wisp with Duration Down stayed " + gone.get("Duration Down") + " ticks, not 300");
         t.check(left.values().stream().mapToInt(Integer::intValue).sum() == 3 && left.getOrDefault(aspect, 0) >= 1, "three fading Wisps left " + left);
+
+        // The same Wisp fading on top of its caster and far from them.
+        for (boolean close : new boolean[] {true, false}) {
+            crystals(player);
+            // Wisps and other mobs push a waiting caster about.
+            say("Summon Wisp: after the wait, {}", state(player));
+            RealPathSelfTest.stand(player, t.base);
+            WispEntity wisp = summon(player);
+            String kind = wisp.aspect().unwrapKey().orElseThrow().location().getPath();
+            wisp.setNoAi(true);
+            wisp.setPos(player.position().add(close ? 0 : 6, 0.5, 0));
+            var tag = wisp.getPersistentData().getCompound(com.arsthaumaturgia.glyph.EffectSummonWisp.TAG);
+            tag.putLong("until", 0);
+            wisp.getPersistentData().put(com.arsthaumaturgia.glyph.EffectSummonWisp.TAG, tag);
+            for (int i = 0; i < 40 && !wisp.isRemoved(); i++) t.advance(1);
+            t.advance(2);
+            var ground = crystals();
+            var bag = crystals(player);
+            say("Summon Wisp: fading {} its caster left {} on the ground and {} in the inventory", close ? "on" : "away from", ground, bag);
+            t.check((close ? bag : ground).equals(Map.of(kind, 1)) && (close ? ground : bag).isEmpty(),
+                    "a Wisp fading " + (close ? "on" : "away from") + " its caster left " + ground + " on the ground and " + bag + " in the inventory, expected one " + kind);
+        }
     }
 }

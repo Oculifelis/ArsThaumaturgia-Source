@@ -186,7 +186,8 @@ final class MachineSelfTest extends WorkshopStage {
 
     private void essentiaFlux() {
         BlockPos taint = at.offset(8, 0, 2);
-        setAura(0, 0);
+        // Below 10 Vis the wild crystals nearby wither, and each one that dies puts a whole Flux in the air.
+        setAura(60, 0);
         essentiaJar(taint, "vitium", 20);
         put(taint.above(), ATRegistry.ESSENTIA_SOURCELINK.get());
         tick(105);

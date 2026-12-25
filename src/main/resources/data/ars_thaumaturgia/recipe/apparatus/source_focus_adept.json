@@ -1,6 +1,6 @@
 {
   "type": "ars_nouveau:enchanting_apparatus",
-  "keepNbtOfReagent": false,
+  "keepNbtOfReagent": true,
   "reagent": {
     "item": "ars_thaumaturgia:source_focus_novice"
   },

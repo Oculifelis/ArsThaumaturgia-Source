@@ -8,7 +8,7 @@
   "category": "ars_thaumaturgia:ars_thaumaturgia",
   "name": "research.ars_thaumaturgia.vis_condenser.title",
   "parents": [
-    "~ars_thaumaturgia:unlock_ars_thaumaturgia",
+    "ars_thaumaturgia:unlock_ars_thaumaturgia",
     "thaumaturge:vis_battery"
   ],
   "column": -4,

@@ -1,5 +1,8 @@
 package com.arsthaumaturgia.compat;
 
+import com.arsthaumaturgia.hooks.FeatureHooks;
+import net.minecraft.ChatFormatting;
+import net.minecraft.network.chat.Component;
 import com.arsthaumaturgia.ArsThaumaturgia;
 import com.arsthaumaturgia.data.ATProgression;
 import com.leclowndu93150.thaumaturge.api.capability.PlayerResearchAccess;
@@ -33,7 +36,12 @@ public final class ATMilestones {
     }
 
     public static void onLogin(PlayerEvent.PlayerLoggedInEvent event) {
-        if (event.getEntity() instanceof ServerPlayer player) check(player);
+        if (!(event.getEntity() instanceof ServerPlayer player)) return;
+        check(player);
+        if (!FeatureHooks.missingGates().isEmpty() && player.server.getPlayerList().isOp(player.getGameProfile())) {
+            player.sendSystemMessage(Component.translatable("message.ars_thaumaturgia.features_off", String.join(", ", FeatureHooks.missingGates()))
+                    .withStyle(ChatFormatting.RED));
+        }
     }
 
     /** After {@code /reload}. A joining player also fires this event and is handled at login. */

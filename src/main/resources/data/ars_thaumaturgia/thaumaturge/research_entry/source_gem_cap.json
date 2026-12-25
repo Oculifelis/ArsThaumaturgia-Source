@@ -2,11 +2,11 @@
   "category": "ars_thaumaturgia:ars_thaumaturgia",
   "name": "research.ars_thaumaturgia.source_gem_cap.title",
   "parents": [
-    "~ars_thaumaturgia:unlock_ars_thaumaturgia",
+    "ars_thaumaturgia:unlock_ars_thaumaturgia",
     "thaumaturge:cap_thaumium"
   ],
-  "column": 6,
-  "row": -2,
+  "column": 7,
+  "row": -1,
   "icons": [
     "ars_thaumaturgia:wand_cap_source_gem"
   ],

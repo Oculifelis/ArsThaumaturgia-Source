@@ -20,10 +20,10 @@
   "category": "ars_thaumaturgia:ars_thaumaturgia",
   "name": "research.ars_thaumaturgia.glyph_frames.title",
   "parents": [
-    "~ars_thaumaturgia:unlock_ars_thaumaturgia",
+    "ars_thaumaturgia:unlock_ars_thaumaturgia",
     "thaumaturgicbases:revolver_frames"
   ],
-  "column": 8,
+  "column": 10,
   "row": 2,
   "icons": [
     "ars_thaumaturgia:revolver_frame_glyph"

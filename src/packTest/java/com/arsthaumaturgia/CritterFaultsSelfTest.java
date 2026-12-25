@@ -146,6 +146,10 @@ final class CritterFaultsSelfTest {
         scene("ritual golem killed", () -> ritualLost(true));
         scene("ritual golem picked up", () -> ritualLost(false));
         scene("ritual golem reloaded, lever left on", this::ritualReload);
+        scene("wisp binding with no player", this::bindingAlone);
+        scene("golem and a binding for nobody", this::bindingGolem);
+        scene("ferry seal gone, jars full", () -> ferryStranded(true));
+        scene("ferry seal gone, jars gone", () -> ferryStranded(false));
         scene("ferry golem killed", this::ferryKilled);
         scene("ferry takes the jar beside the marked jar", this::ferryBeside);
         scene("ferry at the edge of loaded land", this::ferryEdge);
@@ -256,10 +260,14 @@ final class CritterFaultsSelfTest {
     private ResourceLocation ritual;
 
     private void ritualSetup(int tablets) {
+        ritualSetup(tablets, RitualRegistry.getRitualItemMap().keySet().stream().filter(k -> k.getPath().contains("restoration") || k.getPath().contains("healing")).findFirst().orElseThrow());
+    }
+
+    private void ritualSetup(int tablets, ResourceLocation wanted) {
         brazier = at.offset(-8, 0, 0);
         chest = brazier.offset(4, 0, 4);
         lever = brazier.north();
-        ritual = RitualRegistry.getRitualItemMap().keySet().stream().filter(k -> k.getPath().contains("restoration") || k.getPath().contains("healing")).findFirst().orElseThrow();
+        ritual = wanted;
         put(brazier, BlockRegistry.RITUAL_BLOCK.get().defaultBlockState());
         put(chest, Blocks.CHEST.defaultBlockState());
         put(lever, Blocks.LEVER.defaultBlockState().setValue(LeverBlock.FACE, AttachFace.FLOOR));
@@ -295,6 +303,94 @@ final class CritterFaultsSelfTest {
 
     private boolean ritualRuns() {
         return level.getBlockEntity(brazier) instanceof RitualBrazierTile t && t.ritual != null && ritual.equals(t.ritual.getRegistryName()) && t.ritual.isRunning();
+    }
+
+    private static final ResourceLocation BINDING = ResourceLocation.parse("ars_nouveau:ritual_binding");
+
+    private net.minecraft.world.entity.Mob still(EntityType<? extends net.minecraft.world.entity.Mob> type, BlockPos pos) {
+        var mob = type.create(level);
+        mob.setNoAi(true);
+        mob.setNoGravity(true);
+        mob.moveTo(Vec3.atBottomCenterOf(pos));
+        level.addFreshEntity(mob);
+        return mob;
+    }
+
+    /** Redstone has no research. The brazier may not burn a tablet for a Wisp it will not bind. */
+    private void bindingAlone() {
+        BlockPos pit = at.offset(-8, 0, 0), signal = pit.north();
+        clearItems();
+        put(pit, BlockRegistry.RITUAL_BLOCK.get().defaultBlockState());
+        var tile = (RitualBrazierTile) level.getBlockEntity(pit);
+        tile.setRitual(BINDING);
+        var wisp = still(TTEntities.WISP.get(), pit.south(3));
+        put(signal, Blocks.REDSTONE_BLOCK.defaultBlockState());
+        tile.startRitual(null);
+        ticks(120);
+        check(tile.ritual != null && !tile.ritual.isRunning() && BINDING.equals(tile.ritual.getRegistryName()),
+                "redstone burned the tablet of a Wisp binding, left " + (tile.ritual == null ? "nothing" : tile.ritual.getRegistryName() + ", running " + tile.ritual.isRunning()));
+        check(wisp.isAlive() && lying(s -> true) == 0, "redstone bound a Wisp, alive " + wisp.isAlive() + ", on the ground "
+                + level.getEntitiesOfClass(ItemEntity.class, new AABB(at).inflate(24, 6, 24)).stream().map(e -> e.getItem() + " at " + e.blockPosition().subtract(at)).toList());
+
+        // Another creature beside the Wisp can still be bound with no player.
+        put(signal, Blocks.AIR.defaultBlockState());
+        var other = still(ModEntities.STARBUNCLE_TYPE.get(), pit.south(2));
+        tile.startRitual(null);
+        check(tile.ritual != null && tile.ritual.isRunning(), "redstone no longer binds a Starbuncle beside a Wisp");
+        until(200, other::isRemoved);
+        ticks(2);
+        check(other.isRemoved() && wisp.isAlive(), "the binding took the Starbuncle " + other.isRemoved() + " and left the Wisp " + wisp.isAlive());
+        wisp.discard();
+    }
+
+    private void bindingGolem() {
+        ritualSetup(1, BINDING);
+        var wisp = still(TTEntities.WISP.get(), brazier.south(3));
+        EntityThaumaturgeGolem golem = golem(at.offset(-4, 0, 2), "sourcewood", null);
+        use(lever, ItemStack.EMPTY);
+        ticks(800);
+        var stock = (Container) level.getBlockEntity(chest);
+        check(stock.getItem(0).is(tablet().getItem()) && RitualSealBehavior.carried(golem) == null && !ritualRuns(),
+                "the golem used a tablet on a Wisp nobody may bind, chest holds " + stock.getItem(0) + ", " + lying(s -> s.is(tablet().getItem())) + " on the ground");
+        wisp.discard();
+        use(lever, ItemStack.EMPTY);
+        ticks(20);
+        use(lever, ItemStack.EMPTY);
+        check(until(2400, this::ritualRuns), "with the Wisp gone the golem did not start the ritual");
+    }
+
+    private static void fill(ISourceCap jar) {
+        for (int i = 0; i < 1000 && jar.receiveSource(100000, false) > 0; i++) { }
+    }
+
+    /** The seal goes while the golem carries Source and no jar has room. The golem keeps it for the next seal. */
+    private void ferryStranded(boolean full) {
+        BlockPos dest = at.offset(-6, 0, 0), from = dest.offset(2, 1, 2);
+        put(from.below(), Blocks.STONE.defaultBlockState());
+        ISourceCap a = sourceJar(from, 1000), b = sourceJar(dest, 0);
+        SealPos seal = seal(dest, Direction.UP, "source_ferry", ATCritters.SOURCE_FERRY.get());
+        EntityThaumaturgeGolem golem = golem(at.offset(-2, 0, 1), "blazing_archwood", null);
+        if (!check(until(1200, () -> SourceFerrySealBehavior.carried(golem) > 0), "The golem never collected Source")) return;
+        int had = SourceFerrySealBehavior.carried(golem);
+        if (full) {
+            fill(a);
+            fill(b);
+        } else {
+            put(from, Blocks.AIR.defaultBlockState());
+            put(dest, Blocks.AIR.defaultBlockState());
+        }
+        SealHandler.removeSealEntity(level, seal, true);
+        ticks(40);
+        int kept = SourceFerrySealBehavior.carried(golem);
+        check(kept == had, "The golem carried " + had + " Source, " + kept + " was left without its seal");
+        if (SourceFerrySealBehavior.carried(golem) == 0) return;
+
+        put(from, Blocks.AIR.defaultBlockState());
+        put(dest, Blocks.AIR.defaultBlockState());
+        ISourceCap fresh = sourceJar(dest, 0);
+        seal(dest, Direction.UP, "source_ferry", ATCritters.SOURCE_FERRY.get());
+        check(until(2400, () -> fresh.getSource() == had), "A new seal got " + fresh.getSource() + " of the " + had + " Source the golem had kept");
+        check(SourceFerrySealBehavior.carried(golem) == 0, "The golem still carries " + SourceFerrySealBehavior.carried(golem));
     }
 
     private void ritualReload() {

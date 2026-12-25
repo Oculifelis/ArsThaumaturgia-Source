@@ -2,11 +2,11 @@
   "category": "ars_thaumaturgia:ars_thaumaturgia",
   "name": "research.ars_thaumaturgia.familiar_wisp.title",
   "parents": [
-    "~ars_thaumaturgia:unlock_ars_thaumaturgia",
+    "ars_thaumaturgia:unlock_ars_thaumaturgia",
     "thaumaturge:infusion"
   ],
-  "column": -4,
-  "row": 6,
+  "column": -9,
+  "row": 2,
   "icons": [
     "ars_nouveau:ritual_binding"
   ],

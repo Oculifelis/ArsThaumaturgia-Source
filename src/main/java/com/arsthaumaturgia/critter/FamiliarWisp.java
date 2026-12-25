@@ -1,7 +1,6 @@
 package com.arsthaumaturgia.critter;
 
 import com.arsthaumaturgia.ArsThaumaturgia;
-import com.hollingsworth.arsnouveau.common.entity.familiar.FamiliarEntity;
 import com.hollingsworth.arsnouveau.common.entity.familiar.FlyingFamiliarEntity;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.EntityType;
@@ -36,10 +35,6 @@ public class FamiliarWisp extends FlyingFamiliarEntity {
 
     /** True when the player has a living Wisp familiar bound to them. */
     public static boolean hasWisp(Player player) {
-        if (player == null) return false;
-        for (FamiliarEntity f : FamiliarEntity.FAMILIAR_SET) {
-            if (f instanceof FamiliarWisp && !f.isRemoved() && player.getUUID().equals(f.getOwnerID())) return true;
-        }
-        return false;
+        return player != null && BoundFamiliar.has(player, FamiliarWisp.class);
     }
 }

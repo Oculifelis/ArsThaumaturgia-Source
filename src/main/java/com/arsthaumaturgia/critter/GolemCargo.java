@@ -13,7 +13,7 @@ import org.jetbrains.annotations.Nullable;
 
 /** Remembers which seal a golem carries something for, so the job can go on after a reload and nothing is lost with the golem. */
 final class GolemCargo {
-    private static final double SEARCH_RANGE = 64.0;
+    static final double SEARCH_RANGE = 64.0;
 
     private GolemCargo() {}
 

@@ -2,10 +2,10 @@
   "category": "ars_thaumaturgia:ars_thaumaturgia",
   "name": "research.ars_thaumaturgia.source_golem_seals.title",
   "parents": [
-    "~ars_thaumaturgia:unlock_ars_thaumaturgia",
+    "ars_thaumaturgia:unlock_ars_thaumaturgia",
     "thaumaturge:control_seals"
   ],
-  "column": 2,
+  "column": 0,
   "row": 6,
   "icons": [
     "ars_thaumaturgia:seal_source_ferry"
@@ -52,5 +52,8 @@
       "amount": 2
     }
   ],
-  "complexity": 2
+  "complexity": 2,
+  "meta": [
+    "reverse"
+  ]
 }

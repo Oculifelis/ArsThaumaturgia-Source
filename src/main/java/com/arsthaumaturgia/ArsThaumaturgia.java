@@ -18,6 +18,7 @@ import com.arsthaumaturgia.critter.EssentiaCourierBehavior;
 import com.arsthaumaturgia.critter.SlimeJarEssentia;
 import com.arsthaumaturgia.critter.WispFamiliarHolder;
 import com.arsthaumaturgia.data.ATCritterTables;
+import com.arsthaumaturgia.hooks.FeatureHooks;
 import com.arsthaumaturgia.registry.ATCritters;
 import com.hollingsworth.arsnouveau.api.registry.BehaviorRegistry;
 import com.hollingsworth.arsnouveau.api.registry.FamiliarRegistry;
@@ -98,6 +99,7 @@ public class ArsThaumaturgia {
         NeoForge.EVENT_BUS.addListener(ATEvents::onThaumSpellCastPost);
         NeoForge.EVENT_BUS.addListener(com.arsthaumaturgia.glyph.CastTap::onResolve);
         NeoForge.EVENT_BUS.addListener(com.arsthaumaturgia.glyph.CastTap::onArrow);
+        NeoForge.EVENT_BUS.addListener(com.arsthaumaturgia.glyph.CastTap::onServerStopped);
         NeoForge.EVENT_BUS.addListener(ATEvents::onArsSpellCost);
         NeoForge.EVENT_BUS.addListener(ATEvents::onArsSpellPayment);
         NeoForge.EVENT_BUS.addListener(ATEvents::onManaRegenCalc);
@@ -121,6 +123,7 @@ public class ArsThaumaturgia {
     }
 
     private void commonSetup(FMLCommonSetupEvent event) {
+        FeatureHooks.verify();
         event.enqueueWork(() -> {
             CritterJarBehaviors.registerAll();
             BehaviorRegistry.register(EssentiaCourierBehavior.ID, (entity, tag) -> new EssentiaCourierBehavior(entity, tag));

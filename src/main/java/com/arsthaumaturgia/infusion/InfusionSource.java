@@ -1,5 +1,6 @@
 package com.arsthaumaturgia.infusion;
 
+import com.arsthaumaturgia.hooks.FeatureHooks;
 import com.arsthaumaturgia.api.event.InfusionSourceCostEvent;
 import com.arsthaumaturgia.config.ATConfig;
 import com.arsthaumaturgia.data.ATDataTables;
@@ -23,7 +24,7 @@ public final class InfusionSource {
     private static final int MAX_CHUNK = 1000;
 
     public static boolean enabled() {
-        return ATConfig.INFUSION_SOURCE_ENABLED.get();
+        return ATConfig.INFUSION_SOURCE_ENABLED.get() && FeatureHooks.ok("InfusionSourceMixin");
     }
 
     /** Cost for a craft starting now: data table value times the config multiplier, then the API event. */

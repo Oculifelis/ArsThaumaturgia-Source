@@ -15,6 +15,7 @@ import com.leclowndu93150.thaumaturge.api.golems.tasks.Task;
 import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.AABB;
 import org.jetbrains.annotations.Nullable;
@@ -52,12 +53,19 @@ public class SourceFerrySealBehavior implements ISealBehavior {
             return;
         }
         BlockPos provider = findProvider(level, seal, dest);
+        // With no jar to draw from, a golem that still holds Source from a removed seal can come and claim the job.
+        if (provider == null && strandedNear(level, dest)) provider = dest;
         if (provider == null) return;
         Task task = Task.atBlock(seal.pos(), provider);
         task.setData(STAGE_COLLECT);
         task.setPriority(seal.priority());
         GolemHelper.addGolemTask(level, task);
         pending = task;
+    }
+
+    private static boolean strandedNear(ServerLevel level, BlockPos dest) {
+        return !level.getEntitiesOfClass(LivingEntity.class, new AABB(dest).inflate(GolemCargo.SEARCH_RANGE),
+                e -> e.isAlive() && e instanceof IGolemAPI golem && carried(golem) > 0 && GolemCargo.sealOf(golem, SEAL_KEY) == null).isEmpty();
     }
 
     @Nullable
@@ -88,7 +96,8 @@ public class SourceFerrySealBehavior implements ISealBehavior {
     public boolean canPerform(ISealEntity seal, IGolemAPI golem, Task task) {
         int carried = carried(golem);
         if (task.data() == STAGE_DELIVER) return carried > 0 && !GolemCargo.busyElsewhere(golem, seal.pos(), SEAL_KEY);
-        return carried <= 0 || !GolemCargo.busyElsewhere(golem, seal.pos(), SEAL_KEY);
+        if (carried <= 0) return !task.pos().equals(seal.pos().pos());
+        return !GolemCargo.busyElsewhere(golem, seal.pos(), SEAL_KEY);
     }
 
     private void queueDelivery(ServerLevel level, ISealEntity seal, IGolemAPI golem) {
@@ -114,7 +123,7 @@ public class SourceFerrySealBehavior implements ISealBehavior {
             ISourceCap target = source(level, seal.pos().pos());
             int room = target == null ? 0 : target.receiveSource(cfg.transferPerVisit(), true);
             int want = Math.min(cfg.transferPerVisit(), room) - carried(golem);
-            if (want > 0) collect(level, task.pos(), golem, want);
+            if (want > 0 && !task.pos().equals(seal.pos().pos())) collect(level, task.pos(), golem, want);
             if (carried(golem) <= 0) return true;
             GolemCargo.assign(golem, SEAL_KEY, seal.pos());
             queueDelivery(level, seal, golem);
@@ -159,22 +168,30 @@ public class SourceFerrySealBehavior implements ISealBehavior {
         } else data.putInt(CARRIED_KEY, amount);
     }
 
-    /** Puts carried Source back into the jar it came from, or else into jars near the golem. */
+    /**
+     * Puts carried Source back into the jar it came from, or else into jars near the golem. What fits nowhere stays
+     * with the golem, free for the next Source Ferry seal.
+     */
     static void returnCarried(ServerLevel level, IGolemAPI golem) {
         int left = carried(golem);
         if (left <= 0) return;
         CompoundTag data = golem.asEntity().getPersistentData();
         ISourceCap from = data.contains(FROM_KEY) ? source(level, BlockPos.of(data.getLong(FROM_KEY))) : null;
-        setCarried(golem, 0);
         if (from != null) left -= from.receiveSource(left, false);
-        if (left <= 0) return;
+        if (left > 0) left = storeNear(level, golem, left);
+        setCarried(golem, left);
+        GolemCargo.assign(golem, SEAL_KEY, null);
+    }
+
+    private static int storeNear(ServerLevel level, IGolemAPI golem, int left) {
         for (ISpecialSourceProvider jar : SourceUtil.canGiveSource(golem.asEntity().blockPosition(), level, ATCritterTables.sourceFerry().range())) {
             var tile = jar.getSource();
             int before = tile.getSource();
             tile.addSource(left);
             left -= Math.max(0, tile.getSource() - before);
-            if (left <= 0) return;
+            if (left <= 0) return 0;
         }
+        return left;
     }
 
     @Nullable

@@ -1,5 +1,6 @@
 package com.arsthaumaturgia.spell;
 
+import net.neoforged.neoforge.event.server.ServerStoppedEvent;
 import com.arsthaumaturgia.ArsThaumaturgia;
 import com.arsthaumaturgia.registry.ATRegistry;
 import com.hollingsworth.arsnouveau.api.event.SpellModifierEvent;
@@ -73,6 +74,11 @@ public final class GlyphEchoBehavior extends AbstractModifierBehavior {
     public static void init(IEventBus gameBus) {
         gameBus.addListener(GlyphEchoBehavior::onModifier);
         gameBus.addListener(GlyphEchoBehavior::onServerTick);
+        // Held casts point at the old world, so a single-player game must not carry them into the next one.
+        gameBus.addListener((ServerStoppedEvent event) -> {
+            PENDING.clear();
+            ECHO_CASTS.clear();
+        });
     }
 
     private static void onModifier(SpellModifierEvent event) {

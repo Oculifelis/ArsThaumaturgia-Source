@@ -4,7 +4,10 @@ import com.arsthaumaturgia.block.AurelianSourcelinkBlockEntity;
 import com.arsthaumaturgia.block.SourceStabilizerPylonBlockEntity;
 import com.arsthaumaturgia.data.ATDataTables;
 import com.arsthaumaturgia.registry.ATRegistry;
+import com.hollingsworth.arsnouveau.api.spell.Spell;
 import com.hollingsworth.arsnouveau.common.block.tile.SourceJarTile;
+import com.hollingsworth.arsnouveau.common.spell.effect.EffectHarm;
+import com.hollingsworth.arsnouveau.common.spell.method.MethodTouch;
 import com.leclowndu93150.thaumaturge.api.aspect.AspectIndexAccess;
 import com.leclowndu93150.thaumaturge.api.aspect.AspectInstance;
 import com.leclowndu93150.thaumaturge.api.aspect.IAspectContainer;
@@ -63,6 +66,7 @@ final class AltarSelfTest extends WorkshopStage {
         scene("a matrix broken in the middle of an infusion", this::brokenMatrix);
         scene("infusion bursts", this::bursts);
         scene("Stabilizer Pylons on a wild infusion", this::pylons);
+        scene("the Archmage Source Focus keeps its spell", this::archmageSpell);
     }
 
     // --- the altar ---
@@ -102,7 +106,11 @@ final class AltarSelfTest extends WorkshopStage {
 
     /** Lays out a recipe with enough essentia for it, and starts it. */
     private void start(InfusionRecipe recipe) {
-        this.<BlockEntityPedestal>be(at).setItem(one(recipe.catalyst()));
+        start(recipe, one(recipe.catalyst()));
+    }
+
+    private void start(InfusionRecipe recipe, ItemStack catalyst) {
+        this.<BlockEntityPedestal>be(at).setItem(catalyst);
         for (int i = 0; i < PEDESTALS.length; i++) {
             pedestal(PEDESTALS[i]).setItem(i < recipe.components().size() ? one(recipe.components().get(i)) : ItemStack.EMPTY);
         }
@@ -177,6 +185,20 @@ final class AltarSelfTest extends WorkshopStage {
         }
         int wanted = ModList.get().isLoaded("thaumaturgicbases") ? 18 : 14;
         check(done == wanted, done + " infusions take Source, wanted " + wanted);
+    }
+
+    private void archmageSpell() {
+        build();
+        sourceJar(at.offset(7, 0, -2), 10000);
+        sourceJar(at.offset(7, 0, 2), 10000);
+        Spell spell = new Spell(MethodTouch.INSTANCE, EffectHarm.INSTANCE);
+        ItemStack adept = new ItemStack(ATRegistry.SOURCE_FOCUS_ADEPT.get());
+        adept.set(ATRegistry.BOUND_ARS_SPELL.get(), spell);
+        start(recipe("source_focus_archmage"), adept);
+        check(finish(600), "the infusion never finished");
+        ItemStack made = this.<BlockEntityPedestal>be(at).getItem();
+        check(made.is(ATRegistry.SOURCE_FOCUS_ARCHMAGE.get()), "the infusion made " + made);
+        check(spell.equals(made.get(ATRegistry.BOUND_ARS_SPELL.get())), "the Archmage Source Focus holds " + made.get(ATRegistry.BOUND_ARS_SPELL.get()));
     }
 
     private void shortOfSource() {

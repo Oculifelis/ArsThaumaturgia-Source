@@ -16,11 +16,11 @@
   "category": "ars_thaumaturgia:ars_thaumaturgia",
   "name": "research.ars_thaumaturgia.source_gem_bracelet.title",
   "parents": [
-    "~ars_thaumaturgia:unlock_ars_thaumaturgia",
+    "ars_thaumaturgia:unlock_ars_thaumaturgia",
     "thaumaturgicbases:bracelets"
   ],
-  "column": 6,
-  "row": -4,
+  "column": 9,
+  "row": -2,
   "icons": [
     "ars_thaumaturgia:source_gem_casting_bracelet"
   ],

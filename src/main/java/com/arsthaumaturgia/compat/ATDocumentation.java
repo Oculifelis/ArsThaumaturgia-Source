@@ -1,6 +1,7 @@
 package com.arsthaumaturgia.compat;
 
 import com.arsthaumaturgia.ArsThaumaturgia;
+import com.arsthaumaturgia.config.ATFeatures;
 import com.arsthaumaturgia.registry.ATCritters;
 import com.arsthaumaturgia.registry.ATRegistry;
 import com.hollingsworth.arsnouveau.api.documentation.ReloadDocumentationEvent;
@@ -22,6 +23,62 @@ public final class ATDocumentation {
     /** The Source an infusion of ours costs, read from the synced table so a datapack's number shows. */
     private static String cost(String infusion) {
         return String.format(java.util.Locale.ROOT, "%,d", com.arsthaumaturgia.data.ATDataTables.infusionSourceCost(ArsThaumaturgia.id("infusion/" + infusion)));
+    }
+
+    private static net.minecraft.world.item.Item item(String modid, String path) {
+        return net.minecraft.core.registries.BuiltInRegistries.ITEM.get(net.minecraft.resources.ResourceLocation.fromNamespaceAndPath(modid, path));
+    }
+
+    /** One notebook entry with a text page for each of {@code parts}, found by searching for any of {@code items}. */
+    private static void page(com.hollingsworth.arsnouveau.api.documentation.DocCategory category, String name,
+                             net.minecraft.world.item.Item icon, java.util.List<String> parts, net.minecraft.world.item.Item... items) {
+        String key = "ars_nouveau.page.ars_thaumaturgia." + name + ".";
+        DocEntryBuilder page = new DocEntryBuilder(ArsThaumaturgia.MODID, category, name, ArsThaumaturgia.id("doc_" + name))
+                .withTitle(Component.translatable(key + "title"))
+                .withIcon(icon);
+        for (String part : parts) page.withTextPage(Component.translatable(key + part));
+        for (net.minecraft.world.item.Item it : items) {
+            if (it != net.minecraft.world.item.Items.AIR) page.addConnectedSearch(it);
+        }
+        DocumentationRegistry.registerEntry(category, page.build());
+    }
+
+    /** Pages for what blocks, gear and spells do without a recipe or a screen to show it. */
+    private static void addMechanicPages() {
+        boolean exploration = OptionalCompat.active(OptionalCompat.EXPLORATION);
+        boolean tainted = OptionalCompat.active(OptionalCompat.TAINTED);
+
+        page(DocumentationRegistry.SOURCE, "aura_groves", item("ars_nouveau", "blue_archwood_sapling"),
+                ATFeatures.MACHINES.on() ? java.util.List.of("text", "effect") : java.util.List.of("text"),
+                item("ars_nouveau", "blue_archwood_sapling"), item("ars_nouveau", "red_archwood_sapling"),
+                item("ars_nouveau", "green_archwood_sapling"), item("ars_nouveau", "purple_archwood_sapling"));
+
+        java.util.List<String> gear = new java.util.ArrayList<>(java.util.List.of("text", "cost"));
+        if (exploration) gear.add("exploration");
+        if (tainted) gear.add("tainted");
+        page(DocumentationRegistry.SPELL_CASTING, "spellbound_gear", item("thaumaturge", "traveller_boots"), gear,
+                item("thaumaturge", "traveller_boots"), item("thaumaturgicexploration", "meteor_boots"),
+                item("thaumaturgicexploration", "comet_boots"));
+
+        page(DocumentationRegistry.SPELL_CASTING, "elements", BlockRegistry.SOURCE_JAR.get().asItem(), java.util.List.of("text", "reactions"));
+        if (ATFeatures.GLYPHS.on()) {
+            page(DocumentationRegistry.SPELL_CASTING, "infuse_aspect", item("glyph_infuse_aspect"),
+                    java.util.List.of("text", "good", "bad"), item("glyph_infuse_aspect"));
+        }
+        if (ATFeatures.MACHINES.on()) {
+            page(DocumentationRegistry.SOURCE, "prism_aspects", ATRegistry.THAUMIC_SPELL_PRISM_ITEM.get(), java.util.List.of("text"),
+                    ATRegistry.THAUMIC_SPELL_PRISM_ITEM.get());
+        }
+        page(DocumentationRegistry.RITUAL_INDEX, "ritual_candles", item("ars_nouveau", "ritual_brazier"),
+                exploration ? java.util.List.of("text", "exploration") : java.util.List.of("text"), item("ars_nouveau", "ritual_brazier"));
+        if (exploration) {
+            page(DocumentationRegistry.SOURCE, "everburn_feeders", item("ars_nouveau", "volcanic_sourcelink"), java.util.List.of("text"),
+                    item("ars_nouveau", "volcanic_sourcelink"), item("thaumaturgicexploration", "everburn_urn"));
+        }
+        if (OptionalCompat.active(OptionalCompat.TINKERER)) {
+            page(DocumentationRegistry.SOURCE, "tinkerer", item("ars_nouveau", "agronomic_sourcelink"), java.util.List.of("text", "souls"),
+                    item("ars_nouveau", "mob_jar"));
+        }
     }
 
     public static void onAddDocumentation(ReloadDocumentationEvent.AddEntries event) {
@@ -208,5 +265,7 @@ public final class ATDocumentation {
                         .addConnectedSearch(summonRitual)
                         .build()
         );
+
+        addMechanicPages();
     }
 }

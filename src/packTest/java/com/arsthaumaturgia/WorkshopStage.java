@@ -319,6 +319,16 @@ abstract class WorkshopStage {
         }
     }
 
+    /** The chunks near the platform whose flux is not {@code wanted}. */
+    protected String fluxOff(float wanted) {
+        var off = new java.util.TreeMap<String, Float>();
+        for (int x = -6; x <= 6; x++) for (int z = -6; z <= 6; z++) {
+            var data = aura(x, z);
+            if (data != null && Math.abs(data.getFlux() - wanted) > 2) off.put(x + "," + z, data.getFlux());
+        }
+        return off + ", taint origin " + com.leclowndu93150.thaumaturge.content.taint.spread.TaintOrigins.claimingOrigin(level, at);
+    }
+
     /** Every chunk the scene filled. Flux drifts between chunks, so only the whole field shows what the ritual took. */
     protected float fluxInField() {
         float sum = 0;
@@ -337,6 +347,11 @@ abstract class WorkshopStage {
             if (data != null) bases.put(data, data.getBase());
         }
         bases.keySet().forEach(data -> data.setBase((short) 120));
+        // A Flux Rift that opened during an earlier scene feeds on the flux this scene measures.
+        for (var rift : level.getEntitiesOfClass(com.leclowndu93150.thaumaturge.content.entity.EntityFluxRift.class, new AABB(at).inflate(130, 300, 130))) {
+            log("{}: removed a Flux Rift at {}", this.scene, rift.blockPosition());
+            rift.discard();
+        }
         try {
             scene.run();
         } finally {

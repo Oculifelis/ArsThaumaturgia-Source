@@ -2,11 +2,11 @@
   "category": "ars_thaumaturgia:ars_thaumaturgia",
   "name": "research.ars_thaumaturgia.critter_helpers.title",
   "parents": [
-    "~ars_thaumaturgia:unlock_ars_thaumaturgia",
+    "ars_thaumaturgia:unlock_ars_thaumaturgia",
     "thaumaturge:tubes"
   ],
-  "column": -4,
-  "row": 4,
+  "column": -7,
+  "row": 3,
   "icons": [
     "ars_thaumaturgia:wixie_crucible_cap"
   ],

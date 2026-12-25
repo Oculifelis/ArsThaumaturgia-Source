@@ -43,6 +43,8 @@ import net.neoforged.neoforge.event.entity.living.LivingFallEvent;
 import net.neoforged.neoforge.event.entity.player.ItemTooltipEvent;
 import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent;
 
+import java.math.BigDecimal;
+
 /**
  * Gear in {@code ars_thaumaturgia:spellbound_gear} takes an Ars spell at the Scribe's Table, like a Source Focus.
  * What sets the spell off is data: {@code ars_thaumaturgia/crossover/spellbound_gear.json} maps an item id to a
@@ -58,6 +60,10 @@ public final class SpellboundGear {
         gameBus.addListener(EventPriority.HIGH, SpellboundGear::onScribe);
         gameBus.addListener(SpellboundGear::onTooltip);
         gameBus.addListener(SpellboundGear::onFall);
+    }
+
+    private static Component hint(String key) {
+        return Component.translatable("tooltip.ars_thaumaturgia.spellbound." + key).withStyle(ChatFormatting.GRAY);
     }
 
     /** The trigger name for this item, or "" when data gives it none. */
@@ -102,7 +108,22 @@ public final class SpellboundGear {
     }
 
     static void onTooltip(ItemTooltipEvent event) {
+        String trigger = event.getItemStack().is(TAG) ? trigger(event.getItemStack()) : "";
         Spell s = spell(event.getItemStack());
+        if (!trigger.isEmpty()) {
+            if (s == null) event.getToolTip().add(hint("empty"));
+            Component when = switch (trigger) {
+                case "land" -> Component.translatable("tooltip.ars_thaumaturgia.spellbound.land",
+                        BigDecimal.valueOf(ATCrossoverTables.f(F, "land_min_fall", 4.0F)).stripTrailingZeros().toPlainString())
+                        .withStyle(ChatFormatting.GRAY);
+                case "smash_land" -> hint("smash_land");
+                case "full_sprint" -> hint("full_sprint");
+                case "hit" -> hint("hit");
+                default -> null;
+            };
+            if (when != null) event.getToolTip().add(when);
+            event.getToolTip().add(hint("cost"));
+        }
         if (s == null) return;
         event.getToolTip().add(Component.translatable("tooltip.ars_thaumaturgia.gear_inscribed", s.getDisplayString())
                 .withStyle(ChatFormatting.LIGHT_PURPLE));

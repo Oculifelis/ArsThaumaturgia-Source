@@ -14,5 +14,7 @@ final class WorkshopSelfTest {
         AltarSelfTest.run(server, failures);
         AddonMachineSelfTest.run(server, failures);
         WorldSelfTest.run(server, failures);
+        ReactionSelfTest.run(server, failures);
+        PageClaimsSelfTest.run(server, failures);
     }
 }

@@ -2,11 +2,11 @@
   "category": "ars_thaumaturgia:ars_thaumaturgia",
   "name": "research.ars_thaumaturgia.critter_jars.title",
   "parents": [
-    "~ars_thaumaturgia:unlock_ars_thaumaturgia",
+    "ars_thaumaturgia:unlock_ars_thaumaturgia",
     "thaumaturge:warded_jars"
   ],
   "column": -6,
-  "row": 4,
+  "row": 1,
   "icons": [
     "ars_nouveau:mob_jar"
   ],

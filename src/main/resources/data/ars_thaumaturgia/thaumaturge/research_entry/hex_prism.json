@@ -11,8 +11,8 @@
     "ars_thaumaturgia:vis_condenser",
     "thaumaturge:vis_relay"
   ],
-  "column": -6,
-  "row": 2,
+  "column": -5,
+  "row": 4,
   "icons": [
     "ars_thaumaturgia:hex_prism_upgrade"
   ],

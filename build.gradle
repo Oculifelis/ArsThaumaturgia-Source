@@ -112,6 +112,8 @@ if (providers.gradleProperty('selfTest').isPresent()) {
     tasks.named('runSelfTest') {
         doFirst {
             testDir.mkdirs()
+            // A kept world carries taint, aura and machines from the last run into this one.
+            if (!new File(testDir, 'world').deleteDir()) throw new GradleException('could not clear the old self-test world')
             java.nio.file.Files.deleteIfExists(new File(testDir, 'selftest.passed').toPath())
             new File(testDir, 'eula.txt').text = 'eula=true\n'
             new File(testDir, 'server.properties').text = 'server-ip=127.0.0.1\nserver-port=0\nonline-mode=false\nlevel-seed=0\nview-distance=5\nsimulation-distance=4\nmax-tick-time=-1\n'

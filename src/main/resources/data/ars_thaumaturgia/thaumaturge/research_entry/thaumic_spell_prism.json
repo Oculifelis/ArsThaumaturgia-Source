@@ -8,11 +8,11 @@
   "category": "ars_thaumaturgia:ars_thaumaturgia",
   "name": "research.ars_thaumaturgia.thaumic_spell_prism.title",
   "parents": [
-    "~ars_thaumaturgia:source_foci",
+    "ars_thaumaturgia:source_foci",
     "thaumaturge:metallurgy@3"
   ],
   "column": 2,
-  "row": -4,
+  "row": -3,
   "icons": [
     "ars_thaumaturgia:thaumic_spell_prism"
   ],

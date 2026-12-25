@@ -2,11 +2,11 @@
   "category": "ars_thaumaturgia:ars_thaumaturgia",
   "name": "research.ars_thaumaturgia.archwood_golems.title",
   "parents": [
-    "~ars_thaumaturgia:unlock_ars_thaumaturgia",
+    "ars_thaumaturgia:unlock_ars_thaumaturgia",
     "thaumaturge:golem_combat_adv"
   ],
-  "column": 4,
-  "row": 6,
+  "column": -2,
+  "row": 5,
   "icons": [
     "ars_nouveau:red_archwood_log"
   ],
@@ -50,5 +50,8 @@
       "amount": 2
     }
   ],
-  "complexity": 2
+  "complexity": 2,
+  "meta": [
+    "reverse"
+  ]
 }

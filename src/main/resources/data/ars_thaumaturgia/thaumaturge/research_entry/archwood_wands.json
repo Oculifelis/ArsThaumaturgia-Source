@@ -2,7 +2,7 @@
   "category": "ars_thaumaturgia:ars_thaumaturgia",
   "name": "research.ars_thaumaturgia.archwood_wands.title",
   "parents": [
-    "~ars_thaumaturgia:unlock_ars_thaumaturgia",
+    "ars_thaumaturgia:unlock_ars_thaumaturgia",
     "thaumaturge:rod_greatwood",
     "thaumaturge:rod_blaze",
     "thaumaturge:rod_ice",

@@ -8,11 +8,11 @@
   "category": "ars_thaumaturgia:ars_thaumaturgia",
   "name": "research.ars_thaumaturgia.brass_mage_robes.title",
   "parents": [
-    "~ars_thaumaturgia:unlock_ars_thaumaturgia",
+    "ars_thaumaturgia:unlock_ars_thaumaturgia",
     "thaumaturge:metallurgy@2"
   ],
   "column": 8,
-  "row": 0,
+  "row": 1,
   "icons": [
     "ars_thaumaturgia:brass_mage_circlet"
   ],

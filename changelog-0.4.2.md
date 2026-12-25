@@ -1,5 +1,13 @@
 - Fixed a server crash when a delayed or echoed focus spell went off after its caster left
 - Fixed several ways to make endless Source, Vis or Mana
+- Fixed revolver frames giving free shots with the left mouse button and charging for shots that never fired
+- Fixed the Adept and Archmage Source Foci losing the bound spell when upgraded
+- Fixed redstone and golems wasting a ritual tablet on a Wisp that cannot be bound
+- Fixed a second Thaumic Spell Prism replacing the first one's effect
+- Fixed golems losing carried Source when every jar is full or gone
+- Fixed the Sourcestone Bulwark healing and losing its name when picked up
+- Fixed a rare client crash when checking for a Wisp or Pech familiar
+- Changed a failed mod hook to turn off only its own feature and warn server operators
 - Fixed unobtainable shards in the Umbral Sourcelink and Shadowmetal Spell Katana recipes
 - Fixed Arcane Workbench results staying empty when a Vis Condenser could supply Vis again
 - Fixed the Thaumic Spell Prism, which had no effect on Ars spells
@@ -25,6 +33,8 @@
 - Added a Thread slot to each piece of the Brass Mage Robes
 - Changed the research tab so every chapter needs progress in both Thaumaturge and Ars Nouveau
 - Changed the research tab to have more and smaller chapters, so some may need to be finished again
+- Changed the research tab layout and background
+- Changed the wand core and staff core icons
 - Changed the Adept and Archmage Source Foci to need their own chapters before they can be bound or cast
 - Changed the ten glyphs to open across three chapters
 - Changed the ritual tablets to need their chapter before they can be started by hand
@@ -43,6 +53,13 @@
 - Added the Brass Mage Robes, a light armor set that adds mana and lowers spell costs
 - Added config switches for machines, glyphs, rituals, weapons, robes and each compat module
 - Added datapack files for the Ars Nouveau progress each chapter needs and for what each chapter opens
+- Added notebook pages for Aura Groves, casting boots, reactions, Infuse Aspect, Spell Prisms and candles
+- Added notebook pages for what Everburn Urns and Thaumic Tinkerer blocks do with Source
+- Added a guide page on Aura Groves, spell-holding boots and reactions
+- Added tooltips to boots and weapons that hold a spell, with how to put one in and when it casts
+- Added the redstone overdrive of the Aurelian Sourcelink to its research page and tooltip
+- Added missing costs, ranges and limits to the research pages
+- Fixed research text that spelled Vis-Tapped and Mana-Channel two ways
 - Added an issue tracker link to the mod info
 
 - Added three tiers of Source Focus for casting Ars Nouveau spells from a Thaumaturge wand

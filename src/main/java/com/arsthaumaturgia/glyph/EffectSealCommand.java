@@ -102,7 +102,7 @@ public class EffectSealCommand extends AbstractEffect {
 
     @Override
     public String getBookDescription() {
-        return "Directs your nearby Thaumaturge Golems to rally at a targeted block or engage a marked foe.";
+        return "Directs the caster's Thaumaturge Golems within 14 blocks to rally at a targeted block or engage a marked foe. AOE reaches 6 blocks farther.";
     }
 
     /**

@@ -11,7 +11,7 @@
     "ars_thaumaturgia:unlock_ars_thaumaturgia",
     "thaumaturge:infusion_stable"
   ],
-  "column": 0,
+  "column": 1,
   "row": 2,
   "icons": [
     "thaumaturge:infusion_matrix"
@@ -57,5 +57,8 @@
       "amount": 2
     }
   ],
-  "complexity": 2
+  "complexity": 2,
+  "meta": [
+    "reverse"
+  ]
 }

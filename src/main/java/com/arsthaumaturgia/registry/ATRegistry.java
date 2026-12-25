@@ -1,5 +1,7 @@
 package com.arsthaumaturgia.registry;
 
+import net.minecraft.network.codec.ByteBufCodecs;
+import com.mojang.serialization.Codec;
 import com.arsthaumaturgia.ArsThaumaturgia;
 import com.arsthaumaturgia.config.ATFeatures;
 import com.arsthaumaturgia.block.*;
@@ -74,6 +76,12 @@ public final class ATRegistry {
             DATA_COMPONENTS.registerComponentType("bound_ars_spell", b -> b
                     .persistent(Spell.CODEC.codec())
                     .networkSynchronized(Spell.STREAM));
+
+    /** Health of a picked up Sourcestone Bulwark, only on one that was hurt. */
+    public static final DeferredHolder<DataComponentType<?>, DataComponentType<Float>> BULWARK_HEALTH =
+            DATA_COMPONENTS.registerComponentType("bulwark_health", b -> b
+                    .persistent(Codec.FLOAT)
+                    .networkSynchronized(ByteBufCodecs.FLOAT));
 
     // --- Thaumaturge Spell Behavior Types ---
 

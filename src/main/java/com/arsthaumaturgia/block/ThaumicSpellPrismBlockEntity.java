@@ -1,5 +1,8 @@
 package com.arsthaumaturgia.block;
 
+import net.minecraft.world.entity.Entity;
+import java.util.ArrayList;
+import java.util.List;
 import com.arsthaumaturgia.data.ATDataTables;
 import com.arsthaumaturgia.fx.ATFx;
 import com.arsthaumaturgia.registry.ATRegistry;
@@ -49,6 +52,16 @@ public class ThaumicSpellPrismBlockEntity extends BlockEntity implements IEssent
         return storedAmount;
     }
 
+    /** The aspects prisms have put on this spell, in the order it met them. */
+    public static List<ResourceLocation> aspectsOn(Entity projectile) {
+        List<ResourceLocation> out = new ArrayList<>();
+        for (String id : projectile.getPersistentData().getString(PROJ_ASPECT_TAG).split(",")) {
+            ResourceLocation aspect = id.isEmpty() ? null : ResourceLocation.tryParse(id);
+            if (aspect != null) out.add(aspect);
+        }
+        return out;
+    }
+
     public void infuseProjectile(ServerLevel level, EntityProjectileSpell projectile) {
         if (storedAspect == null || storedAmount <= 0) return;
         ResourceLocation aspectId = storedAspect.unwrapKey().map(ResourceKey::location).orElse(null);
@@ -56,6 +69,10 @@ public class ThaumicSpellPrismBlockEntity extends BlockEntity implements IEssent
 
         ATDataTables.PrismAspectEffect effect = ATDataTables.prismEffect(aspectId);
         if (effect == null) return;
+        // Each aspect works once on a spell, but every Motus prism speeds it up again.
+        List<ResourceLocation> carried = aspectsOn(projectile);
+        boolean repeat = carried.contains(aspectId);
+        if (repeat && !"accelerate".equals(effect.effect())) return;
         ParticleColor color = ParticleColor.fromInt(storedAspect.value().color());
 
         storedAmount--;
@@ -65,7 +82,10 @@ public class ThaumicSpellPrismBlockEntity extends BlockEntity implements IEssent
         }
         setChanged();
 
-        projectile.getPersistentData().putString(PROJ_ASPECT_TAG, aspectId.toString());
+        if (!repeat) {
+            String before = projectile.getPersistentData().getString(PROJ_ASPECT_TAG);
+            projectile.getPersistentData().putString(PROJ_ASPECT_TAG, before.isEmpty() ? aspectId.toString() : before + "," + aspectId);
+        }
         if ("accelerate".equals(effect.effect())) {
             double speed = projectile.getDeltaMovement().length();
             if (speed > 0 && speed < MAX_ACCELERATED_SPEED) {

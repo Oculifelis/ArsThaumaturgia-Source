@@ -20,12 +20,12 @@
   "category": "ars_thaumaturgia:ars_thaumaturgia",
   "name": "research.ars_thaumaturgia.overcharge_frame.title",
   "parents": [
-    "~ars_thaumaturgia:unlock_ars_thaumaturgia",
+    "ars_thaumaturgia:unlock_ars_thaumaturgia",
     "thaumaturgicbases:revolver_frames",
     "thaumaturge:base_eldritch"
   ],
-  "column": 10,
-  "row": 2,
+  "column": 12,
+  "row": 1,
   "icons": [
     "ars_thaumaturgia:revolver_frame_overcharge"
   ],

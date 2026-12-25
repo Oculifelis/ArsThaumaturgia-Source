@@ -1,0 +1,33 @@
+{
+  "required": false,
+  "minVersion": "0.8.7",
+  "package": "com.arsthaumaturgia.mixin",
+  "plugin": "com.arsthaumaturgia.hooks.FeatureHooks",
+  "compatibilityLevel": "JAVA_21",
+  "mixins": [
+    "AnnotatedCodexMixin",
+    "ApparatusResearchMixin",
+    "ArmorUpgradeMixin",
+    "BindingRitualResearchMixin",
+    "FamiliarScriptResearchMixin",
+    "GlyphMixin",
+    "InfusedGrainMixin",
+    "InfusionSourceMixin",
+    "InfusionSurgeMixin",
+    "MobJarResearchMixin",
+    "NodeManipulatorMixin",
+    "RevealingThreadMixin",
+    "RevolverFrameMixin",
+    "RitualBrazierResearchMixin",
+    "RitualCandleMixin",
+    "SaplingBoostMixin",
+    "ScribesTileMixin",
+    "SoulSiphonMixin",
+    "SpellCrossbowMixin",
+    "SummonRitualMobsMixin",
+    "VolcanicFeederMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 0
+  }
+}

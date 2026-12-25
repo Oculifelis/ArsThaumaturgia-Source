@@ -1,5 +1,7 @@
 package com.arsthaumaturgia.critter;
 
+import com.arsthaumaturgia.registry.ATRegistry;
+import net.minecraft.core.component.DataComponents;
 import com.arsthaumaturgia.ArsThaumaturgia;
 import com.arsthaumaturgia.data.ATGolemTables;
 import com.arsthaumaturgia.registry.ATCritters;
@@ -129,6 +131,8 @@ public class SourcestoneBulwark extends PathfinderMob {
         if (held.isEmpty() && player.isShiftKeyDown()) {
             if (!level().isClientSide) {
                 ItemStack item = new ItemStack(ATCritters.SOURCESTONE_BULWARK_ITEM.get());
+                if (getHealth() < getMaxHealth()) item.set(ATRegistry.BULWARK_HEALTH.get(), getHealth());
+                if (hasCustomName()) item.set(DataComponents.CUSTOM_NAME, getCustomName());
                 if (!player.addItem(item)) spawnAtLocation(item);
                 ArchwoodGolemEvents.removeWard(level(), getUUID());
                 discard();

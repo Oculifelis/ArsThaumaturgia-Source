@@ -53,6 +53,11 @@ final class RitualSelfTest extends WorkshopStage {
         scene("eldritch scrying after a reload", this::scryingReload);
         scene("taint summoning", () -> summon("thaumaturge:tainted_goo", 4, Set.of("taint_crawler", "taint_swarm", "taintacle")));
         scene("crimson cult summoning", () -> summon("thaumaturge:curio_rites", 3, Set.of("cultist_knight", "cultist_cleric", "cultist_ranger")));
+        concilium("Crimson Annales summoning", "thaumaturgicconcilium:crimson_annales", 4, "thaumaturgicconcilium:crimson_paladin",
+                Set.of("crimson_paladin", "crimson_archer", "crimson_hound", "crimson_hexer", "crimson_ritualist"));
+        // The gunners need Bases for the cloth and a Concilium that has them.
+        concilium("Bloody Cloth summoning", "thaumaturgicbases:bloody_cloth", 3, "thaumaturgicconcilium:crimson_duelist",
+                Set.of("crimson_duelist", "crimson_seer", "crimson_bloodletter"));
         scene("ritual candles", this::candles);
     }
 
@@ -95,7 +100,8 @@ final class RitualSelfTest extends WorkshopStage {
         var vitium = essentiaJar(at.north(), "vitium", 0);
         brazier(RitualFluxCleansing.ID);
         tick(40);
-        check(source.getSource() == 5000 && vitium.amountOf(aspect("vitium")) == 0 && fluxAround() > 260, "the ritual worked before it was lit");
+        check(source.getSource() == 5000 && vitium.amountOf(aspect("vitium")) == 0 && fluxAround() > 260, "the ritual worked before it was lit: "
+                + source.getSource() + " Source, " + vitium.amountOf(aspect("vitium")) + " Vitium, flux " + fluxAround() + ", chunks off 30: " + fluxOff(30));
         light();
         check(running(), "an empty hand did not light the brazier");
         float before = fluxAround(), field = fluxInField();
@@ -304,14 +310,26 @@ final class RitualSelfTest extends WorkshopStage {
 
     // --- summoning offerings ---
 
+    private void concilium(String name, String offering, int count, String needs, Set<String> kinds) {
+        if (BuiltInRegistries.ITEM.containsKey(ResourceLocation.parse(offering)) && BuiltInRegistries.ENTITY_TYPE.containsKey(ResourceLocation.parse(needs))) {
+            scene(name, () -> summon(offering, count, "thaumaturgicconcilium", kinds));
+        } else {
+            log("scene '{}' skipped, {} or {} is not loaded", name, offering, needs);
+        }
+    }
+
     private void summon(String offering, int count, Set<String> kinds) {
+        summon(offering, count, "thaumaturge", kinds);
+    }
+
+    private void summon(String offering, int count, String mod, Set<String> kinds) {
         List<String> came = new ArrayList<>();
         Consumer<EntityJoinLevelEvent> watch = e -> {
             if (e.getLevel() != level || e.loadedFromDisk()) return;
             ResourceLocation type = BuiltInRegistries.ENTITY_TYPE.getKey(e.getEntity().getType());
             // Concilium can cancel a knight's spawn and send a Crimson Paladin in its place.
             boolean replacement = kinds.contains("cultist_knight") && type.toString().equals("thaumaturgicconcilium:crimson_paladin");
-            if (replacement || (type.getNamespace().equals("thaumaturge") && kinds.contains(type.getPath()))) came.add(type.getPath());
+            if (replacement || (type.getNamespace().equals(mod) && kinds.contains(type.getPath()))) came.add(type.getPath());
         };
         player.getAbilities().invulnerable = true;
         NeoForge.EVENT_BUS.addListener(EventPriority.LOWEST, false, EntityJoinLevelEvent.class, watch);

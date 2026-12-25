@@ -2,11 +2,11 @@
   "category": "ars_thaumaturgia:ars_thaumaturgia",
   "name": "research.ars_thaumaturgia.sourcewood_golems.title",
   "parents": [
-    "~ars_thaumaturgia:unlock_ars_thaumaturgia",
+    "ars_thaumaturgia:unlock_ars_thaumaturgia",
     "thaumaturge:golem_accessories"
   ],
-  "column": 0,
-  "row": 6,
+  "column": 2,
+  "row": 4,
   "icons": [
     "ars_thaumaturgia:golem_mage_hat"
   ],
@@ -51,5 +51,8 @@
       "amount": 2
     }
   ],
-  "complexity": 2
+  "complexity": 2,
+  "meta": [
+    "reverse"
+  ]
 }

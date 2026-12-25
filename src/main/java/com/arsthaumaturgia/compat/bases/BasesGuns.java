@@ -1,9 +1,11 @@
 package com.arsthaumaturgia.compat.bases;
 
+import com.arsthaumaturgia.hooks.FeatureHooks;
 import com.arsthaumaturgia.ArsThaumaturgia;
 import com.arsthaumaturgia.data.ATCrossoverTables;
 import com.hollingsworth.arsnouveau.api.mana.IManaCap;
 import com.hollingsworth.arsnouveau.setup.registry.CapabilityRegistry;
+import com.thaumaturgicbases.revolver.GunCooldown;
 import com.thaumaturgicbases.revolver.RevolverBullet;
 import com.thaumaturgicbases.revolver.RevolverFrameItem;
 import com.thaumaturgicbases.revolver.RevolverItem;
@@ -14,7 +16,6 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundSource;
-import net.minecraft.world.InteractionResult;
 import net.minecraft.world.effect.MobEffect;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
@@ -28,7 +29,6 @@ import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.event.BuildCreativeModeTabContentsEvent;
 import net.neoforged.neoforge.event.entity.EntityJoinLevelEvent;
 import net.neoforged.neoforge.event.entity.living.LivingIncomingDamageEvent;
-import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent;
 import net.neoforged.neoforge.registries.DeferredItem;
 
 import java.util.List;
@@ -46,6 +46,8 @@ public final class BasesGuns {
     private static final String FRAME = "ars_thaumaturgia:frame";
     private static final String SHOT = "ars_thaumaturgia:shot";
 
+    private static boolean active;
+
     private BasesGuns() {}
 
     private static DeferredItem<RevolverFrameItem> frame(String name) {
@@ -53,7 +55,7 @@ public final class BasesGuns {
     }
 
     static void init(IEventBus modBus) {
-        NeoForge.EVENT_BUS.addListener(BasesGuns::onUse);
+        active = true;
         NeoForge.EVENT_BUS.addListener(BasesGuns::onShot);
         NeoForge.EVENT_BUS.addListener(BasesGuns::onHit);
     }
@@ -72,51 +74,44 @@ public final class BasesGuns {
         return level.upgrade().getPath();
     }
 
-    private static void onUse(PlayerInteractEvent.RightClickItem event) {
-        Player player = event.getEntity();
-        ItemStack gun = event.getItemStack();
+    /**
+     * Runs where a loaded gun fires, whichever button was pressed and after its cooldown. Takes the shot's Mana and counts
+     * it. False when the gun must not fire.
+     */
+    public static boolean beforeShot(ServerLevel level, Player player, ItemStack gun) {
         String frame = frameOf(gun);
-        if (frame == null || player.isShiftKeyDown() || !(player.level() instanceof ServerLevel level)) return;
-        if (player.getCooldowns().isOnCooldown(gun.getItem())) return;
-        IManaCap mana = CapabilityRegistry.getMana(player);
-        int shots = gun.getOrDefault(TBRevolver.SHOTS.get(), 0);
-
-        // An empty gun whose jars are dry loads half a reload from Mana. An empty gun with full jars reloads instead of firing.
-        boolean fires = shots > 0;
-        if (shots <= 0) {
-            var reload = RevolverItem.reload(gun, level.registryAccess());
-            boolean jarsReady = RevolverItem.activeJar(RevolverItem.jars(gun), reload.aversio(), level.registryAccess()) >= 0;
-            fires = !jarsReady;
-            if (mana != null) {
-                double cost = ATCrossoverTables.f(T, "mana_reload_cost", 60f);
-                if (!jarsReady && (player.hasInfiniteMaterials() || mana.getCurrentMana() >= cost)) {
-                    if (!player.hasInfiniteMaterials()) mana.removeMana(cost);
-                    gun.set(TBRevolver.SHOTS.get(), Math.max(1, reload.shots() / 2));
-                    player.getCooldowns().addCooldown(gun.getItem(), RevolverItem.frame(gun, level.registryAccess()).delay());
-                    level.playSound(null, player.getX(), player.getY(), player.getZ(), TBRevolver.RELOAD.get(), SoundSource.PLAYERS, 1.0F, 1.6F);
-                    event.setCancellationResult(InteractionResult.SUCCESS);
-                    event.setCanceled(true);
-                    return;
-                }
-            }
-        }
+        if (!active || frame == null || gun.getOrDefault(TBRevolver.SHOTS.get(), 0) <= 0) return true;
 
         // Overcharge fires only on a half-full Mana bar or better, and each shot spends some of it.
-        if ("overcharge".equals(frame) && shots > 0 && !player.hasInfiniteMaterials()) {
+        if ("overcharge".equals(frame) && !player.hasInfiniteMaterials()) {
+            IManaCap mana = CapabilityRegistry.getMana(player);
             float full = ATCrossoverTables.f(T, "overcharge_full_fraction", 0.5f);
             if (mana == null || mana.getCurrentMana() + 0.5 < mana.getMaxMana() * full) {
+                GunCooldown.start(gun, level, RevolverItem.frame(gun, level.registryAccess()).delay());
                 level.playSound(null, player.getX(), player.getY(), player.getZ(), TBRevolver.NO_AMMO.get(), SoundSource.PLAYERS, 1.0F, 1.4F);
-                event.setCancellationResult(InteractionResult.FAIL);
-                event.setCanceled(true);
-                return;
+                return false;
             }
             mana.removeMana(ATCrossoverTables.f(T, "overcharge_mana_cost", 40f));
         }
 
-        if ("glyph".equals(frame) && fires) {
+        if ("glyph".equals(frame)) {
             CompoundTag data = player.getPersistentData();
             data.putInt(SHOTS, data.getInt(SHOTS) + 1);
         }
+        return true;
+    }
+
+    /** An empty gun whose jars are dry loads half a reload from Mana. True when it did. */
+    public static boolean reloadFromMana(ServerLevel level, Player player, ItemStack gun) {
+        if (!active || frameOf(gun) == null) return false;
+        if (!player.hasInfiniteMaterials()) {
+            IManaCap mana = CapabilityRegistry.getMana(player);
+            double cost = ATCrossoverTables.f(T, "mana_reload_cost", 60f);
+            if (mana == null || mana.getCurrentMana() < cost) return false;
+            mana.removeMana(cost);
+        }
+        gun.set(TBRevolver.SHOTS.get(), Math.max(1, RevolverItem.reload(gun, level.registryAccess()).shots() / 2));
+        return true;
     }
 
     /** A bullet carries the frame it was fired from, and its place in the count, so changing hands in the meantime changes nothing. */
@@ -132,7 +127,7 @@ public final class BasesGuns {
 
     private static void onHit(LivingIncomingDamageEvent event) {
         if (!(event.getSource().getDirectEntity() instanceof RevolverBullet bullet) || !(event.getSource().getEntity() instanceof Player player)) return;
-        if (!(player.level() instanceof ServerLevel level)) return;
+        if (!(player.level() instanceof ServerLevel level) || !FeatureHooks.ok("RevolverFrameMixin")) return;
         String frame = bullet.getPersistentData().getString(FRAME);
         LivingEntity target = event.getEntity();
         switch (frame) {

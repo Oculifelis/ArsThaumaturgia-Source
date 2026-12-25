@@ -12,11 +12,11 @@
   "category": "ars_thaumaturgia:ars_thaumaturgia",
   "name": "research.ars_thaumaturgia.umbral_sourcelink.title",
   "parents": [
-    "~ars_thaumaturgia:unlock_ars_thaumaturgia",
+    "ars_thaumaturgia:unlock_ars_thaumaturgia",
     "taintedmagic:shadowmetal"
   ],
-  "column": -6,
-  "row": 0,
+  "column": -9,
+  "row": -2,
   "icons": [
     "ars_thaumaturgia:umbral_sourcelink"
   ],

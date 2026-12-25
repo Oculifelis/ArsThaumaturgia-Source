@@ -1,5 +1,6 @@
 package com.arsthaumaturgia.glyph;
 
+import net.neoforged.neoforge.event.server.ServerStoppedEvent;
 import com.arsthaumaturgia.ArsThaumaturgia;
 import com.arsthaumaturgia.data.ATDataTables;
 import com.arsthaumaturgia.fx.ATFx;
@@ -68,6 +69,10 @@ public final class CastTap implements IContextAttachment {
         FOCUS_CASTS.values().removeIf(cast -> cast.until() < now || cast.until() > now + FOCUS_CAST_TICKS);
         CastTap tap = FOCUS_CASTS.computeIfAbsent(castId, id -> new FocusCast(new CastTap(), now + FOCUS_CAST_TICKS)).tap();
         context.getOrCreateAttachment(ID, tap);
+    }
+
+    public static void onServerStopped(ServerStoppedEvent event) {
+        FOCUS_CASTS.clear();
     }
 
     /** Created before the first effect, so that delayed and lingering parts share it too. */

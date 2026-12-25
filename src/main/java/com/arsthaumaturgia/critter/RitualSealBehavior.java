@@ -27,6 +27,7 @@ import net.neoforged.neoforge.capabilities.Capabilities;
 import net.neoforged.neoforge.items.IItemHandler;
 import org.jetbrains.annotations.Nullable;
 
+import java.util.function.Predicate;
 import java.util.Optional;
 
 /**
@@ -98,7 +99,7 @@ public class RitualSealBehavior implements ISealBehavior {
             else disarm(level, seal);
             return;
         }
-        BlockPos store = findStore(level, seal, brazierPos, wanted, cfg);
+        BlockPos store = findStore(level, seal, brazierPos, usable(level, brazierPos, wanted), cfg);
         if (store == null) {
             disarm(level, seal);
             return;
@@ -142,7 +143,8 @@ public class RitualSealBehavior implements ISealBehavior {
             ResourceLocation held = carried(golem);
             if (held == null || wanted != null && !wanted.equals(held)) {
                 dropCarried(level, golem);
-                ResourceLocation took = takeTablet(level, task.pos(), wanted);
+                BlockPos target = findBrazier(level, seal, cfg);
+                ResourceLocation took = target == null ? null : takeTablet(level, task.pos(), usable(level, target, wanted));
                 if (took == null) {
                     disarm(level, seal);
                     return true;
@@ -164,7 +166,8 @@ public class RitualSealBehavior implements ISealBehavior {
         if (task.data() == STAGE_SET) {
             ResourceLocation id = carried(golem);
             ResourceLocation wanted = wantedRitual(seal);
-            if (brazier == null || id == null || (wanted != null && !wanted.equals(id)) || !brazier.canTakeAnotherRitual()) {
+            if (brazier == null || id == null || (wanted != null && !wanted.equals(id)) || !brazier.canTakeAnotherRitual()
+                    || WispBinding.wasted(level, task.pos(), id, null)) {
                 dropCarried(level, golem);
                 disarm(level, seal);
                 return true;
@@ -236,9 +239,14 @@ public class RitualSealBehavior implements ISealBehavior {
         return best;
     }
 
+    /** The tablets worth fetching: what the filter names, or any, but never one this brazier would burn for nothing. */
+    private static Predicate<ResourceLocation> usable(Level level, BlockPos brazier, @Nullable ResourceLocation wanted) {
+        return id -> (wanted == null || wanted.equals(id)) && !WispBinding.wasted(level, brazier, id, null);
+    }
+
     /** A container holding a matching tablet: the seal area first, then storeRange around the brazier. */
     @Nullable
-    public static BlockPos findStore(Level level, ISealEntity seal, BlockPos brazierPos, @Nullable ResourceLocation wanted, RitualSealConfig cfg) {
+    public static BlockPos findStore(Level level, ISealEntity seal, BlockPos brazierPos, Predicate<ResourceLocation> wanted, RitualSealConfig cfg) {
         if (seal.area() != null && !seal.area().equals(BlockPos.ZERO)) {
             BlockPos hit = storeIn(level, SealArea.bounds(seal), wanted);
             if (hit != null) return hit;
@@ -247,7 +255,7 @@ public class RitualSealBehavior implements ISealBehavior {
     }
 
     @Nullable
-    private static BlockPos storeIn(Level level, AABB box, @Nullable ResourceLocation wanted) {
+    private static BlockPos storeIn(Level level, AABB box, Predicate<ResourceLocation> wanted) {
         for (BlockPos p : BlockPos.betweenClosed((int) Math.floor(box.minX), (int) Math.floor(box.minY), (int) Math.floor(box.minZ),
                 (int) Math.ceil(box.maxX) - 1, (int) Math.ceil(box.maxY) - 1, (int) Math.ceil(box.maxZ) - 1)) {
             if (!level.isLoaded(p) || level.getBlockEntity(p) == null) continue;
@@ -257,17 +265,17 @@ public class RitualSealBehavior implements ISealBehavior {
         return null;
     }
 
-    static int slotWith(IItemHandler inv, @Nullable ResourceLocation wanted) {
+    static int slotWith(IItemHandler inv, Predicate<ResourceLocation> wanted) {
         for (int i = 0; i < inv.getSlots(); i++) {
             if (inv.getStackInSlot(i).isEmpty()) continue;
             ResourceLocation id = ritualOf(inv.extractItem(i, 1, true));
-            if (id != null && (wanted == null || wanted.equals(id))) return i;
+            if (id != null && wanted.test(id)) return i;
         }
         return -1;
     }
 
     @Nullable
-    static ResourceLocation takeTablet(ServerLevel level, BlockPos pos, @Nullable ResourceLocation wanted) {
+    static ResourceLocation takeTablet(ServerLevel level, BlockPos pos, Predicate<ResourceLocation> wanted) {
         if (!level.isLoaded(pos)) return null;
         IItemHandler inv = level.getCapability(Capabilities.ItemHandler.BLOCK, pos, null);
         if (inv == null) return null;
@@ -275,7 +283,7 @@ public class RitualSealBehavior implements ISealBehavior {
         if (slot < 0) return null;
         ItemStack took = inv.extractItem(slot, 1, false);
         ResourceLocation id = ritualOf(took);
-        if (id != null && (wanted == null || wanted.equals(id))) return id;
+        if (id != null && wanted.test(id)) return id;
         if (!took.isEmpty()) KilnKeeperWork.returnItem(level, pos, inv, slot, took);
         return null;
     }

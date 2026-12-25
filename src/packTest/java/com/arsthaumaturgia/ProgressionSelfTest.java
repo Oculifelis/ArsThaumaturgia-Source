@@ -113,7 +113,6 @@ final class ProgressionSelfTest {
 
     private void runAll() {
         long time = level.getGameTime();
-        level.getChunkAt(base);
         read("recipe", (id, json) -> {
             if (NS.equals(id.getNamespace())) ours.put(id, json);
         });
@@ -475,6 +474,8 @@ final class ProgressionSelfTest {
         long until = System.nanoTime() + 30_000_000_000L;
         while (level.getMaxLocalRawBrightness(plant.above()) < 9 && System.nanoTime() < until) {
             server.tickServer(() -> true);
+            // A server behind its clock skips the chunk tasks, and light is only sent on from there.
+            while (level.getChunkSource().pollTask()) { }
             java.util.concurrent.locks.LockSupport.parkNanos(5_000_000L);
         }
         check(level.getMaxLocalRawBrightness(plant.above()) >= 9, "no light reached the sapling");
