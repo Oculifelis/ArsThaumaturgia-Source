@@ -4,13 +4,16 @@ import net.neoforged.neoforge.event.server.ServerStoppedEvent;
 import com.arsthaumaturgia.ArsThaumaturgia;
 import com.arsthaumaturgia.data.ATDataTables;
 import com.arsthaumaturgia.fx.ATFx;
+import com.arsthaumaturgia.spell.SourceFocusCasts;
 import com.hollingsworth.arsnouveau.api.event.SpellResolveEvent;
 import com.hollingsworth.arsnouveau.api.spell.*;
 import com.hollingsworth.arsnouveau.common.entity.EntitySpellArrow;
 import com.hollingsworth.arsnouveau.common.items.SpellBow;
 import com.hollingsworth.arsnouveau.common.items.SpellCrossbow;
+import com.leclowndu93150.thaumaturge.api.aspect.IAspect;
 import com.leclowndu93150.thaumaturge.api.aura.AuraHelper;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Holder;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.Tag;
@@ -40,6 +43,7 @@ public final class CastTap implements IContextAttachment {
 
     private static final String CROSSBOW_SHOT = "ars_thaumaturgia_tap_crossbow";
     private static final String BOW_SHOT = "ars_thaumaturgia_tap_bow";
+    private static final String BOW_TIME = "ars_thaumaturgia_tap_bow_time";
     private static final String ARROW_SHARE = "ars_thaumaturgia_tap_share";
 
     private static final int FOCUS_CAST_TICKS = 20 * 60 * 10;
@@ -50,6 +54,7 @@ public final class CastTap implements IContextAttachment {
     private float share = -1;
     private boolean warpTaken;
     private boolean creatureSiphoned;
+    private UUID focusCast;
     private transient SpellStats.Builder boosted;
 
     private CastTap() {}
@@ -68,6 +73,7 @@ public final class CastTap implements IContextAttachment {
         int now = server.getTickCount();
         FOCUS_CASTS.values().removeIf(cast -> cast.until() < now || cast.until() > now + FOCUS_CAST_TICKS);
         CastTap tap = FOCUS_CASTS.computeIfAbsent(castId, id -> new FocusCast(new CastTap(), now + FOCUS_CAST_TICKS)).tap();
+        tap.focusCast = castId;
         context.getOrCreateAttachment(ID, tap);
     }
 
@@ -103,6 +109,26 @@ public final class CastTap implements IContextAttachment {
         if (boosted == builder) return false;
         boosted = builder;
         return true;
+    }
+
+    /**
+     * How many of {@code wanted} crystals this cast may still give. Crystals burn to Source, so those of a Source Focus
+     * cast are never worth more than the Vis it took from the wand. A spell paid with mana has no such limit.
+     */
+    int crystalsLeft(ServerLevel level, Holder<IAspect> aspect, int wanted) {
+        int each = sourceEach(aspect);
+        if (focusCast == null || each <= 0) return wanted;
+        return Math.min(wanted, SourceFocusCasts.returnLeft(level, focusCast) / each);
+    }
+
+    /** Takes crystals just given off what this cast may still give. */
+    void spendCrystals(ServerLevel level, Holder<IAspect> aspect, int given) {
+        int each = sourceEach(aspect);
+        if (focusCast != null && each > 0) SourceFocusCasts.spendReturn(level, focusCast, each * given);
+    }
+
+    private static int sourceEach(Holder<IAspect> aspect) {
+        return aspect.unwrapKey().map(key -> ATDataTables.aspectValue(key.location()).source()).orElse(0);
     }
 
     /** True for the first creature this cast siphons only. */
@@ -147,7 +173,9 @@ public final class CastTap implements IContextAttachment {
             return;
         }
         float drawn = of(context).draw(level, caster.blockPosition(), spell);
-        if (shot != null) caster.getPersistentData().putFloat(shot, drawn);
+        if (shot == null) return;
+        caster.getPersistentData().putFloat(shot, drawn);
+        if (shot.equals(BOW_SHOT)) caster.getPersistentData().putLong(BOW_TIME, level.getGameTime());
     }
 
     /** Moves the share a Spell Crossbow just drew onto the crossbow itself. */
@@ -180,6 +208,8 @@ public final class CastTap implements IContextAttachment {
             else if (arrow.getOwner() != null) data = arrow.getOwner().getPersistentData();
             else return;
             if (!data.contains(shot, Tag.TAG_FLOAT)) return;
+            // A shot that paid nothing, as in Creative, must not read the share of an earlier one.
+            if (shot.equals(BOW_SHOT) && data.getLong(BOW_TIME) != event.getLevel().getGameTime()) return;
             // Kept on the arrow too, so that one saved in flight does not draw again.
             saved.putFloat(ARROW_SHARE, data.getFloat(shot));
         }

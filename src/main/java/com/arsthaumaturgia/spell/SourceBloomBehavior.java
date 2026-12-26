@@ -40,7 +40,7 @@ public final class SourceBloomBehavior extends AbstractEffectBehavior {
         return false;
     }
 
-    /** The most Source a cast that took {@code centivis} from the wand may pay out. */
+    /** The most Source a cast that took {@code centivis} from the wand may give back, as Source or as crystals. */
     public static int sourceFor(int centivis) {
         return (int) Math.min(Integer.MAX_VALUE, centivis / 100.0 * ATDataTables.condenserConfig().sourcePerVis() * MAX_RETURN);
     }
@@ -66,10 +66,10 @@ public final class SourceBloomBehavior extends AbstractEffectBehavior {
                 sourceCap = ctx.level().getCapability(CapabilityRegistry.SOURCE_CAPABILITY, hitPos, null);
             }
             if (sourceCap != null && sourceCap.canReceive()) {
-                int amount = Math.min(Math.round(120 * power), SourceFocusCasts.bloomLeft(ctx.level(), ctx.castId()));
+                int amount = Math.min(Math.round(120 * power), SourceFocusCasts.returnLeft(ctx.level(), ctx.castId()));
                 int accepted = amount > 0 ? sourceCap.receiveSource(amount, false) : 0;
                 if (accepted > 0) {
-                    SourceFocusCasts.spendBloom(ctx.level(), ctx.castId(), accepted);
+                    SourceFocusCasts.spendReturn(ctx.level(), ctx.castId(), accepted);
                     ATFx.spawnBurst(ctx.level(), hitPos, ATFx.SOURCE_VIOLET, ATFx.BRASS_GOLD, 10);
                 }
                 return;

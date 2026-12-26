@@ -56,11 +56,11 @@ import net.neoforged.neoforge.event.entity.living.FinalizeSpawnEvent;
 import net.neoforged.neoforge.event.entity.living.LivingDamageEvent;
 import net.neoforged.neoforge.event.tick.EntityTickEvent;
 
-import java.util.HashMap;
 import java.util.Iterator;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
+import java.util.concurrent.ConcurrentHashMap;
 
 /**
  * Work traits, elements and passives for the Archwood golems, and the Sourcestone Bulwark ward.
@@ -70,8 +70,8 @@ public final class ArchwoodGolemEvents {
     public static final TagKey<Block> ARCHFRUIT_PODS = TagKey.create(Registries.BLOCK, ArsThaumaturgia.id("archfruit_pods"));
     private static final int MAX_AREA_BLOCKS = 4096;
 
-    /** Active Bulwark wards per dimension, keyed by golem id. */
-    private static final Map<ResourceKey<Level>, Map<UUID, Ward>> WARDS = new HashMap<>();
+    /** Active Bulwark wards per dimension, keyed by golem id. Spawns during world generation read them from other threads. */
+    private static final Map<ResourceKey<Level>, Map<UUID, Ward>> WARDS = new ConcurrentHashMap<>();
 
     public record Ward(BlockPos pos, int radius, long expires) {}
 
@@ -231,6 +231,8 @@ public final class ArchwoodGolemEvents {
         LivingEntity target = event.getEntity();
         if (!(target.level() instanceof ServerLevel level)) return;
         LivingEntity body = golem.asEntity();
+        // A golem that is both elemental and gusting pushes once, with the stronger of the two.
+        float push = has(golem, ATCritters.GUSTING) ? ATGolemTables.work().guardKnockback() : 0;
         if (has(golem, ATCritters.ELEMENTAL)) {
             ElementConfig el = ATGolemTables.element(materialId(level, golem));
             if (el != null) {
@@ -239,12 +241,12 @@ public final class ArchwoodGolemEvents {
                     case "burn" -> target.igniteForTicks((int) (el.passiveStrength() * 20));
                     case "slow" -> target.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, Math.max(20, el.passiveTicks()),
                             Math.max(0, (int) el.passiveStrength() - 1)), body);
-                    case "knockback" -> knock(body, target, el.passiveStrength());
+                    case "knockback" -> push = Math.max(push, el.passiveStrength());
                     default -> {}
                 }
             }
         }
-        if (has(golem, ATCritters.GUSTING)) knock(body, target, ATGolemTables.work().guardKnockback());
+        knock(body, target, push);
     }
 
     /** A golem of an earth material strikes with earth, so its blow can start a reaction as well as leave the aura. */
@@ -282,7 +284,7 @@ public final class ArchwoodGolemEvents {
 
     /** One ward pulse for a Bulwark golem or the standalone Sourcestone Bulwark. True while it is fed. */
     public static boolean bulwarkPulse(ServerLevel level, LivingEntity body, BulwarkConfig cfg) {
-        Map<UUID, Ward> wards = WARDS.computeIfAbsent(level.dimension(), k -> new HashMap<>());
+        Map<UUID, Ward> wards = WARDS.computeIfAbsent(level.dimension(), k -> new ConcurrentHashMap<>());
         boolean fed = cfg.sourcePerPulse() <= 0
                 || SourceUtil.takeSourceMultipleWithParticles(body.blockPosition(), level, cfg.jarRange(), cfg.sourcePerPulse()) != null;
         if (!fed) {

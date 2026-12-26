@@ -37,8 +37,8 @@ abstract class ThaumaturgeSpellEngineMixin {
         if (caster.level() instanceof ServerLevel level) {
             ATEvents.commitThaumCast(caster, focus, spell);
             int paid = ATEvents.takeVisPaid(caster);
-            if (SourceBloomBehavior.has(spell)) {
-                SourceFocusCasts.fundBloom(level, ((CastRunAccessor) run).arsThaumaturgia$getCastId(), SourceBloomBehavior.sourceFor(paid));
+            if (SourceBloomBehavior.has(spell) || ATEvents.hasSiphon(focus)) {
+                SourceFocusCasts.fundReturn(level, ((CastRunAccessor) run).arsThaumaturgia$getCastId(), SourceBloomBehavior.sourceFor(paid));
             }
             SourceFocusCasts.capture(level, ((CastRunAccessor) run).arsThaumaturgia$getCastId(), focus, spell);
             if (com.arsthaumaturgia.spell.GlyphEchoBehavior.has(spell)) {

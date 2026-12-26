@@ -175,16 +175,30 @@ public class SourceFerrySealBehavior implements ISealBehavior {
     static void returnCarried(ServerLevel level, IGolemAPI golem) {
         int left = carried(golem);
         if (left <= 0) return;
-        CompoundTag data = golem.asEntity().getPersistentData();
-        ISourceCap from = data.contains(FROM_KEY) ? source(level, BlockPos.of(data.getLong(FROM_KEY))) : null;
-        if (from != null) left -= from.receiveSource(left, false);
-        if (left > 0) left = storeNear(level, golem, left);
-        setCarried(golem, left);
+        setCarried(golem, store(level, golem.asEntity().blockPosition(), takenFrom(golem), left));
         GolemCargo.assign(golem, SEAL_KEY, null);
     }
 
-    private static int storeNear(ServerLevel level, IGolemAPI golem, int left) {
-        for (ISpecialSourceProvider jar : SourceUtil.canGiveSource(golem.asEntity().blockPosition(), level, ATCritterTables.sourceFerry().range())) {
+    /** For a golem that is gone for good: what fits in no jar now waits in the level for one with room. */
+    static void returnLost(ServerLevel level, IGolemAPI golem) {
+        BlockPos from = takenFrom(golem);
+        returnCarried(level, golem);
+        SpilledSource.add(level, golem.asEntity().blockPosition(), from, carried(golem));
+        setCarried(golem, 0);
+    }
+
+    @Nullable
+    private static BlockPos takenFrom(IGolemAPI golem) {
+        CompoundTag data = golem.asEntity().getPersistentData();
+        return data.contains(FROM_KEY) ? BlockPos.of(data.getLong(FROM_KEY)) : null;
+    }
+
+    /** Fills the jar the Source came from, then jars near the given place. Returns what did not fit. */
+    static int store(ServerLevel level, BlockPos near, @Nullable BlockPos from, int left) {
+        ISourceCap first = from == null ? null : source(level, from);
+        if (first != null) left -= first.receiveSource(left, false);
+        if (left <= 0) return 0;
+        for (ISpecialSourceProvider jar : SourceUtil.canGiveSource(near, level, ATCritterTables.sourceFerry().range())) {
             var tile = jar.getSource();
             int before = tile.getSource();
             tile.addSource(left);

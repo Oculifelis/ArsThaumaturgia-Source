@@ -3,6 +3,7 @@ package com.arsthaumaturgia.critter;
 import com.arsthaumaturgia.ArsThaumaturgia;
 import com.arsthaumaturgia.compat.ATAspectNames;
 import com.arsthaumaturgia.compat.ATResearchGate;
+import com.arsthaumaturgia.config.ATFeatures;
 import com.arsthaumaturgia.data.ATCritterTables;
 import com.arsthaumaturgia.data.ATCritterTables.SourceFedConfig;
 import com.arsthaumaturgia.data.ATCritterTables.WispFamiliarConfig;
@@ -41,13 +42,21 @@ public final class CritterEvents {
     private CritterEvents() {}
 
     public static void register(IEventBus bus) {
-        bus.addListener(EventPriority.HIGH, CritterEvents::onEntityInteract);
+        if (ATFeatures.CRITTERS.on()) bus.addListener(EventPriority.HIGH, CritterEvents::onEntityInteract);
         bus.addListener(CritterEvents::onEntityTick);
+        bus.addListener(JarResearch::onSpawnEgg);
         bus.addListener(GolemCargo::onLeaveLevel);
+        bus.addListener(SpilledSource::onLevelTick);
+        if (!ATFeatures.FAMILIARS.on()) return;
         bus.addListener(EventPriority.LOWEST, FamiliarPech::onLivingDrops);
         bus.addListener(EventPriority.LOW, CritterEvents::onThaumSpellCastPre);
         bus.addListener(CritterEvents::onThaumSpellCastPost);
         bus.addListener(EventPriority.LOW, CritterEvents::onManaRegen);
+    }
+
+    /** A golem in a Containment Jar is not in the level, so picking it up there fires no leave event. */
+    public static void onGolemPickedUp(IGolemAPI golem) {
+        if (golem.asEntity().level() instanceof ServerLevel level) GolemCargo.giveBack(level, golem);
     }
 
     /** A Phial on a tamed Starbuncle toggles the Essentia Courier behavior. */

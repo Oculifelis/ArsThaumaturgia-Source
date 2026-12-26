@@ -60,7 +60,7 @@ public final class BasesCompat {
 
     /** Bracelet parts: the Source Gem cap at the bracelet discount and a small rod that refills from Mana. */
     public static final DeferredHolder<WandCap, WandCap> BRACELET_CAP = CAPS.register("bracelet_source_gem", () -> {
-        WandCap base = ATRegistry.CAP_SOURCE_GEM.get();
+        WandCap base = ATRegistry.sourceGemCap();
         java.util.Map<net.minecraft.resources.ResourceKey<com.leclowndu93150.thaumaturge.api.aspect.IAspect>, Float> costs = new java.util.LinkedHashMap<>();
         for (var a : java.util.List.of(TTAspects.AER, TTAspects.IGNIS, TTAspects.AQUA, TTAspects.TERRA, TTAspects.ORDO, TTAspects.PERDITIO)) {
             costs.put(a, base.costModifier(a) / 1.5f);

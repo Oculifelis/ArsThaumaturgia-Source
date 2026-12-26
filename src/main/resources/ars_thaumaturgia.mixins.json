@@ -6,6 +6,7 @@
   "mixins": [
     "ArsSpellPaymentMixin",
     "CastRunAccessor",
+    "LastHurtAccessor",
     "SourceFocusSpellMixin",
     "SourceFocusValidationMixin",
     "ThaumaturgeSpellEngineMixin",

@@ -129,6 +129,7 @@ final class RealPathSelfTest {
         load();
         scene("source bloom", this::sourceBloom);
         scene("spell prism", this::spellPrism);
+        scene("two prisms on one spell", this::prismAspects);
         scene("spell whip", this::spellWhip);
         if (ModList.get().isLoaded("taintedmagic")) scene("spell katana", () -> Tainted.run(this));
         scene("essentia siphon", this::essentiaSiphon);
@@ -440,6 +441,36 @@ final class RealPathSelfTest {
         ArsThaumaturgia.LOGGER.info("SELFTEST prism: fastest between two Motus prisms {}", fastest);
         check(fastest > 1.1, "Motus prisms did not speed a spell up: " + fastest);
         check(fastest < 4.5, "Motus prisms sped a spell up to " + fastest + " blocks a tick");
+    }
+
+    private void prismAspects() {
+        var player = login("ATPrisms");
+        BlockPos first = base.north(7).above(), second = first.east(4);
+        BlockPos mark = base.offset(4, 0, -3);
+        var golem = golemAt(base.north(4));
+        float plain = shoot(player, golem.getBoundingBox().getCenter(), golem);
+        golem.discard();
+
+        golem = golemAt(mark);
+        var ignis = prism(first, Direction.EAST, "ignis", 4);
+        var gelum = prism(second, Direction.SOUTH, "gelum", 4);
+        float both = shoot(player, Vec3.atCenterOf(first), golem);
+        ArsThaumaturgia.LOGGER.info("SELFTEST prism: plain hit {}, through Ignis and Gelum {}", plain, both);
+        check(golem.isOnFire(), "a spell through Ignis and Gelum prisms did not burn its target");
+        check(golem.hasEffect(MobEffects.MOVEMENT_SLOWDOWN), "a spell through Ignis and Gelum prisms did not slow its target");
+        check(both >= plain + 2.5, "two prisms' bonus damage added " + (both - plain));
+        check(ignis.getStoredAmount() == 3 && gelum.getStoredAmount() == 3,
+                "one spell left " + ignis.getStoredAmount() + " Ignis and " + gelum.getStoredAmount() + " Gelum of 4 each");
+        golem.discard();
+
+        // The same aspect again adds nothing and costs nothing.
+        golem = golemAt(mark);
+        ignis = prism(first, Direction.EAST, "ignis", 4);
+        var again = prism(second, Direction.SOUTH, "ignis", 4);
+        shoot(player, Vec3.atCenterOf(first), golem);
+        check(golem.isOnFire(), "a spell through two Ignis prisms did not burn its target");
+        check(ignis.getStoredAmount() == 3 && again.getStoredAmount() == 4,
+                "one spell left " + ignis.getStoredAmount() + " and " + again.getStoredAmount() + " Ignis of 4 each");
     }
 
     // --- whip and katana ---

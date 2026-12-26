@@ -3,6 +3,7 @@ package com.arsthaumaturgia;
 import com.arsthaumaturgia.critter.EssentiaCourierBehavior;
 import com.arsthaumaturgia.critter.RitualSealBehavior;
 import com.arsthaumaturgia.critter.SourceFerrySealBehavior;
+import com.arsthaumaturgia.critter.SpilledSource;
 import com.arsthaumaturgia.critter.WixieCrucibleCapBlockEntity;
 import com.arsthaumaturgia.registry.ATCritters;
 import com.hollingsworth.arsnouveau.api.registry.FamiliarRegistry;
@@ -151,6 +152,10 @@ final class CritterFaultsSelfTest {
         scene("ferry seal gone, jars full", () -> ferryStranded(true));
         scene("ferry seal gone, jars gone", () -> ferryStranded(false));
         scene("ferry golem killed", this::ferryKilled);
+        scene("ferry golem killed, jars full", () -> ferryKilledNoRoom(true));
+        scene("ferry golem killed, jars gone", () -> ferryKilledNoRoom(false));
+        scene("ferry golem lost below the world", this::ferryVoid);
+        scene("ferry golem in a containment jar", this::ferryJarred);
         scene("ferry takes the jar beside the marked jar", this::ferryBeside);
         scene("ferry at the edge of loaded land", this::ferryEdge);
         scene("cascading golem crosses deep water", this::deepWater);
@@ -441,6 +446,93 @@ final class CritterFaultsSelfTest {
         check(a.getSource() + b.getSource() == 1000, "Killing the golem left " + (a.getSource() + b.getSource()) + " of 1000 Source");
         golem(at.offset(-2, 0, 1), "blazing_archwood", null);
         check(until(2400, () -> b.getSource() == 1000), "A second golem brought " + b.getSource() + " of 1000 Source");
+    }
+
+    /** The golem dies with Source and no jar has room. The Source waits, also through a save, and flows into the first jar with room. */
+    private void ferryKilledNoRoom(boolean full) {
+        BlockPos dest = at.offset(-6, 0, 0), from = dest.offset(2, 1, 2);
+        put(from.below(), Blocks.STONE.defaultBlockState());
+        ISourceCap a = sourceJar(from, 1000), b = sourceJar(dest, 0);
+        SealPos seal = seal(dest, Direction.UP, "source_ferry", ATCritters.SOURCE_FERRY.get());
+        EntityThaumaturgeGolem golem = golem(at.offset(-2, 0, 1), "blazing_archwood", null);
+        if (!check(until(1200, () -> SourceFerrySealBehavior.carried(golem) > 0), "The golem never collected Source")) return;
+        int had = SourceFerrySealBehavior.carried(golem);
+        long before = SpilledSource.waiting(level);
+        if (full) {
+            fill(a);
+            fill(b);
+        } else {
+            put(from, Blocks.AIR.defaultBlockState());
+            put(dest, Blocks.AIR.defaultBlockState());
+        }
+        golem.hurt(level.damageSources().genericKill(), 10000f);
+        ticks(60);
+        long waiting = SpilledSource.waiting(level) - before;
+        if (!check(waiting == had, "The golem died with " + had + " Source and no room, " + waiting + " was kept")) return;
+        var storage = level.getDataStorage();
+        storage.set(SpilledSource.ID, SpilledSource.load(storage.get(SpilledSource.FACTORY, SpilledSource.ID)
+                .save(new CompoundTag(), level.registryAccess()), level.registryAccess()));
+        waiting = SpilledSource.waiting(level) - before;
+        check(waiting == had, "After a save " + waiting + " of " + had + " Source was kept");
+
+        SealHandler.removeSealEntity(level, seal, true);
+        put(from, Blocks.AIR.defaultBlockState());
+        put(dest, Blocks.AIR.defaultBlockState());
+        ISourceCap fresh = sourceJar(dest, 0);
+        check(until(400, () -> fresh.getSource() == had), "A jar with room got " + fresh.getSource() + " of the " + had + " Source the dead golem carried");
+        ticks(60);
+        check(fresh.getSource() == had && SpilledSource.waiting(level) == before, "The jar ended with " + fresh.getSource() + " Source, not " + had);
+    }
+
+    /** A golem lost under the world leaves its Source inside it, and the next jar at the old place gets it. */
+    private void ferryVoid() {
+        BlockPos dest = at.offset(-6, 0, 0), from = dest.offset(2, 1, 2);
+        put(from.below(), Blocks.STONE.defaultBlockState());
+        sourceJar(from, 1000);
+        sourceJar(dest, 0);
+        SealPos seal = seal(dest, Direction.UP, "source_ferry", ATCritters.SOURCE_FERRY.get());
+        EntityThaumaturgeGolem golem = golem(at.offset(-2, 0, 1), "blazing_archwood", null);
+        if (!check(until(1200, () -> SourceFerrySealBehavior.carried(golem) > 0), "The golem never collected Source")) return;
+        int had = SourceFerrySealBehavior.carried(golem);
+        long before = SpilledSource.waiting(level);
+        put(from, Blocks.AIR.defaultBlockState());
+        put(dest, Blocks.AIR.defaultBlockState());
+        SealHandler.removeSealEntity(level, seal, true);
+        golem.setPos(golem.getX(), level.getMinBuildHeight() - 70, golem.getZ());
+        golem.discard();
+        ticks(5);
+        check(SpilledSource.waiting(level) - before == had, "Below the world " + (SpilledSource.waiting(level) - before) + " of " + had + " Source was kept");
+        ISourceCap fresh = sourceJar(from, 0);
+        check(until(400, () -> fresh.getSource() == had), "The jar got " + fresh.getSource() + " of the " + had + " Source lost below the world");
+        check(SpilledSource.waiting(level) == before, "The Source lost below the world was given and still waits");
+    }
+
+    /** Catching a golem in a Containment Jar keeps its Source on it. Picking it up from the jar gives the Source back once. */
+    private void ferryJarred() {
+        BlockPos dest = at.offset(-6, 0, 0), from = dest.offset(2, 1, 2), mobJar = at.offset(-2, 0, 3);
+        put(from.below(), Blocks.STONE.defaultBlockState());
+        ISourceCap a = sourceJar(from, 1000), b = sourceJar(dest, 0);
+        SealPos seal = seal(dest, Direction.UP, "source_ferry", ATCritters.SOURCE_FERRY.get());
+        EntityThaumaturgeGolem golem = golem(at.offset(-2, 0, 1), "blazing_archwood", null);
+        if (!check(until(1200, () -> SourceFerrySealBehavior.carried(golem) > 0), "The golem never collected Source")) return;
+        int had = SourceFerrySealBehavior.carried(golem);
+        long before = SpilledSource.waiting(level);
+        SealHandler.removeSealEntity(level, seal, true);
+        put(mobJar, BlockRegistry.MOB_JAR.get().defaultBlockState());
+        MobJarTile tile = (MobJarTile) level.getBlockEntity(mobJar);
+        // The same two steps as the Ritual of Containment.
+        tile.setEntityData(golem);
+        golem.remove(Entity.RemovalReason.UNLOADED_TO_CHUNK);
+        ticks(5);
+        check(a.getSource() + b.getSource() == 1000 - had && SpilledSource.waiting(level) == before, "Catching the golem also gave back its Source");
+        if (!check(tile.getEntity() instanceof EntityThaumaturgeGolem kept && SourceFerrySealBehavior.carried(kept) == had, "The caught golem lost its Source")) return;
+        player.setShiftKeyDown(true);
+        use(mobJar, ItemStack.EMPTY);
+        player.setShiftKeyDown(false);
+        ticks(60);
+        check(tile.getEntity() == null, "The golem was not picked up from the jar");
+        long total = a.getSource() + b.getSource() + SpilledSource.waiting(level) - before;
+        check(total == 1000, "Picking the golem up from the jar left " + total + " of 1000 Source");
     }
 
     private void ferryBeside() {
@@ -790,9 +882,7 @@ final class CritterFaultsSelfTest {
         long start = Util.getMillis();
         try {
             at = new BlockPos(origin.getX(), 140 + 12 * (floors++ % 12), origin.getZ());
-            for (int x = -14; x <= 14; x++) for (int z = -8; z <= 8; z++) for (int y = -5; y <= 6; y++) {
-                level.setBlock(at.offset(x, y, z), (y == -1 ? Blocks.STONE : Blocks.AIR).defaultBlockState(), Block.UPDATE_CLIENTS);
-            }
+            clearFloor();
             player.getInventory().clearContent();
             player.setHealth(player.getMaxHealth());
             stand(at);
@@ -801,9 +891,22 @@ final class CritterFaultsSelfTest {
             ArsThaumaturgia.LOGGER.error("SELFTEST {} threw", name, t);
             failures.add(name + ": " + t);
         }
-        for (Entity e : level.getEntities((Entity) null, new AABB(at).inflate(20, 7, 20), e -> !(e instanceof net.minecraft.world.entity.player.Player))) e.discard();
+        discardEntities();
         for (SealEntity s : SealHandler.getSealsInRange(level, at, 24)) SealHandler.removeSealEntity(level, s.pos(), true);
+        // Later tests build close above and below. A Sourcelink left standing here would fill their jars.
+        clearFloor();
+        discardEntities();
         ArsThaumaturgia.LOGGER.info("SELFTEST scene '{}' {} in {} ms", name, failures.size() == before ? "passed" : "FAILED", Util.getMillis() - start);
+    }
+
+    private void clearFloor() {
+        for (int x = -14; x <= 14; x++) for (int z = -8; z <= 8; z++) for (int y = -5; y <= 6; y++) {
+            level.setBlock(at.offset(x, y, z), (y == -1 ? Blocks.STONE : Blocks.AIR).defaultBlockState(), Block.UPDATE_CLIENTS);
+        }
+    }
+
+    private void discardEntities() {
+        for (Entity e : level.getEntities((Entity) null, new AABB(at).inflate(20, 7, 20), e -> !(e instanceof net.minecraft.world.entity.player.Player))) e.discard();
     }
 
     boolean check(boolean ok, String message) {

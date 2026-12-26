@@ -898,250 +898,378 @@
         }
       ]
     },
-    "ars_thaumaturgia:source_focus_novice": [
-      {
-        "aspect": "thaumaturge:vitreus",
-        "amount": 10
-      },
-      {
-        "aspect": "thaumaturge:praecantatio",
-        "amount": 14
-      },
-      {
-        "aspect": "thaumaturge:ordo",
-        "amount": 8
-      }
-    ],
-    "ars_thaumaturgia:source_focus_adept": [
-      {
-        "aspect": "thaumaturge:vitreus",
-        "amount": 16
-      },
-      {
-        "aspect": "thaumaturge:praecantatio",
-        "amount": 24
-      },
-      {
-        "aspect": "thaumaturge:auram",
-        "amount": 12
-      }
-    ],
-    "ars_thaumaturgia:source_focus_archmage": [
-      {
-        "aspect": "thaumaturge:vitreus",
-        "amount": 24
-      },
-      {
-        "aspect": "thaumaturge:praecantatio",
-        "amount": 40
-      },
-      {
-        "aspect": "thaumaturge:auram",
-        "amount": 20
-      },
-      {
-        "aspect": "thaumaturge:alienis",
-        "amount": 10
-      }
-    ],
-    "ars_thaumaturgia:ring_dual_resonance": [
-      {
-        "aspect": "thaumaturge:desiderium",
-        "amount": 14
-      },
-      {
-        "aspect": "thaumaturge:praecantatio",
-        "amount": 24
-      },
-      {
-        "aspect": "thaumaturge:ordo",
-        "amount": 14
-      }
-    ],
-    "ars_thaumaturgia:budding_aer_crystal": [
-      {
-        "aspect": "thaumaturge:aer",
-        "amount": 15
-      },
-      {
-        "aspect": "thaumaturge:vitreus",
-        "amount": 10
-      },
-      {
-        "aspect": "thaumaturge:victus",
-        "amount": 5
-      },
-      {
-        "aspect": "thaumaturge:praecantatio",
-        "amount": 5
-      }
-    ],
-    "ars_thaumaturgia:budding_ignis_crystal": [
-      {
-        "aspect": "thaumaturge:ignis",
-        "amount": 15
-      },
-      {
-        "aspect": "thaumaturge:vitreus",
-        "amount": 10
-      },
-      {
-        "aspect": "thaumaturge:victus",
-        "amount": 5
-      },
-      {
-        "aspect": "thaumaturge:praecantatio",
-        "amount": 5
-      }
-    ],
-    "ars_thaumaturgia:budding_aqua_crystal": [
-      {
-        "aspect": "thaumaturge:aqua",
-        "amount": 15
-      },
-      {
-        "aspect": "thaumaturge:vitreus",
-        "amount": 10
-      },
-      {
-        "aspect": "thaumaturge:victus",
-        "amount": 5
-      },
-      {
-        "aspect": "thaumaturge:praecantatio",
-        "amount": 5
-      }
-    ],
-    "ars_thaumaturgia:budding_terra_crystal": [
-      {
-        "aspect": "thaumaturge:terra",
-        "amount": 15
-      },
-      {
-        "aspect": "thaumaturge:vitreus",
-        "amount": 10
-      },
-      {
-        "aspect": "thaumaturge:victus",
-        "amount": 5
-      },
-      {
-        "aspect": "thaumaturge:praecantatio",
-        "amount": 5
-      }
-    ],
-    "ars_thaumaturgia:budding_ordo_crystal": [
-      {
-        "aspect": "thaumaturge:ordo",
-        "amount": 15
-      },
-      {
-        "aspect": "thaumaturge:vitreus",
-        "amount": 10
-      },
-      {
-        "aspect": "thaumaturge:victus",
-        "amount": 5
-      },
-      {
-        "aspect": "thaumaturge:praecantatio",
-        "amount": 5
-      }
-    ],
-    "ars_thaumaturgia:budding_perditio_crystal": [
-      {
-        "aspect": "thaumaturge:perditio",
-        "amount": 15
-      },
-      {
-        "aspect": "thaumaturge:vitreus",
-        "amount": 10
-      },
-      {
-        "aspect": "thaumaturge:victus",
-        "amount": 5
-      },
-      {
-        "aspect": "thaumaturge:praecantatio",
-        "amount": 5
-      }
-    ],
-    "ars_thaumaturgia:budding_praecantatio_crystal": [
-      {
-        "aspect": "thaumaturge:praecantatio",
-        "amount": 15
-      },
-      {
-        "aspect": "thaumaturge:vitreus",
-        "amount": 10
-      },
-      {
-        "aspect": "thaumaturge:victus",
-        "amount": 5
-      },
-      {
-        "aspect": "thaumaturge:praecantatio",
-        "amount": 5
-      }
-    ],
-    "ars_thaumaturgia:praecantatio_crystal_cluster": [
-      {
-        "aspect": "thaumaturge:praecantatio",
-        "amount": 8
-      },
-      {
-        "aspect": "thaumaturge:vitreus",
-        "amount": 5
-      }
-    ],
-    "ars_thaumaturgia:amber_bearing_sand": [
-      {
-        "aspect": "thaumaturge:terra",
-        "amount": 2
-      },
-      {
-        "aspect": "thaumaturge:vinculum",
-        "amount": 1
-      }
-    ],
-    "ars_thaumaturgia:eldritch_gravel": [
-      {
-        "aspect": "thaumaturge:terra",
-        "amount": 2
-      },
-      {
-        "aspect": "thaumaturge:alienis",
-        "amount": 1
-      }
-    ],
-    "ars_thaumaturgia:ancient_dust": [
-      {
-        "aspect": "thaumaturge:terra",
-        "amount": 2
-      },
-      {
-        "aspect": "thaumaturge:perditio",
-        "amount": 1
-      }
-    ],
-    "ars_thaumaturgia:wixie_crucible_cap": [
-      {
-        "aspect": "thaumaturge:alkimia",
-        "amount": 5
-      },
-      {
-        "aspect": "thaumaturge:herba",
-        "amount": 5
-      },
-      {
-        "aspect": "thaumaturge:bestia",
-        "amount": 3
-      },
-      {
-        "aspect": "thaumaturge:praecantatio",
-        "amount": 3
-      }
-    ],
+    "ars_thaumaturgia:source_focus_novice": {
+      "neoforge:conditions": [
+        {
+          "type": "ars_thaumaturgia:feature",
+          "feature": "foci"
+        }
+      ],
+      "neoforge:value": [
+        {
+          "aspect": "thaumaturge:vitreus",
+          "amount": 10
+        },
+        {
+          "aspect": "thaumaturge:praecantatio",
+          "amount": 14
+        },
+        {
+          "aspect": "thaumaturge:ordo",
+          "amount": 8
+        }
+      ]
+    },
+    "ars_thaumaturgia:source_focus_adept": {
+      "neoforge:conditions": [
+        {
+          "type": "ars_thaumaturgia:feature",
+          "feature": "foci"
+        }
+      ],
+      "neoforge:value": [
+        {
+          "aspect": "thaumaturge:vitreus",
+          "amount": 16
+        },
+        {
+          "aspect": "thaumaturge:praecantatio",
+          "amount": 24
+        },
+        {
+          "aspect": "thaumaturge:auram",
+          "amount": 12
+        }
+      ]
+    },
+    "ars_thaumaturgia:source_focus_archmage": {
+      "neoforge:conditions": [
+        {
+          "type": "ars_thaumaturgia:feature",
+          "feature": "foci"
+        }
+      ],
+      "neoforge:value": [
+        {
+          "aspect": "thaumaturge:vitreus",
+          "amount": 24
+        },
+        {
+          "aspect": "thaumaturge:praecantatio",
+          "amount": 40
+        },
+        {
+          "aspect": "thaumaturge:auram",
+          "amount": 20
+        },
+        {
+          "aspect": "thaumaturge:alienis",
+          "amount": 10
+        }
+      ]
+    },
+    "ars_thaumaturgia:ring_dual_resonance": {
+      "neoforge:conditions": [
+        {
+          "type": "ars_thaumaturgia:feature",
+          "feature": "wand_parts"
+        }
+      ],
+      "neoforge:value": [
+        {
+          "aspect": "thaumaturge:desiderium",
+          "amount": 14
+        },
+        {
+          "aspect": "thaumaturge:praecantatio",
+          "amount": 24
+        },
+        {
+          "aspect": "thaumaturge:ordo",
+          "amount": 14
+        }
+      ]
+    },
+    "ars_thaumaturgia:budding_aer_crystal": {
+      "neoforge:conditions": [
+        {
+          "type": "ars_thaumaturgia:feature",
+          "feature": "critters"
+        }
+      ],
+      "neoforge:value": [
+        {
+          "aspect": "thaumaturge:aer",
+          "amount": 15
+        },
+        {
+          "aspect": "thaumaturge:vitreus",
+          "amount": 10
+        },
+        {
+          "aspect": "thaumaturge:victus",
+          "amount": 5
+        },
+        {
+          "aspect": "thaumaturge:praecantatio",
+          "amount": 5
+        }
+      ]
+    },
+    "ars_thaumaturgia:budding_ignis_crystal": {
+      "neoforge:conditions": [
+        {
+          "type": "ars_thaumaturgia:feature",
+          "feature": "critters"
+        }
+      ],
+      "neoforge:value": [
+        {
+          "aspect": "thaumaturge:ignis",
+          "amount": 15
+        },
+        {
+          "aspect": "thaumaturge:vitreus",
+          "amount": 10
+        },
+        {
+          "aspect": "thaumaturge:victus",
+          "amount": 5
+        },
+        {
+          "aspect": "thaumaturge:praecantatio",
+          "amount": 5
+        }
+      ]
+    },
+    "ars_thaumaturgia:budding_aqua_crystal": {
+      "neoforge:conditions": [
+        {
+          "type": "ars_thaumaturgia:feature",
+          "feature": "critters"
+        }
+      ],
+      "neoforge:value": [
+        {
+          "aspect": "thaumaturge:aqua",
+          "amount": 15
+        },
+        {
+          "aspect": "thaumaturge:vitreus",
+          "amount": 10
+        },
+        {
+          "aspect": "thaumaturge:victus",
+          "amount": 5
+        },
+        {
+          "aspect": "thaumaturge:praecantatio",
+          "amount": 5
+        }
+      ]
+    },
+    "ars_thaumaturgia:budding_terra_crystal": {
+      "neoforge:conditions": [
+        {
+          "type": "ars_thaumaturgia:feature",
+          "feature": "critters"
+        }
+      ],
+      "neoforge:value": [
+        {
+          "aspect": "thaumaturge:terra",
+          "amount": 15
+        },
+        {
+          "aspect": "thaumaturge:vitreus",
+          "amount": 10
+        },
+        {
+          "aspect": "thaumaturge:victus",
+          "amount": 5
+        },
+        {
+          "aspect": "thaumaturge:praecantatio",
+          "amount": 5
+        }
+      ]
+    },
+    "ars_thaumaturgia:budding_ordo_crystal": {
+      "neoforge:conditions": [
+        {
+          "type": "ars_thaumaturgia:feature",
+          "feature": "critters"
+        }
+      ],
+      "neoforge:value": [
+        {
+          "aspect": "thaumaturge:ordo",
+          "amount": 15
+        },
+        {
+          "aspect": "thaumaturge:vitreus",
+          "amount": 10
+        },
+        {
+          "aspect": "thaumaturge:victus",
+          "amount": 5
+        },
+        {
+          "aspect": "thaumaturge:praecantatio",
+          "amount": 5
+        }
+      ]
+    },
+    "ars_thaumaturgia:budding_perditio_crystal": {
+      "neoforge:conditions": [
+        {
+          "type": "ars_thaumaturgia:feature",
+          "feature": "critters"
+        }
+      ],
+      "neoforge:value": [
+        {
+          "aspect": "thaumaturge:perditio",
+          "amount": 15
+        },
+        {
+          "aspect": "thaumaturge:vitreus",
+          "amount": 10
+        },
+        {
+          "aspect": "thaumaturge:victus",
+          "amount": 5
+        },
+        {
+          "aspect": "thaumaturge:praecantatio",
+          "amount": 5
+        }
+      ]
+    },
+    "ars_thaumaturgia:budding_praecantatio_crystal": {
+      "neoforge:conditions": [
+        {
+          "type": "ars_thaumaturgia:feature",
+          "feature": "critters"
+        }
+      ],
+      "neoforge:value": [
+        {
+          "aspect": "thaumaturge:praecantatio",
+          "amount": 15
+        },
+        {
+          "aspect": "thaumaturge:vitreus",
+          "amount": 10
+        },
+        {
+          "aspect": "thaumaturge:victus",
+          "amount": 5
+        },
+        {
+          "aspect": "thaumaturge:praecantatio",
+          "amount": 5
+        }
+      ]
+    },
+    "ars_thaumaturgia:praecantatio_crystal_cluster": {
+      "neoforge:conditions": [
+        {
+          "type": "ars_thaumaturgia:feature",
+          "feature": "critters"
+        }
+      ],
+      "neoforge:value": [
+        {
+          "aspect": "thaumaturge:praecantatio",
+          "amount": 8
+        },
+        {
+          "aspect": "thaumaturge:vitreus",
+          "amount": 5
+        }
+      ]
+    },
+    "ars_thaumaturgia:amber_bearing_sand": {
+      "neoforge:conditions": [
+        {
+          "type": "ars_thaumaturgia:feature",
+          "feature": "critters"
+        }
+      ],
+      "neoforge:value": [
+        {
+          "aspect": "thaumaturge:terra",
+          "amount": 2
+        },
+        {
+          "aspect": "thaumaturge:vinculum",
+          "amount": 1
+        }
+      ]
+    },
+    "ars_thaumaturgia:eldritch_gravel": {
+      "neoforge:conditions": [
+        {
+          "type": "ars_thaumaturgia:feature",
+          "feature": "critters"
+        }
+      ],
+      "neoforge:value": [
+        {
+          "aspect": "thaumaturge:terra",
+          "amount": 2
+        },
+        {
+          "aspect": "thaumaturge:alienis",
+          "amount": 1
+        }
+      ]
+    },
+    "ars_thaumaturgia:ancient_dust": {
+      "neoforge:conditions": [
+        {
+          "type": "ars_thaumaturgia:feature",
+          "feature": "critters"
+        }
+      ],
+      "neoforge:value": [
+        {
+          "aspect": "thaumaturge:terra",
+          "amount": 2
+        },
+        {
+          "aspect": "thaumaturge:perditio",
+          "amount": 1
+        }
+      ]
+    },
+    "ars_thaumaturgia:wixie_crucible_cap": {
+      "neoforge:conditions": [
+        {
+          "type": "ars_thaumaturgia:feature",
+          "feature": "critters"
+        }
+      ],
+      "neoforge:value": [
+        {
+          "aspect": "thaumaturge:alkimia",
+          "amount": 5
+        },
+        {
+          "aspect": "thaumaturge:herba",
+          "amount": 5
+        },
+        {
+          "aspect": "thaumaturge:bestia",
+          "amount": 3
+        },
+        {
+          "aspect": "thaumaturge:praecantatio",
+          "amount": 3
+        }
+      ]
+    },
     "ars_thaumaturgia:seal_ritual": [
       {
         "aspect": "thaumaturge:praecantatio",
@@ -1190,24 +1318,32 @@
         "amount": 2
       }
     ],
-    "ars_thaumaturgia:familiar_wisp": [
-      {
-        "aspect": "thaumaturge:praecantatio",
-        "amount": 10
-      },
-      {
-        "aspect": "thaumaturge:aer",
-        "amount": 8
-      },
-      {
-        "aspect": "thaumaturge:lux",
-        "amount": 5
-      },
-      {
-        "aspect": "thaumaturge:bestia",
-        "amount": 4
-      }
-    ],
+    "ars_thaumaturgia:familiar_wisp": {
+      "neoforge:conditions": [
+        {
+          "type": "ars_thaumaturgia:feature",
+          "feature": "familiars"
+        }
+      ],
+      "neoforge:value": [
+        {
+          "aspect": "thaumaturge:praecantatio",
+          "amount": 10
+        },
+        {
+          "aspect": "thaumaturge:aer",
+          "amount": 8
+        },
+        {
+          "aspect": "thaumaturge:lux",
+          "amount": 5
+        },
+        {
+          "aspect": "thaumaturge:bestia",
+          "amount": 4
+        }
+      ]
+    },
     "ars_thaumaturgia:glyph_aspectize": {
       "neoforge:conditions": [
         {
@@ -1384,20 +1520,28 @@
         }
       ]
     },
-    "ars_thaumaturgia:staff_rod_sourcewood": [
-      {
-        "aspect": "thaumaturge:herba",
-        "amount": 12
-      },
-      {
-        "aspect": "thaumaturge:praecantatio",
-        "amount": 16
-      },
-      {
-        "aspect": "thaumaturge:potentia",
-        "amount": 6
-      }
-    ],
+    "ars_thaumaturgia:staff_rod_sourcewood": {
+      "neoforge:conditions": [
+        {
+          "type": "ars_thaumaturgia:feature",
+          "feature": "wand_parts"
+        }
+      ],
+      "neoforge:value": [
+        {
+          "aspect": "thaumaturge:herba",
+          "amount": 12
+        },
+        {
+          "aspect": "thaumaturge:praecantatio",
+          "amount": 16
+        },
+        {
+          "aspect": "thaumaturge:potentia",
+          "amount": 6
+        }
+      ]
+    },
     "ars_thaumaturgia:thread_aura_siphoning": [
       {
         "aspect": "thaumaturge:fabrico",
@@ -1454,104 +1598,160 @@
         "amount": 6
       }
     ],
-    "ars_thaumaturgia:wand_cap_source_gem": [
-      {
-        "aspect": "thaumaturge:vitreus",
-        "amount": 6
-      },
-      {
-        "aspect": "thaumaturge:praecantatio",
-        "amount": 10
-      },
-      {
-        "aspect": "thaumaturge:instrumentum",
-        "amount": 4
-      }
-    ],
-    "ars_thaumaturgia:wand_cap_source_gem_inert": [
-      {
-        "aspect": "thaumaturge:vitreus",
-        "amount": 6
-      },
-      {
-        "aspect": "thaumaturge:praecantatio",
-        "amount": 4
-      },
-      {
-        "aspect": "thaumaturge:instrumentum",
-        "amount": 2
-      }
-    ],
-    "ars_thaumaturgia:wand_rod_blazing_archwood": [
-      {
-        "aspect": "thaumaturge:herba",
-        "amount": 6
-      },
-      {
-        "aspect": "thaumaturge:ignis",
-        "amount": 8
-      },
-      {
-        "aspect": "thaumaturge:praecantatio",
-        "amount": 8
-      }
-    ],
-    "ars_thaumaturgia:wand_rod_cascading_archwood": [
-      {
-        "aspect": "thaumaturge:herba",
-        "amount": 6
-      },
-      {
-        "aspect": "thaumaturge:aqua",
-        "amount": 8
-      },
-      {
-        "aspect": "thaumaturge:praecantatio",
-        "amount": 8
-      }
-    ],
-    "ars_thaumaturgia:wand_rod_flourishing_archwood": [
-      {
-        "aspect": "thaumaturge:herba",
-        "amount": 6
-      },
-      {
-        "aspect": "thaumaturge:terra",
-        "amount": 8
-      },
-      {
-        "aspect": "thaumaturge:praecantatio",
-        "amount": 8
-      }
-    ],
-    "ars_thaumaturgia:wand_rod_sourcewood": [
-      {
-        "aspect": "thaumaturge:herba",
-        "amount": 8
-      },
-      {
-        "aspect": "thaumaturge:praecantatio",
-        "amount": 10
-      },
-      {
-        "aspect": "thaumaturge:potentia",
-        "amount": 4
-      }
-    ],
-    "ars_thaumaturgia:wand_rod_vexing_archwood": [
-      {
-        "aspect": "thaumaturge:herba",
-        "amount": 6
-      },
-      {
-        "aspect": "thaumaturge:perditio",
-        "amount": 8
-      },
-      {
-        "aspect": "thaumaturge:praecantatio",
-        "amount": 8
-      }
-    ],
+    "ars_thaumaturgia:wand_cap_source_gem": {
+      "neoforge:conditions": [
+        {
+          "type": "ars_thaumaturgia:feature",
+          "feature": "wand_parts"
+        }
+      ],
+      "neoforge:value": [
+        {
+          "aspect": "thaumaturge:vitreus",
+          "amount": 6
+        },
+        {
+          "aspect": "thaumaturge:praecantatio",
+          "amount": 10
+        },
+        {
+          "aspect": "thaumaturge:instrumentum",
+          "amount": 4
+        }
+      ]
+    },
+    "ars_thaumaturgia:wand_cap_source_gem_inert": {
+      "neoforge:conditions": [
+        {
+          "type": "ars_thaumaturgia:feature",
+          "feature": "wand_parts"
+        }
+      ],
+      "neoforge:value": [
+        {
+          "aspect": "thaumaturge:vitreus",
+          "amount": 6
+        },
+        {
+          "aspect": "thaumaturge:praecantatio",
+          "amount": 4
+        },
+        {
+          "aspect": "thaumaturge:instrumentum",
+          "amount": 2
+        }
+      ]
+    },
+    "ars_thaumaturgia:wand_rod_blazing_archwood": {
+      "neoforge:conditions": [
+        {
+          "type": "ars_thaumaturgia:feature",
+          "feature": "wand_parts"
+        }
+      ],
+      "neoforge:value": [
+        {
+          "aspect": "thaumaturge:herba",
+          "amount": 6
+        },
+        {
+          "aspect": "thaumaturge:ignis",
+          "amount": 8
+        },
+        {
+          "aspect": "thaumaturge:praecantatio",
+          "amount": 8
+        }
+      ]
+    },
+    "ars_thaumaturgia:wand_rod_cascading_archwood": {
+      "neoforge:conditions": [
+        {
+          "type": "ars_thaumaturgia:feature",
+          "feature": "wand_parts"
+        }
+      ],
+      "neoforge:value": [
+        {
+          "aspect": "thaumaturge:herba",
+          "amount": 6
+        },
+        {
+          "aspect": "thaumaturge:aqua",
+          "amount": 8
+        },
+        {
+          "aspect": "thaumaturge:praecantatio",
+          "amount": 8
+        }
+      ]
+    },
+    "ars_thaumaturgia:wand_rod_flourishing_archwood": {
+      "neoforge:conditions": [
+        {
+          "type": "ars_thaumaturgia:feature",
+          "feature": "wand_parts"
+        }
+      ],
+      "neoforge:value": [
+        {
+          "aspect": "thaumaturge:herba",
+          "amount": 6
+        },
+        {
+          "aspect": "thaumaturge:terra",
+          "amount": 8
+        },
+        {
+          "aspect": "thaumaturge:praecantatio",
+          "amount": 8
+        }
+      ]
+    },
+    "ars_thaumaturgia:wand_rod_sourcewood": {
+      "neoforge:conditions": [
+        {
+          "type": "ars_thaumaturgia:feature",
+          "feature": "wand_parts"
+        }
+      ],
+      "neoforge:value": [
+        {
+          "aspect": "thaumaturge:herba",
+          "amount": 8
+        },
+        {
+          "aspect": "thaumaturge:praecantatio",
+          "amount": 10
+        },
+        {
+          "aspect": "thaumaturge:potentia",
+          "amount": 4
+        }
+      ]
+    },
+    "ars_thaumaturgia:wand_rod_vexing_archwood": {
+      "neoforge:conditions": [
+        {
+          "type": "ars_thaumaturgia:feature",
+          "feature": "wand_parts"
+        }
+      ],
+      "neoforge:value": [
+        {
+          "aspect": "thaumaturge:herba",
+          "amount": 6
+        },
+        {
+          "aspect": "thaumaturge:perditio",
+          "amount": 8
+        },
+        {
+          "aspect": "thaumaturge:praecantatio",
+          "amount": 8
+        }
+      ]
+    },
     "ars_thaumaturgia:glyph_infuse_aspect": {
       "neoforge:conditions": [
         {
@@ -1596,20 +1796,28 @@
         }
       ]
     },
-    "ars_thaumaturgia:familiar_pech": [
-      {
-        "aspect": "thaumaturge:praecantatio",
-        "amount": 10
-      },
-      {
-        "aspect": "thaumaturge:permutatio",
-        "amount": 8
-      },
-      {
-        "aspect": "thaumaturge:bestia",
-        "amount": 5
-      }
-    ],
+    "ars_thaumaturgia:familiar_pech": {
+      "neoforge:conditions": [
+        {
+          "type": "ars_thaumaturgia:feature",
+          "feature": "familiars"
+        }
+      ],
+      "neoforge:value": [
+        {
+          "aspect": "thaumaturge:praecantatio",
+          "amount": 10
+        },
+        {
+          "aspect": "thaumaturge:permutatio",
+          "amount": 8
+        },
+        {
+          "aspect": "thaumaturge:bestia",
+          "amount": 5
+        }
+      ]
+    },
     "ars_thaumaturgia:ritual_flux_cleansing": {
       "neoforge:conditions": [
         {

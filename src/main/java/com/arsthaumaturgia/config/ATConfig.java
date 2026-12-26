@@ -25,6 +25,10 @@ public final class ATConfig {
     public static final ModConfigSpec.BooleanValue RITUALS;
     public static final ModConfigSpec.BooleanValue WEAPONS;
     public static final ModConfigSpec.BooleanValue ROBES;
+    public static final ModConfigSpec.BooleanValue FOCI;
+    public static final ModConfigSpec.BooleanValue CRITTERS;
+    public static final ModConfigSpec.BooleanValue FAMILIARS;
+    public static final ModConfigSpec.BooleanValue WAND_PARTS;
     public static final ModConfigSpec.BooleanValue COMPAT_BASES;
     public static final ModConfigSpec.BooleanValue COMPAT_TAINTED;
     public static final ModConfigSpec.BooleanValue COMPAT_EXPLORATION;
@@ -40,7 +44,8 @@ public final class ATConfig {
                 "Blocks and items of a switched-off group vanish from worlds that had them.",
                 "A server and every player joining it need the same switches.",
                 "Aspect values, focus pricing, conversions, prism colors, reactions and other tables are datapack JSON,",
-                "so datapacks control those and they have no switch here.")
+                "so datapacks control those and they have no switch here.",
+                "Golem materials, golem seals, golem accessories and the Sourcestone Bulwark have no switch and are always on.")
                 .push("features");
         MACHINES = f.comment("The Aurelian and Essentia Sourcelinks, Prismatic and Hex Prismatic Vis Condensers, Hex Prism Upgrade,",
                         "Source Stabilizer Pylon, Source Scribing Prism and Thaumic Spell Prism.")
@@ -56,6 +61,17 @@ public final class ATConfig {
                 .define("weapons", true);
         ROBES = f.comment("The Brass Mage Robes armour set (Magister Circlet, robe, leggings and boots).")
                 .define("robes", true);
+        FOCI = f.comment("The Novice, Adept and Archmage Source Foci, the woven focus effects and Glyph Echo.")
+                .define("foci", true);
+        CRITTERS = f.comment("Budding Vis Crystals, the Praecantatio crystal cluster, the three sifting blocks, the Wixie Crucible Cap,",
+                        "the Essentia Courier Starbuncle and the Thaumaturge creatures in Containment Jars.")
+                .define("critters", true);
+        FAMILIARS = f.comment("The Wisp and Pech familiars and their bound scripts.")
+                .define("familiars", true);
+        WAND_PARTS = f.comment("The Ring of Dual Resonance, the Archwood and Sourcewood wand rods, the Sourcewood staff rod and the Source Gem caps.",
+                        "When this is off, wands already built with these rods or caps lose their parts and do not get them back.",
+                        "The Thaumaturgic Bases casting bracelet is made with a Source Gem cap, so it cannot be crafted while this is off.")
+                .define("wand_parts", true);
         f.pop();
         f.comment("Crossovers with other mods. Each one only runs when its mod is installed and its switch is on.",
                 "Block and item tags are datapack files, so they stay when a switch is off.").push("compat");

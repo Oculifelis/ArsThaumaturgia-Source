@@ -16,7 +16,16 @@
       "entries": [
         {
           "type": "minecraft:item",
-          "name": "ars_thaumaturgia:umbral_sourcelink"
+          "name": "ars_thaumaturgia:umbral_sourcelink",
+          "functions": [
+            {
+              "function": "minecraft:copy_components",
+              "source": "block_entity",
+              "include": [
+                "ars_nouveau:block_fill_contents"
+              ]
+            }
+          ]
         }
       ],
       "conditions": [

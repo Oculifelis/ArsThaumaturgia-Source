@@ -1,6 +1,7 @@
 package com.arsthaumaturgia.registry;
 
 import com.arsthaumaturgia.ArsThaumaturgia;
+import com.arsthaumaturgia.config.ATFeatures;
 import com.arsthaumaturgia.critter.BuddingVisCrystalBlock;
 import com.arsthaumaturgia.critter.FamiliarWisp;
 import com.arsthaumaturgia.critter.PraecantatioClusterBlock;
@@ -61,8 +62,22 @@ public final class ATCritters {
 
     private static final List<DeferredItem<? extends Item>> TAB_ITEMS = new ArrayList<>();
 
+    // The critters and familiars groups leave unbound holders when switched off. Golems, seals and the Bulwark have no switch.
+
+    private static <B extends Block> DeferredBlock<B> critterBlock(String name, Supplier<B> factory) {
+        return ATFeatures.CRITTERS.on() ? BLOCKS.register(name, factory) : DeferredBlock.createBlock(ArsThaumaturgia.id(name));
+    }
+
+    private static <I extends Item> DeferredItem<I> critterItem(String name, Supplier<I> factory) {
+        return ATFeatures.CRITTERS.on() ? ITEMS.register(name, factory) : DeferredItem.createItem(ArsThaumaturgia.id(name));
+    }
+
+    private static <T extends EntityType<?>> DeferredHolder<EntityType<?>, T> familiar(String name, Supplier<T> factory) {
+        return ATFeatures.FAMILIARS.on() ? ENTITIES.register(name, factory) : DeferredHolder.create(Registries.ENTITY_TYPE, ArsThaumaturgia.id(name));
+    }
+
     // Budding Vis crystals
-    public static final DeferredBlock<PraecantatioClusterBlock> PRAECANTATIO_CLUSTER = BLOCKS.register("praecantatio_crystal_cluster",
+    public static final DeferredBlock<PraecantatioClusterBlock> PRAECANTATIO_CLUSTER = critterBlock("praecantatio_crystal_cluster",
             () -> new PraecantatioClusterBlock(BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_PURPLE).strength(0.25f)
                     .sound(SoundType.AMETHYST_CLUSTER).noOcclusion().lightLevel(s -> 4).pushReaction(net.minecraft.world.level.material.PushReaction.DESTROY)));
     public static final Map<String, DeferredBlock<BuddingVisCrystalBlock>> BUDDING = new LinkedHashMap<>();
@@ -79,35 +94,37 @@ public final class ATCritters {
 
     private static void budding(String aspect, Supplier<? extends Block> cluster) {
         String name = "budding_" + aspect + "_crystal";
-        DeferredBlock<BuddingVisCrystalBlock> block = BLOCKS.register(name, () -> new BuddingVisCrystalBlock(
+        DeferredBlock<BuddingVisCrystalBlock> block = critterBlock(name, () -> new BuddingVisCrystalBlock(
                 BlockBehaviour.Properties.ofFullCopy(Blocks.BUDDING_AMETHYST).randomTicks(), cluster));
         BUDDING.put(aspect, block);
-        TAB_ITEMS.add(ITEMS.register(name, () -> new ATTooltipBlockItem(block.get(), new Item.Properties(), "tooltip.ars_thaumaturgia.budding_crystal")));
+        TAB_ITEMS.add(critterItem(name, () -> new ATTooltipBlockItem(block.get(), new Item.Properties(), "tooltip.ars_thaumaturgia.budding_crystal")));
     }
 
-    public static final DeferredItem<BlockItem> PRAECANTATIO_CLUSTER_ITEM = tab(ITEMS.registerSimpleBlockItem(PRAECANTATIO_CLUSTER));
+    public static final DeferredItem<BlockItem> PRAECANTATIO_CLUSTER_ITEM = tab(critterItem("praecantatio_crystal_cluster",
+            () -> new BlockItem(PRAECANTATIO_CLUSTER.get(), new Item.Properties())));
 
     // Alakarkinos sifting blocks
-    public static final DeferredBlock<ColoredFallingBlock> AMBER_BEARING_SAND = BLOCKS.register("amber_bearing_sand",
+    public static final DeferredBlock<ColoredFallingBlock> AMBER_BEARING_SAND = critterBlock("amber_bearing_sand",
             () -> new ColoredFallingBlock(new ColorRGBA(0xD9A441), BlockBehaviour.Properties.ofFullCopy(Blocks.SAND)));
-    public static final DeferredBlock<ColoredFallingBlock> ELDRITCH_GRAVEL = BLOCKS.register("eldritch_gravel",
+    public static final DeferredBlock<ColoredFallingBlock> ELDRITCH_GRAVEL = critterBlock("eldritch_gravel",
             () -> new ColoredFallingBlock(new ColorRGBA(0x3B2F4A), BlockBehaviour.Properties.ofFullCopy(Blocks.GRAVEL)));
-    public static final DeferredBlock<ColoredFallingBlock> ANCIENT_DUST = BLOCKS.register("ancient_dust",
+    public static final DeferredBlock<ColoredFallingBlock> ANCIENT_DUST = critterBlock("ancient_dust",
             () -> new ColoredFallingBlock(new ColorRGBA(0xBFB49A), BlockBehaviour.Properties.ofFullCopy(Blocks.SAND)));
-    public static final DeferredItem<Item> AMBER_BEARING_SAND_ITEM = tab(ITEMS.register("amber_bearing_sand",
+    public static final DeferredItem<Item> AMBER_BEARING_SAND_ITEM = tab(critterItem("amber_bearing_sand",
             () -> new ATTooltipBlockItem(AMBER_BEARING_SAND.get(), new Item.Properties(), "tooltip.ars_thaumaturgia.sifting_block")));
-    public static final DeferredItem<Item> ELDRITCH_GRAVEL_ITEM = tab(ITEMS.register("eldritch_gravel",
+    public static final DeferredItem<Item> ELDRITCH_GRAVEL_ITEM = tab(critterItem("eldritch_gravel",
             () -> new ATTooltipBlockItem(ELDRITCH_GRAVEL.get(), new Item.Properties(), "tooltip.ars_thaumaturgia.sifting_block")));
-    public static final DeferredItem<Item> ANCIENT_DUST_ITEM = tab(ITEMS.register("ancient_dust",
+    public static final DeferredItem<Item> ANCIENT_DUST_ITEM = tab(critterItem("ancient_dust",
             () -> new ATTooltipBlockItem(ANCIENT_DUST.get(), new Item.Properties(), "tooltip.ars_thaumaturgia.sifting_block")));
 
     // Wixie Crucible Cap
-    public static final DeferredBlock<WixieCrucibleCapBlock> WIXIE_CRUCIBLE_CAP = BLOCKS.register("wixie_crucible_cap",
+    public static final DeferredBlock<WixieCrucibleCapBlock> WIXIE_CRUCIBLE_CAP = critterBlock("wixie_crucible_cap",
             () -> new WixieCrucibleCapBlock(BlockBehaviour.Properties.of().mapColor(MapColor.WOOD).strength(1.5f).sound(SoundType.WOOD).noOcclusion()));
-    public static final DeferredItem<Item> WIXIE_CRUCIBLE_CAP_ITEM = tab(ITEMS.register("wixie_crucible_cap",
+    public static final DeferredItem<Item> WIXIE_CRUCIBLE_CAP_ITEM = tab(critterItem("wixie_crucible_cap",
             () -> new ATTooltipBlockItem(WIXIE_CRUCIBLE_CAP.get(), new Item.Properties(), "tooltip.ars_thaumaturgia.wixie_crucible_cap")));
-    public static final Supplier<BlockEntityType<WixieCrucibleCapBlockEntity>> WIXIE_CRUCIBLE_CAP_BE = BLOCK_ENTITIES.register("wixie_crucible_cap",
-            () -> BlockEntityType.Builder.of(WixieCrucibleCapBlockEntity::new, WIXIE_CRUCIBLE_CAP.get()).build(null));
+    public static final Supplier<BlockEntityType<WixieCrucibleCapBlockEntity>> WIXIE_CRUCIBLE_CAP_BE = ATFeatures.CRITTERS.on()
+            ? BLOCK_ENTITIES.register("wixie_crucible_cap", () -> BlockEntityType.Builder.of(WixieCrucibleCapBlockEntity::new, WIXIE_CRUCIBLE_CAP.get()).build(null))
+            : DeferredHolder.create(Registries.BLOCK_ENTITY_TYPE, ArsThaumaturgia.id("wixie_crucible_cap"));
 
     // Golems
     public static final DeferredHolder<GolemTrait, GolemTrait> SOURCE_FED = GOLEM_TRAITS.register("source_fed",
@@ -191,10 +208,10 @@ public final class ATCritters {
     public static final DeferredItem<Item> GOLEM_DRYGMY_MASK = tab(ITEMS.register("golem_drygmy_mask", () -> new Item(new Item.Properties().stacksTo(16))));
 
     // Wisp familiar
-    public static final DeferredHolder<EntityType<?>, EntityType<FamiliarWisp>> FAMILIAR_WISP = ENTITIES.register("familiar_wisp",
+    public static final DeferredHolder<EntityType<?>, EntityType<FamiliarWisp>> FAMILIAR_WISP = familiar("familiar_wisp",
             () -> EntityType.Builder.<FamiliarWisp>of(FamiliarWisp::new, MobCategory.CREATURE).sized(0.5f, 0.6f).clientTrackingRange(10)
                     .build(ArsThaumaturgia.id("familiar_wisp").toString()));
-    public static final DeferredHolder<EntityType<?>, EntityType<com.arsthaumaturgia.critter.FamiliarPech>> FAMILIAR_PECH = ENTITIES.register("familiar_pech",
+    public static final DeferredHolder<EntityType<?>, EntityType<com.arsthaumaturgia.critter.FamiliarPech>> FAMILIAR_PECH = familiar("familiar_pech",
             () -> EntityType.Builder.<com.arsthaumaturgia.critter.FamiliarPech>of(com.arsthaumaturgia.critter.FamiliarPech::new, MobCategory.CREATURE).sized(0.5f, 0.7f).clientTrackingRange(10)
                     .build(ArsThaumaturgia.id("familiar_pech").toString()));
 
@@ -233,7 +250,9 @@ public final class ATCritters {
 
     private static void fillTab(BuildCreativeModeTabContentsEvent event) {
         if (event.getTabKey() == ATRegistry.CREATIVE_TAB.getKey()) {
-            for (DeferredItem<? extends Item> item : TAB_ITEMS) event.accept(item.get());
+            for (DeferredItem<? extends Item> item : TAB_ITEMS) {
+                if (item.isBound()) event.accept(item.get());
+            }
         }
     }
 }

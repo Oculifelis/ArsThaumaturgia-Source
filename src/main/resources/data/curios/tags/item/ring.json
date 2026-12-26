@@ -1,6 +1,9 @@
 {
   "replace": false,
   "values": [
-    "ars_thaumaturgia:ring_dual_resonance"
+    {
+      "id": "ars_thaumaturgia:ring_dual_resonance",
+      "required": false
+    }
   ]
 }

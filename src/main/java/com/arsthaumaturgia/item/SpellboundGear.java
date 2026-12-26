@@ -3,6 +3,7 @@ package com.arsthaumaturgia.item;
 import com.arsthaumaturgia.ArsThaumaturgia;
 import com.arsthaumaturgia.data.ATCrossoverTables;
 import com.arsthaumaturgia.fx.ATFx;
+import com.arsthaumaturgia.mixin.LastHurtAccessor;
 import com.arsthaumaturgia.registry.ATRegistry;
 import com.arsthaumaturgia.spell.VisBackedSpellResolver;
 import com.google.gson.JsonElement;
@@ -195,10 +196,29 @@ public final class SpellboundGear {
 
     /** Runs a spell on a creature the weapon has just hit, so that hit's hurt cooldown does not swallow the spell's damage. */
     public static void resolveOnStruck(LivingEntity target, Runnable spell) {
-        int cooldown = target.invulnerableTime;
-        target.invulnerableTime = 0;
+        HurtWindow window = HurtWindow.lift(target);
         spell.run();
-        target.invulnerableTime = Math.max(cooldown, target.invulnerableTime);
+        window.restore();
+    }
+
+    /** The hurt cooldown a hit left on a creature: how long it lasts and how much damage it still swallows. */
+    public record HurtWindow(LivingEntity target, int ticks, float swallows) {
+        /** Notes the cooldown and ends it, so that the next damage counts in full. */
+        public static HurtWindow lift(LivingEntity target) {
+            HurtWindow window = new HurtWindow(target, target.invulnerableTime, ((LastHurtAccessor) target).arsThaumaturgia$getLastHurt());
+            target.invulnerableTime = 0;
+            return window;
+        }
+
+        /** Puts the cooldown back, with the larger of the two hits as what it swallows. */
+        public void restore() {
+            // Only the first half of the cooldown swallows damage.
+            if (ticks > 10) {
+                LastHurtAccessor last = (LastHurtAccessor) target;
+                last.arsThaumaturgia$setLastHurt(Math.max(swallows, last.arsThaumaturgia$getLastHurt()));
+            }
+            target.invulnerableTime = Math.max(ticks, target.invulnerableTime);
+        }
     }
 
     /** True when the player wears boots holding a spell. */

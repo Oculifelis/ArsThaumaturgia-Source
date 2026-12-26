@@ -1,4 +1,10 @@
 {
+  "neoforge:conditions": [
+    {
+      "type": "ars_thaumaturgia:feature",
+      "feature": "critters"
+    }
+  ],
   "type": "thaumaturge:infusion",
   "catalyst": {
     "item": "minecraft:amethyst_block"

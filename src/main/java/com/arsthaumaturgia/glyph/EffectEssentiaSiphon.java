@@ -54,10 +54,13 @@ public class EffectEssentiaSiphon extends AbstractEffect {
         Holder<IAspect> dominant = dominantAspect(aspects);
         if (dominant == null) return;
 
-        int count = 1 + Math.min(2, stats.getBuffCount(AugmentFortune.INSTANCE)) + (AugmentWarped.empowers(stats, shooter) ? 1 : 0);
+        CastTap tap = CastTap.of(ctx);
+        int count = tap.crystalsLeft(sl, dominant, crystals(stats, shooter));
+        if (count <= 0) return;
         Player player = getPlayer(shooter, sl);
         if (!sl.mayInteract(player, pos) || !BlockUtil.destroyRespectsClaim(player, sl, pos)) return;
         if (!sl.destroyBlock(pos, false, shooter)) return;
+        tap.spendCrystals(sl, dominant, count);
         AuraHelper.drainVis(sl, pos, 1.0f, false);
         Containers.dropItemStack(sl, pos.getX() + 0.5, pos.getY() + 0.5, pos.getZ() + 0.5, EssentiaCrystalAccess.create(dominant, count));
         ATFx.spawnEssentiaBubbles(sl, pos, dominant.value().color(), 8);
@@ -75,12 +78,19 @@ public class EffectEssentiaSiphon extends AbstractEffect {
         AspectList aspects = ScanningManager.entityAspects(target);
         Holder<IAspect> dominant = dominantAspect(aspects);
         // One creature a cast, or a piercing spell gets more out of a row than it costs.
-        if (dominant == null || !CastTap.of(ctx).takeSiphon()) return;
+        if (dominant == null) return;
+        CastTap tap = CastTap.of(ctx);
+        int count = tap.crystalsLeft(sl, dominant, crystals(stats, shooter));
+        if (count <= 0 || !tap.takeSiphon()) return;
+        tap.spendCrystals(sl, dominant, count);
 
         target.getPersistentData().putLong(SIPHON_COOLDOWN_TAG, now + 200L);
-        int count = 1 + Math.min(2, stats.getBuffCount(AugmentFortune.INSTANCE)) + (AugmentWarped.empowers(stats, shooter) ? 1 : 0);
         Containers.dropItemStack(sl, target.getX(), target.getY() + 0.5, target.getZ(), EssentiaCrystalAccess.create(dominant, count));
         ATFx.spawnEssentiaBubbles(sl, target.blockPosition(), dominant.value().color(), 10);
+    }
+
+    private static int crystals(SpellStats stats, LivingEntity shooter) {
+        return 1 + Math.min(2, stats.getBuffCount(AugmentFortune.INSTANCE)) + (AugmentWarped.empowers(stats, shooter) ? 1 : 0);
     }
 
     private static Holder<IAspect> dominantAspect(AspectList list) {

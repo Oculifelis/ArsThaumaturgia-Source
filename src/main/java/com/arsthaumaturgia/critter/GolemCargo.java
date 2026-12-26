@@ -56,7 +56,12 @@ final class GolemCargo {
         if (!(event.getLevel() instanceof ServerLevel level) || !(event.getEntity() instanceof IGolemAPI golem)) return;
         var reason = event.getEntity().getRemovalReason();
         if (reason == null || !reason.shouldDestroy()) return;
+        giveBack(level, golem);
+    }
+
+    /** Both parts empty the golem first, so a second call gives nothing. */
+    static void giveBack(ServerLevel level, IGolemAPI golem) {
         RitualSealBehavior.dropCarried(level, golem);
-        SourceFerrySealBehavior.returnCarried(level, golem);
+        SourceFerrySealBehavior.returnLost(level, golem);
     }
 }

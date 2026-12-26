@@ -45,13 +45,37 @@
       "id": "ars_thaumaturgia:umbral_sourcelink",
       "required": false
     },
-    "ars_thaumaturgia:budding_aer_crystal",
-    "ars_thaumaturgia:budding_ignis_crystal",
-    "ars_thaumaturgia:budding_aqua_crystal",
-    "ars_thaumaturgia:budding_terra_crystal",
-    "ars_thaumaturgia:budding_ordo_crystal",
-    "ars_thaumaturgia:budding_perditio_crystal",
-    "ars_thaumaturgia:budding_praecantatio_crystal",
-    "ars_thaumaturgia:praecantatio_crystal_cluster"
+    {
+      "id": "ars_thaumaturgia:budding_aer_crystal",
+      "required": false
+    },
+    {
+      "id": "ars_thaumaturgia:budding_ignis_crystal",
+      "required": false
+    },
+    {
+      "id": "ars_thaumaturgia:budding_aqua_crystal",
+      "required": false
+    },
+    {
+      "id": "ars_thaumaturgia:budding_terra_crystal",
+      "required": false
+    },
+    {
+      "id": "ars_thaumaturgia:budding_ordo_crystal",
+      "required": false
+    },
+    {
+      "id": "ars_thaumaturgia:budding_perditio_crystal",
+      "required": false
+    },
+    {
+      "id": "ars_thaumaturgia:budding_praecantatio_crystal",
+      "required": false
+    },
+    {
+      "id": "ars_thaumaturgia:praecantatio_crystal_cluster",
+      "required": false
+    }
   ]
 }

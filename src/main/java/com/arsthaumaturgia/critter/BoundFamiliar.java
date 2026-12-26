@@ -14,13 +14,15 @@ final class BoundFamiliar {
      * client looks at the familiars it can see instead.
      */
     static boolean has(LivingEntity player, Class<? extends FamiliarEntity> kind) {
-        if (player.level().isClientSide()) {
-            return !player.level().getEntitiesOfClass(kind, player.getBoundingBox().inflate(CLIENT_RANGE),
-                    f -> !f.isRemoved() && player.getUUID().equals(f.getOwnerID())).isEmpty();
-        }
+        if (player.level().isClientSide()) return inSight(player, kind);
         for (FamiliarEntity f : FamiliarEntity.FAMILIAR_SET) {
             if (kind.isInstance(f) && !f.isRemoved() && player.getUUID().equals(f.getOwnerID())) return true;
         }
         return false;
+    }
+
+    private static boolean inSight(LivingEntity player, Class<? extends FamiliarEntity> kind) {
+        return !player.level().getEntitiesOfClass(kind, player.getBoundingBox().inflate(CLIENT_RANGE),
+                f -> !f.isRemoved() && player.getUUID().equals(f.getOwnerID())).isEmpty();
     }
 }

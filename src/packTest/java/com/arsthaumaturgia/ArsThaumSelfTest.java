@@ -92,6 +92,7 @@ public final class ArsThaumSelfTest {
             WornGearSelfTest.run(server.overworld(), failures);
             AddonGearSelfTest.run(server.overworld(), failures);
             CreatureSelfTest.run(server.overworld(), failures);
+            UpkeepSelfTest.run(server.overworld(), failures);
         } catch (Throwable t) {
             failures.add("Uncaught exception: " + t.getClass().getSimpleName() + ": " + t.getMessage());
             ArsThaumaturgia.LOGGER.error("SelfTest failed with exception", t);

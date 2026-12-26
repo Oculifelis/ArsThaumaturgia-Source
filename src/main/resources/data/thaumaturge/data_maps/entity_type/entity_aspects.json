@@ -242,33 +242,49 @@
         "amount": 10
       }
     ],
-    "ars_thaumaturgia:familiar_wisp": [
-      {
-        "aspect": "thaumaturge:auram",
-        "amount": 8
-      },
-      {
-        "aspect": "thaumaturge:praecantatio",
-        "amount": 6
-      },
-      {
-        "aspect": "thaumaturge:spiritus",
-        "amount": 4
-      }
-    ],
-    "ars_thaumaturgia:familiar_pech": [
-      {
-        "aspect": "thaumaturge:bestia",
-        "amount": 6
-      },
-      {
-        "aspect": "thaumaturge:praecantatio",
-        "amount": 6
-      },
-      {
-        "aspect": "thaumaturge:permutatio",
-        "amount": 4
-      }
-    ]
+    "ars_thaumaturgia:familiar_wisp": {
+      "neoforge:conditions": [
+        {
+          "type": "ars_thaumaturgia:feature",
+          "feature": "familiars"
+        }
+      ],
+      "neoforge:value": [
+        {
+          "aspect": "thaumaturge:auram",
+          "amount": 8
+        },
+        {
+          "aspect": "thaumaturge:praecantatio",
+          "amount": 6
+        },
+        {
+          "aspect": "thaumaturge:spiritus",
+          "amount": 4
+        }
+      ]
+    },
+    "ars_thaumaturgia:familiar_pech": {
+      "neoforge:conditions": [
+        {
+          "type": "ars_thaumaturgia:feature",
+          "feature": "familiars"
+        }
+      ],
+      "neoforge:value": [
+        {
+          "aspect": "thaumaturge:bestia",
+          "amount": 6
+        },
+        {
+          "aspect": "thaumaturge:praecantatio",
+          "amount": 6
+        },
+        {
+          "aspect": "thaumaturge:permutatio",
+          "amount": 4
+        }
+      ]
+    }
   }
 }

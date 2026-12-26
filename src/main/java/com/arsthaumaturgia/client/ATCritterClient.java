@@ -1,6 +1,7 @@
 package com.arsthaumaturgia.client;
 
 import com.arsthaumaturgia.ArsThaumaturgia;
+import com.arsthaumaturgia.config.ATFeatures;
 import com.arsthaumaturgia.critter.FamiliarWisp;
 import com.arsthaumaturgia.registry.ATCritters;
 import com.hollingsworth.arsnouveau.client.renderer.entity.familiar.GenericFamiliarRenderer;
@@ -13,13 +14,15 @@ public final class ATCritterClient {
     private ATCritterClient() {}
 
     public static void registerRenderers(EntityRenderersEvent.RegisterRenderers event) {
-        event.registerEntityRenderer(ATCritters.FAMILIAR_WISP.get(), ctx -> {
-            GenericFamiliarRenderer<FamiliarWisp> renderer = new GenericFamiliarRenderer<>(ctx, new WispModel());
-            // eye, iris, gems and rune ticks glow from textures/entity/familiar_wisp_glowmask.png
-            renderer.addRenderLayer(new AutoGlowingGeoLayer<>(renderer));
-            return renderer;
-        });
-        event.registerEntityRenderer(ATCritters.FAMILIAR_PECH.get(), FamiliarPechRenderer::new);
+        if (ATFeatures.FAMILIARS.on()) {
+            event.registerEntityRenderer(ATCritters.FAMILIAR_WISP.get(), ctx -> {
+                GenericFamiliarRenderer<FamiliarWisp> renderer = new GenericFamiliarRenderer<>(ctx, new WispModel());
+                // eye, iris, gems and rune ticks glow from textures/entity/familiar_wisp_glowmask.png
+                renderer.addRenderLayer(new AutoGlowingGeoLayer<>(renderer));
+                return renderer;
+            });
+            event.registerEntityRenderer(ATCritters.FAMILIAR_PECH.get(), FamiliarPechRenderer::new);
+        }
         event.registerEntityRenderer(ATCritters.SOURCESTONE_BULWARK.get(), SourcestoneBulwarkRenderer::new);
     }
 

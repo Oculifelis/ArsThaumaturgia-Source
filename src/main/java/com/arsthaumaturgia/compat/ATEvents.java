@@ -247,6 +247,12 @@ public final class ATEvents {
         return raised;
     }
 
+    /** True when the focus carries an Ars spell with Essentia Siphon. */
+    public static boolean hasSiphon(ItemStack focus) {
+        Spell bound = focus.get(ATRegistry.BOUND_ARS_SPELL.get());
+        return bound != null && hasSiphon(bound);
+    }
+
     private static boolean hasSiphon(Spell spell) {
         for (AbstractSpellPart part : spell.recipe()) {
             if (part == EffectEssentiaSiphon.INSTANCE) return true;
@@ -392,7 +398,7 @@ public final class ATEvents {
     }
 
     public static boolean hasResonanceRing(LivingEntity entity) {
-        if (entity == null) return false;
+        if (entity == null || !ATRegistry.RING_DUAL_RESONANCE.isBound()) return false;
         return CuriosUtil.hasItem(entity, ATRegistry.RING_DUAL_RESONANCE.get());
     }
 }

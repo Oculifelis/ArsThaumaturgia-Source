@@ -1,4 +1,10 @@
 {
+  "neoforge:conditions": [
+    {
+      "type": "ars_thaumaturgia:feature",
+      "feature": "wand_parts"
+    }
+  ],
   "type": "ars_nouveau:enchanting_apparatus",
   "keepNbtOfReagent": false,
   "reagent": {

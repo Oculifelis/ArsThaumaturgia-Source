@@ -89,6 +89,7 @@ final class GlyphSelfTest {
         t.scene("Infuse Aspect", g::infuse);
         t.scene("Summon Wisp", g::wisp);
         t.scene("Summon Wisp, time", g::wispTime);
+        t.scene("Summon Wisp, Peaceful", g::wispPeaceful);
     }
 
     // --- tools ---
@@ -882,6 +883,8 @@ final class GlyphSelfTest {
         var before = new HashSet<>(level.getEntitiesOfClass(WispEntity.class, new AABB(t.base).inflate(30)));
         var parts = new ArrayList<AbstractSpellPart>(List.of(MethodTouch.INSTANCE, EffectSummonWisp.INSTANCE));
         parts.addAll(List.of(augments));
+        // Wisps and other mobs push a waiting caster about.
+        RealPathSelfTest.stand(player, t.base);
         cast(player, Vec3.atCenterOf(spot.below()).add(0, 0.5, 0), parts.toArray(AbstractSpellPart[]::new));
         var now = new ArrayList<>(level.getEntitiesOfClass(WispEntity.class, new AABB(t.base).inflate(30)));
         now.removeAll(before);
@@ -937,6 +940,44 @@ final class GlyphSelfTest {
         t.check(strong > plain * 1.3, "a Wisp with Amplify hit for " + strong + ", without for " + plain);
     }
 
+    /** A Wisp is paid for, so Peaceful neither stops the cast nor takes one that is already out. */
+    private void wispPeaceful() {
+        var normal = net.minecraft.world.Difficulty.NORMAL;
+        var peaceful = net.minecraft.world.Difficulty.PEACEFUL;
+        var player = t.login("ATWispPeace");
+        aura(100, 0);
+        try {
+            for (boolean before : new boolean[] {true, false}) {
+                String when = before ? "called in Peaceful" : "out when Peaceful began";
+                crystals(player);
+                RealPathSelfTest.stand(player, t.base);
+                t.server.setDifficulty(before ? peaceful : normal, true);
+                WispEntity wisp = summon(player, AugmentDurationDown.INSTANCE);
+                String kind = wisp.aspect().unwrapKey().orElseThrow().location().getPath();
+                t.server.setDifficulty(peaceful, true);
+                int stayed = 0;
+                while (!wisp.isRemoved() && stayed < 400) {
+                    t.advance(1);
+                    stayed++;
+                }
+                t.advance(2);
+                var left = crystals(player);
+                say("Summon Wisp: {}, gone after {}, left {}", when, stayed, left);
+                t.check(Math.abs(stayed - 300) <= 12, "a Wisp " + when + " stayed " + stayed + " ticks, not 300");
+                t.check(left.equals(Map.of(kind, 1)), "a Wisp " + when + " left " + left + ", expected one " + kind);
+            }
+            t.server.setDifficulty(peaceful, true);
+            var wild = com.leclowndu93150.thaumaturge.registry.TTEntities.WISP.get().create(level);
+            wild.moveTo(Vec3.atCenterOf(t.base.above(3)));
+            level.addFreshEntity(wild);
+            t.advance(5);
+            t.check(wild.isRemoved(), "a wild Wisp stayed in Peaceful");
+            wild.discard();
+        } finally {
+            t.server.setDifficulty(normal, true);
+        }
+    }
+
     private void wispTime() {
         t.server.setDifficulty(net.minecraft.world.Difficulty.NORMAL, true);
         var player = t.login("ATWispTime");
@@ -944,7 +985,9 @@ final class GlyphSelfTest {
         crystals();
         Map<String, WispEntity> wisps = new LinkedHashMap<>();
         wisps.put("plain", summon(player));
+        RealPathSelfTest.stand(player, t.base);
         wisps.put("Extend Time", summon(player, AugmentExtendTime.INSTANCE));
+        RealPathSelfTest.stand(player, t.base);
         wisps.put("Duration Down", summon(player, AugmentDurationDown.INSTANCE));
         String aspect = wisps.get("plain").aspect().unwrapKey().orElseThrow().location().getPath();
         Map<String, Integer> gone = new HashMap<>();

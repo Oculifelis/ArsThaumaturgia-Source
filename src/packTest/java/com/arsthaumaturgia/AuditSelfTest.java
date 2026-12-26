@@ -165,9 +165,28 @@ final class AuditSelfTest {
         if (blockItem.place(context).consumesAction() || jar.getCount() != 1) {
             failures.add("Unresearched player could place a filled Thaumic Mob Jar");
         }
+        var pech = net.minecraft.world.entity.EntityType.byString("thaumaturge:pech").orElseThrow().create(level);
+        var capture = new com.hollingsworth.arsnouveau.common.ritual.RitualMobCapture();
+        capture.tile = new com.hollingsworth.arsnouveau.common.block.tile.RitualBrazierTile(support, BlockRegistry.RITUAL_BLOCK.get().defaultBlockState());
+        capture.tile.setLevel(level);
+        capture.onStart(player);
+        if (capture.canJar(pech)) failures.add("Unresearched player could catch a Pech with the Ritual of Containment");
+        if (!capture.canJar(net.minecraft.world.entity.EntityType.COW.create(level))) failures.add("The jar chapter kept a cow out of a Containment Jar");
+        level.setBlockAndUpdate(support, BlockRegistry.MOB_JAR.get().defaultBlockState());
+        var egg = net.minecraft.world.item.SpawnEggItem.byId(pech.getType());
+        if (egg != null) {
+            var eggs = new ItemStack(egg, 2);
+            player.setItemInHand(hand, eggs);
+            player.gameMode.useItemOn(player, level, eggs, hand, hit);
+            if (eggs.getCount() != 2) failures.add("Unresearched player filled a Containment Jar with a Pech spawn egg");
+        }
+        level.setBlockAndUpdate(support, net.minecraft.world.level.block.Blocks.STONE.defaultBlockState());
+        player.setItemInHand(hand, jar);
         if (!ResearchManager.complete(player, jars) || !blockItem.place(context).consumesAction()) {
             failures.add("Thaumic Mob Jar could not be placed after completing its chapter");
         }
+        capture.onStart(player);
+        if (!capture.canJar(pech)) failures.add("Ritual of Containment refused a Pech after the chapter was done");
         level.removeBlock(support.above(), false);
         level.removeBlock(support, false);
 

@@ -13,7 +13,16 @@
       "entries": [
         {
           "type": "minecraft:item",
-          "name": "ars_thaumaturgia:prismatic_vis_condenser"
+          "name": "ars_thaumaturgia:prismatic_vis_condenser",
+          "functions": [
+            {
+              "function": "minecraft:copy_components",
+              "source": "block_entity",
+              "include": [
+                "ars_nouveau:block_fill_contents"
+              ]
+            }
+          ]
         }
       ],
       "conditions": [

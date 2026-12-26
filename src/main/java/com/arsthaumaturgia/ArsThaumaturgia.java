@@ -68,14 +68,16 @@ public class ArsThaumaturgia {
         ATPerks.registerAll();
         if (ATFeatures.RITUALS.on()) com.arsthaumaturgia.ritual.ATRituals.registerAll();
         if (ATFeatures.WEAPONS.on()) com.arsthaumaturgia.weapon.ATWeapons.init(NeoForge.EVENT_BUS);
-        com.arsthaumaturgia.spell.GlyphEchoBehavior.init(NeoForge.EVENT_BUS);
+        if (ATFeatures.FOCI.on()) com.arsthaumaturgia.spell.GlyphEchoBehavior.init(NeoForge.EVENT_BUS);
         ATCritterTables.bootstrap();
         com.arsthaumaturgia.data.ATGolemTables.bootstrap();
         com.arsthaumaturgia.data.ATCrossoverTables.bootstrap();
         com.arsthaumaturgia.data.ATProgression.bootstrap();
         ATCritters.register(modBus);
-        FamiliarRegistry.registerFamiliar(new WispFamiliarHolder());
-        FamiliarRegistry.registerFamiliar(new com.arsthaumaturgia.critter.PechFamiliarHolder());
+        if (ATFeatures.FAMILIARS.on()) {
+            FamiliarRegistry.registerFamiliar(new WispFamiliarHolder());
+            FamiliarRegistry.registerFamiliar(new com.arsthaumaturgia.critter.PechFamiliarHolder());
+        }
 
         modBus.addListener(this::commonSetup);
         modBus.addListener(this::registerAttributes);
@@ -106,11 +108,11 @@ public class ArsThaumaturgia {
         NeoForge.EVENT_BUS.addListener(ATEvents::onManaRegenCalc);
         NeoForge.EVENT_BUS.addListener(ATEvents::onSpellProjectileHit);
         NeoForge.EVENT_BUS.addListener(ATDocumentation::onAddDocumentation);
-        NeoForge.EVENT_BUS.addListener(com.arsthaumaturgia.critter.WixieCrucibleCapBlock::onRightClickBlock);
+        if (ATFeatures.CRITTERS.on()) NeoForge.EVENT_BUS.addListener(com.arsthaumaturgia.critter.WixieCrucibleCapBlock::onRightClickBlock);
     }
 
     private void registerCapabilities(RegisterCapabilitiesEvent event) {
-        event.registerBlockEntity(EssentiaCapabilities.TRANSPORT, BlockRegistry.MOB_JAR_TILE.get(), (be, dir) -> SlimeJarEssentia.of(be));
+        if (ATFeatures.CRITTERS.on()) event.registerBlockEntity(EssentiaCapabilities.TRANSPORT, BlockRegistry.MOB_JAR_TILE.get(), (be, dir) -> SlimeJarEssentia.of(be));
         if (!ATFeatures.MACHINES.on()) return;
         event.registerBlockEntity(CapabilityRegistry.SOURCE_CAPABILITY, ATRegistry.AURELIAN_SOURCELINK_BE.get(), (be, dir) -> be.getSourceStorage());
         event.registerBlockEntity(CapabilityRegistry.SOURCE_CAPABILITY, ATRegistry.ESSENTIA_SOURCELINK_BE.get(), (be, dir) -> be.getSourceStorage());
@@ -126,8 +128,10 @@ public class ArsThaumaturgia {
     private void commonSetup(FMLCommonSetupEvent event) {
         FeatureHooks.verify();
         event.enqueueWork(() -> {
-            CritterJarBehaviors.registerAll();
-            BehaviorRegistry.register(EssentiaCourierBehavior.ID, (entity, tag) -> new EssentiaCourierBehavior(entity, tag));
+            if (ATFeatures.CRITTERS.on()) {
+                CritterJarBehaviors.registerAll();
+                BehaviorRegistry.register(EssentiaCourierBehavior.ID, (entity, tag) -> new EssentiaCourierBehavior(entity, tag));
+            }
             ATCritters.registerAccessories();
             BuiltInRegistries.ITEM.stream().filter(BrassMageRobeItem.class::isInstance).map(BrassMageRobeItem.class::cast)
                     .forEach(BrassMageRobeItem::registerThreadSlot);
@@ -135,8 +139,10 @@ public class ArsThaumaturgia {
     }
 
     private void registerAttributes(EntityAttributeCreationEvent event) {
-        event.put(ATCritters.FAMILIAR_WISP.get(), FamiliarEntity.attributes().build());
-        event.put(ATCritters.FAMILIAR_PECH.get(), FamiliarEntity.attributes().build());
+        if (ATFeatures.FAMILIARS.on()) {
+            event.put(ATCritters.FAMILIAR_WISP.get(), FamiliarEntity.attributes().build());
+            event.put(ATCritters.FAMILIAR_PECH.get(), FamiliarEntity.attributes().build());
+        }
         event.put(ATCritters.SOURCESTONE_BULWARK.get(), com.arsthaumaturgia.critter.SourcestoneBulwark.attributes().build());
     }
 

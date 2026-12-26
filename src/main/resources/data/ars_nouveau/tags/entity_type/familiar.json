@@ -1,6 +1,12 @@
 {
   "values": [
-    "ars_thaumaturgia:familiar_wisp",
-    "ars_thaumaturgia:familiar_pech"
+    {
+      "id": "ars_thaumaturgia:familiar_wisp",
+      "required": false
+    },
+    {
+      "id": "ars_thaumaturgia:familiar_pech",
+      "required": false
+    }
   ]
 }

@@ -1,4 +1,10 @@
 {
+  "neoforge:conditions": [
+    {
+      "type": "ars_thaumaturgia:feature",
+      "feature": "foci"
+    }
+  ],
   "aspect": "thaumaturge:lux",
   "behavior": {
     "type": "ars_thaumaturgia:source_bloom"

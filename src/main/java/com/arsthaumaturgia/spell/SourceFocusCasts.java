@@ -21,11 +21,11 @@ public final class SourceFocusCasts extends SavedData {
     private static final Factory<SourceFocusCasts> FACTORY = new Factory<>(SourceFocusCasts::new, SourceFocusCasts::load);
     private final Map<UUID, CapturedFocus> casts = new HashMap<>();
 
-    private final Map<UUID, BloomPool> blooms = new HashMap<>();
+    private final Map<UUID, ReturnPool> returns = new HashMap<>();
 
     private record CapturedFocus(ItemStack focus, long expires, int hits, boolean delivered, int paid, int seconds) {}
 
-    private record BloomPool(int source, long expires) {}
+    private record ReturnPool(int source, long expires) {}
 
     public static void capture(ServerLevel level, UUID castId, ItemStack focus, Spell spell) {
         if (!focus.has(ATRegistry.BOUND_ARS_SPELL.get())) return;
@@ -73,29 +73,29 @@ public final class SourceFocusCasts extends SavedData {
         return cast.focus().copy();
     }
 
-    /** Sets how much Source every Source Bloom hit of this cast may pay out together. */
-    public static void fundBloom(ServerLevel level, UUID castId, int source) {
+    /** Sets how much Source every Source Bloom hit and Essentia Siphon crystal of this cast may be worth together. */
+    public static void fundReturn(ServerLevel level, UUID castId, int source) {
         if (source <= 0) return;
         ServerLevel storageLevel = level.getServer().overworld();
         var data = storageLevel.getDataStorage().computeIfAbsent(FACTORY, ID);
         long now = storageLevel.getGameTime();
-        data.blooms.values().removeIf(pool -> pool.expires() <= now);
-        data.blooms.put(castId, new BloomPool(source, now + CAPTURE_LIFETIME));
+        data.returns.values().removeIf(pool -> pool.expires() <= now);
+        data.returns.put(castId, new ReturnPool(source, now + CAPTURE_LIFETIME));
         data.setDirty();
     }
 
-    /** The Source this cast can still pay out. */
-    public static int bloomLeft(ServerLevel level, UUID castId) {
+    /** The Source this cast can still give back. */
+    public static int returnLeft(ServerLevel level, UUID castId) {
         ServerLevel storageLevel = level.getServer().overworld();
         var data = storageLevel.getDataStorage().computeIfAbsent(FACTORY, ID);
-        BloomPool pool = data.blooms.get(castId);
+        ReturnPool pool = data.returns.get(castId);
         return pool == null || pool.expires() <= storageLevel.getGameTime() ? 0 : pool.source();
     }
 
-    public static void spendBloom(ServerLevel level, UUID castId, int source) {
+    public static void spendReturn(ServerLevel level, UUID castId, int source) {
         var data = level.getServer().overworld().getDataStorage().computeIfAbsent(FACTORY, ID);
-        data.blooms.computeIfPresent(castId, (id, pool) ->
-                pool.source() > source ? new BloomPool(pool.source() - source, pool.expires()) : null);
+        data.returns.computeIfPresent(castId, (id, pool) ->
+                pool.source() > source ? new ReturnPool(pool.source() - source, pool.expires()) : null);
         data.setDirty();
     }
 
@@ -111,7 +111,7 @@ public final class SourceFocusCasts extends SavedData {
         }
         for (Tag entry : tag.getList("blooms", Tag.TAG_COMPOUND)) {
             CompoundTag pool = (CompoundTag) entry;
-            if (pool.hasUUID("id")) data.blooms.put(pool.getUUID("id"), new BloomPool(pool.getInt("source"), pool.getLong("expires")));
+            if (pool.hasUUID("id")) data.returns.put(pool.getUUID("id"), new ReturnPool(pool.getInt("source"), pool.getLong("expires")));
         }
         return data;
     }
@@ -132,7 +132,7 @@ public final class SourceFocusCasts extends SavedData {
         });
         tag.put("casts", entries);
         var pools = new ListTag();
-        blooms.forEach((id, pool) -> {
+        returns.forEach((id, pool) -> {
             var entry = new CompoundTag();
             entry.putUUID("id", id);
             entry.putInt("source", pool.source());

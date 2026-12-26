@@ -1,5 +1,6 @@
 package com.arsthaumaturgia;
 
+import com.arsthaumaturgia.item.SpellboundGear;
 import com.arsthaumaturgia.registry.ATRegistry;
 import com.fundamentum.spear.ThrownSpear;
 import com.fundamentum.whip.Whips;
@@ -42,6 +43,7 @@ final class WeaponSelfTest extends StageSelfTest {
         scene("lance thrown", this::lanceThrown);
         scene("void chakram on a golem", this::chakram);
         scene("void chakram on a player", this::chakramPlayer);
+        scene("hurt cooldown after a spell on hit", this::hurtCooldown);
         if (ModList.get().isLoaded("taintedmagic")) scene("spell katana price", () -> Tainted.katana(this));
     }
 
@@ -221,6 +223,21 @@ final class WeaponSelfTest extends StageSelfTest {
         }
         check(hits == 1 || hits == 2, "expected one outward hit and at most one returning hit, got " + hits);
         return most;
+    }
+
+    /** A spell cast by a hit counts in full, and the cooldown of the big hit still swallows the next small one. */
+    private void hurtCooldown() {
+        var golem = mob(EntityType.IRON_GOLEM, base.north(4), true);
+        var source = level.damageSources().generic();
+        golem.hurt(source, 20);
+        check(near(lost(golem), 20, 0.01), "the first hit did " + lost(golem) + " damage, wanted 20");
+        SpellboundGear.resolveOnStruck(golem, () -> golem.hurt(source, 5));
+        check(near(lost(golem), 25, 0.01), "with a 5 damage spell the golem lost " + lost(golem) + ", wanted 25");
+        golem.hurt(source, 8);
+        check(near(lost(golem), 25, 0.01), "a hit of 8 inside the cooldown of a hit of 20 did " + (lost(golem) - 25) + " damage");
+        advance(25);
+        golem.hurt(source, 8);
+        check(near(lost(golem), 33, 0.01), "after the cooldown a hit of 8 did " + (lost(golem) - 25) + " damage");
     }
 
     private void chakram() {

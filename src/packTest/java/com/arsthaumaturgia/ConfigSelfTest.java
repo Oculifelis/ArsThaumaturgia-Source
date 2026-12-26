@@ -224,6 +224,11 @@ public final class ConfigSelfTest {
             var listed = e.getValue().stages().stream().flatMap(s -> s.recipes().stream()).toList();
             if (!listed.isEmpty() && listed.stream().noneMatch(r -> recipes.byKey(r).isPresent())) notes.add(id + " is a text page here");
         }
+        var first = research.get(ArsThaumaturgia.id("unlock_ars_thaumaturgia"));
+        if (first == null || first.stages().getFirst().recipes().isEmpty() == ATFeatures.MACHINES.on()
+                || first.stages().getFirst().textKey().endsWith("_no_machines") == ATFeatures.MACHINES.on()) {
+            failures.add("the first chapter shows the wrong page about the Source Scribing Prism");
+        }
         int ours = 0;
         TreeSet<String> locked = new TreeSet<>();
         for (var r : recipes.getRecipes()) {

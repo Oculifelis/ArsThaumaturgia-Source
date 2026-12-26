@@ -1,0 +1,25 @@
+{
+  "pack": {
+    "description": "Ars Thaumaturgia"
+  },
+  "neoforge:overlays": {
+    "entries": [
+      {
+        "neoforge:conditions": [
+          {
+            "type": "neoforge:not",
+            "value": {
+              "type": "ars_thaumaturgia:feature",
+              "feature": "machines"
+            }
+          }
+        ],
+        "formats": [
+          0,
+          1000
+        ],
+        "directory": "machines_off"
+      }
+    ]
+  }
+}

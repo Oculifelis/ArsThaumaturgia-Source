@@ -38,6 +38,7 @@ import net.neoforged.neoforge.event.entity.player.ItemTooltipEvent;
 import net.neoforged.neoforge.event.tick.PlayerTickEvent;
 
 import java.util.AbstractList;
+import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -162,15 +163,14 @@ public final class ExplorationCompat {
 
     /** The landing's burst starts a hurt cooldown on all it hits, which would swallow the smaller of burst and spell. */
     private static void castOnLanding(ServerPlayer player, ItemStack boots) {
-        Map<LivingEntity, Integer> burst = new HashMap<>();
+        List<SpellboundGear.HurtWindow> burst = new ArrayList<>();
         for (LivingEntity e : player.level().getEntitiesOfClass(LivingEntity.class, player.getBoundingBox().inflate(BURST_REACH))) {
             DamageSource last = e.getLastDamageSource();
             if (e.invulnerableTime <= 10 || last == null || last.getEntity() != player || !last.is(DamageTypeTags.IS_EXPLOSION)) continue;
-            burst.put(e, e.invulnerableTime);
-            e.invulnerableTime = 0;
+            burst.add(SpellboundGear.HurtWindow.lift(e));
         }
         SpellboundGear.castAtFeet(player, boots);
-        burst.forEach((e, cooldown) -> e.invulnerableTime = Math.max(cooldown, e.invulnerableTime));
+        burst.forEach(SpellboundGear.HurtWindow::restore);
     }
 
     /**

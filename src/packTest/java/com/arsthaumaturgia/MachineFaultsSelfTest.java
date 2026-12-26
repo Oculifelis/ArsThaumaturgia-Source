@@ -9,7 +9,9 @@ import com.arsthaumaturgia.block.ThaumicSpellPrismBlockEntity;
 import com.arsthaumaturgia.registry.ATRegistry;
 import com.hollingsworth.arsnouveau.api.source.ISourceCap;
 import com.hollingsworth.arsnouveau.common.block.tile.SourcelinkTile;
+import com.hollingsworth.arsnouveau.common.items.data.BlockFillContents;
 import com.hollingsworth.arsnouveau.setup.registry.BlockRegistry;
+import com.hollingsworth.arsnouveau.setup.registry.CapabilityRegistry;
 import com.leclowndu93150.thaumaturge.api.aspect.AspectIndexAccess;
 import com.leclowndu93150.thaumaturge.api.aspect.AspectInstance;
 import com.leclowndu93150.thaumaturge.api.aspect.AspectList;
@@ -59,6 +61,35 @@ final class MachineFaultsSelfTest {
         t.scene("ten Aurelian links beside a crucible, wasteful craft", () -> crucible(true));
         t.scene("ten Aurelian links beside a crucible, nuggets for nuggets", () -> crucible(false));
         t.scene("Volcanic Sourcelink with an urn", this::urn);
+        t.scene("machines broken and placed keep their Source", this::storedSource);
+    }
+
+    /** Every machine that holds Source keeps it on its item, and an empty one drops a plain item that stacks. */
+    private void storedSource() {
+        for (String id : List.of("aurelian_sourcelink", "essentia_sourcelink", "umbral_sourcelink", "prismatic_vis_condenser",
+                "hex_prismatic_vis_condenser", "source_scribing_prism", "source_stabilizer_pylon")) {
+            var found = BuiltInRegistries.BLOCK.getOptional(ArsThaumaturgia.id(id));
+            if (found.isEmpty()) continue;
+            Block block = found.get();
+            BlockPos pos = t.at.offset(-3, 0, 0);
+            t.put(pos, block.defaultBlockState());
+            var empty = Block.getDrops(t.level.getBlockState(pos), t.level, pos, t.level.getBlockEntity(pos));
+            t.check(empty.size() == 1 && ItemStack.isSameItemSameComponents(empty.getFirst(), new ItemStack(block)), "An empty " + id + " dropped " + empty);
+            ISourceCap cap = source(pos);
+            if (!t.check(cap != null, id + " holds no Source")) continue;
+            cap.setSource(150);
+            var drops = Block.getDrops(t.level.getBlockState(pos), t.level, pos, t.level.getBlockEntity(pos));
+            t.put(pos, Blocks.AIR.defaultBlockState());
+            if (!t.check(drops.size() == 1 && BlockFillContents.get(drops.getFirst()) == 150, id + " with 150 Source dropped " + drops)) continue;
+            t.use(pos.below(), drops.getFirst());
+            cap = source(pos);
+            t.check(cap != null && cap.getSource() == 150, id + " placed again holds " + (cap == null ? "nothing" : cap.getSource()) + ", not 150 Source");
+            t.put(pos, Blocks.AIR.defaultBlockState());
+        }
+    }
+
+    private ISourceCap source(BlockPos pos) {
+        return t.level.getCapability(CapabilityRegistry.SOURCE_CAPABILITY, pos, null);
     }
 
     private Holder<IAspect> aspect(ResourceKey<IAspect> key) {

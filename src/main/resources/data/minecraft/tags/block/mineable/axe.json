@@ -1,5 +1,8 @@
 {
   "values": [
-    "ars_thaumaturgia:wixie_crucible_cap"
+    {
+      "id": "ars_thaumaturgia:wixie_crucible_cap",
+      "required": false
+    }
   ]
 }

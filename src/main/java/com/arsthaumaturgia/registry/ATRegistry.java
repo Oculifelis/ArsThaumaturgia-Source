@@ -66,6 +66,14 @@ public final class ATRegistry {
         return group.on() ? BLOCK_ENTITIES.register(name, factory) : DeferredHolder.create(Registries.BLOCK_ENTITY_TYPE, ArsThaumaturgia.id(name));
     }
 
+    private static <T extends SpellBehaviorType<?>> DeferredHolder<SpellBehaviorType<?>, T> behavior(String name, Supplier<? extends T> factory) {
+        return ATFeatures.FOCI.on() ? SPELL_BEHAVIORS.register(name, factory) : DeferredHolder.create(SpellBehaviorType.REGISTRY_KEY, ArsThaumaturgia.id(name));
+    }
+
+    private static DeferredHolder<WandRod, WandRod> rod(String name, Supplier<WandRod> factory) {
+        return ATFeatures.WAND_PARTS.on() ? WAND_RODS.register(name, factory) : DeferredHolder.create(WandRod.REGISTRY_KEY, ArsThaumaturgia.id(name));
+    }
+
     private static void accept(CreativeModeTab.Output output, DeferredItem<? extends Item> item) {
         if (item.isBound()) output.accept(item.get());
     }
@@ -86,58 +94,64 @@ public final class ATRegistry {
     // --- Thaumaturge Spell Behavior Types ---
 
     public static final DeferredHolder<SpellBehaviorType<?>, SpellBehaviorType<ArsSpellBridgeBehavior>> BEHAVIOR_ARS_SPELL_BRIDGE =
-            SPELL_BEHAVIORS.register("ars_spell_bridge", () -> new SpellBehaviorType<>(SpellPartKind.EFFECT, ArsSpellBridgeBehavior.CODEC));
+            behavior("ars_spell_bridge", () -> new SpellBehaviorType<>(SpellPartKind.EFFECT, ArsSpellBridgeBehavior.CODEC));
 
     public static final DeferredHolder<SpellBehaviorType<?>, SpellBehaviorType<PrismRayBehavior>> BEHAVIOR_PRISM_RAY =
-            SPELL_BEHAVIORS.register("prism_ray", () -> new SpellBehaviorType<>(SpellPartKind.DELIVERY, PrismRayBehavior.CODEC));
+            behavior("prism_ray", () -> new SpellBehaviorType<>(SpellPartKind.DELIVERY, PrismRayBehavior.CODEC));
 
     public static final DeferredHolder<SpellBehaviorType<?>, SpellBehaviorType<SourceBloomBehavior>> BEHAVIOR_SOURCE_BLOOM =
-            SPELL_BEHAVIORS.register("source_bloom", () -> new SpellBehaviorType<>(SpellPartKind.EFFECT, SourceBloomBehavior.CODEC));
+            behavior("source_bloom", () -> new SpellBehaviorType<>(SpellPartKind.EFFECT, SourceBloomBehavior.CODEC));
 
     public static final DeferredHolder<SpellBehaviorType<?>, SpellBehaviorType<FeySnareBehavior>> BEHAVIOR_FEY_SNARE =
-            SPELL_BEHAVIORS.register("fey_snare", () -> new SpellBehaviorType<>(SpellPartKind.EFFECT, FeySnareBehavior.CODEC));
+            behavior("fey_snare", () -> new SpellBehaviorType<>(SpellPartKind.EFFECT, FeySnareBehavior.CODEC));
 
     public static final DeferredHolder<SpellBehaviorType<?>, SpellBehaviorType<ManaChannelBehavior>> BEHAVIOR_MANA_CHANNEL =
-            SPELL_BEHAVIORS.register("mana_channel", () -> new SpellBehaviorType<>(SpellPartKind.MODIFIER, ManaChannelBehavior.CODEC));
+            behavior("mana_channel", () -> new SpellBehaviorType<>(SpellPartKind.MODIFIER, ManaChannelBehavior.CODEC));
 
     public static final DeferredHolder<SpellBehaviorType<?>, SpellBehaviorType<com.arsthaumaturgia.spell.GlyphEchoBehavior>> BEHAVIOR_GLYPH_ECHO =
-            SPELL_BEHAVIORS.register("glyph_echo", () -> new SpellBehaviorType<>(SpellPartKind.MODIFIER, com.arsthaumaturgia.spell.GlyphEchoBehavior.CODEC));
+            behavior("glyph_echo", () -> new SpellBehaviorType<>(SpellPartKind.MODIFIER, com.arsthaumaturgia.spell.GlyphEchoBehavior.CODEC));
 
     // --- Wand Rods & Caps ---
 
-    public static final DeferredHolder<WandRod, WandRod> ROD_BLAZING_ARCHWOOD = WAND_RODS.register("blazing_archwood", () ->
+    public static final DeferredHolder<WandRod, WandRod> ROD_BLAZING_ARCHWOOD = rod("blazing_archwood", () ->
             new WandRod(75, 6, ArsThaumaturgia.id("textures/models/wand_rod_blazing_archwood.png"),
                     ArchwoodWandUpdate.singlePrimal(TTAspects.IGNIS), false, false, false, ArsThaumaturgia.id("archwood_wands")));
 
-    public static final DeferredHolder<WandRod, WandRod> ROD_CASCADING_ARCHWOOD = WAND_RODS.register("cascading_archwood", () ->
+    public static final DeferredHolder<WandRod, WandRod> ROD_CASCADING_ARCHWOOD = rod("cascading_archwood", () ->
             new WandRod(75, 6, ArsThaumaturgia.id("textures/models/wand_rod_cascading_archwood.png"),
                     ArchwoodWandUpdate.singlePrimal(TTAspects.AQUA), false, false, false, ArsThaumaturgia.id("archwood_wands")));
 
-    public static final DeferredHolder<WandRod, WandRod> ROD_FLOURISHING_ARCHWOOD = WAND_RODS.register("flourishing_archwood", () ->
+    public static final DeferredHolder<WandRod, WandRod> ROD_FLOURISHING_ARCHWOOD = rod("flourishing_archwood", () ->
             new WandRod(75, 6, ArsThaumaturgia.id("textures/models/wand_rod_flourishing_archwood.png"),
                     ArchwoodWandUpdate.singlePrimal(TTAspects.TERRA), false, false, false, ArsThaumaturgia.id("archwood_wands")));
 
-    public static final DeferredHolder<WandRod, WandRod> ROD_VEXING_ARCHWOOD = WAND_RODS.register("vexing_archwood", () ->
+    public static final DeferredHolder<WandRod, WandRod> ROD_VEXING_ARCHWOOD = rod("vexing_archwood", () ->
             new WandRod(75, 6, ArsThaumaturgia.id("textures/models/wand_rod_vexing_archwood.png"),
                     ArchwoodWandUpdate.singlePrimal(TTAspects.AER), false, false, false, ArsThaumaturgia.id("archwood_wands")));
 
-    public static final DeferredHolder<WandRod, WandRod> ROD_SOURCEWOOD = WAND_RODS.register("sourcewood", () ->
+    public static final DeferredHolder<WandRod, WandRod> ROD_SOURCEWOOD = rod("sourcewood", () ->
             new WandRod(125, 10, ArsThaumaturgia.id("textures/models/wand_rod_sourcewood.png"),
                     ArchwoodWandUpdate.allPrimals(40), true, false, true, ArsThaumaturgia.id("sourcewood_wand")));
 
-    public static final DeferredHolder<WandRod, WandRod> STAFF_SOURCEWOOD = WAND_RODS.register("sourcewood_staff", () ->
+    public static final DeferredHolder<WandRod, WandRod> STAFF_SOURCEWOOD = rod("sourcewood_staff", () ->
             new WandRod(250, 18, ArsThaumaturgia.id("textures/models/staff_rod_sourcewood.png"),
                     ArchwoodWandUpdate.allPrimals(25), true, true, true, ArsThaumaturgia.id("sourcewood_staff")));
 
-    public static final DeferredHolder<WandCap, WandCap> CAP_SOURCE_GEM = WAND_CAPS.register("source_gem", () ->
-            new WandCap(0.88f, Map.of(
-                    TTAspects.AER, 0.80f,
-                    TTAspects.IGNIS, 0.80f,
-                    TTAspects.AQUA, 0.80f,
-                    TTAspects.TERRA, 0.80f,
-                    TTAspects.ORDO, 1.20f,
-                    TTAspects.PERDITIO, 1.20f),
-                    8, ArsThaumaturgia.id("textures/models/wand_cap_source_gem.png")));
+    public static final DeferredHolder<WandCap, WandCap> CAP_SOURCE_GEM = ATFeatures.WAND_PARTS.on()
+            ? WAND_CAPS.register("source_gem", () -> sourceGemCap())
+            : DeferredHolder.create(WandCap.REGISTRY_KEY, ArsThaumaturgia.id("source_gem"));
+
+    /** The Source Gem cap's numbers. The casting bracelet is built on them too, even when the cap itself is off. */
+    public static WandCap sourceGemCap() {
+        return new WandCap(0.88f, Map.of(
+                TTAspects.AER, 0.80f,
+                TTAspects.IGNIS, 0.80f,
+                TTAspects.AQUA, 0.80f,
+                TTAspects.TERRA, 0.80f,
+                TTAspects.ORDO, 1.20f,
+                TTAspects.PERDITIO, 1.20f),
+                8, ArsThaumaturgia.id("textures/models/wand_cap_source_gem.png"));
+    }
 
     private static BlockBehaviour.Properties arcaneBrassProps() {
         return BlockBehaviour.Properties.of()
@@ -201,35 +215,35 @@ public final class ATRegistry {
             item(ATFeatures.MACHINES, "hex_prism_upgrade", () -> new HexPrismUpgradeItem(new Item.Properties().rarity(Rarity.UNCOMMON)));
 
     public static final DeferredItem<SourceFocusItem> SOURCE_FOCUS_NOVICE =
-            ITEMS.register("source_focus_novice", () -> new SourceFocusItem(1, new Item.Properties()));
+            item(ATFeatures.FOCI, "source_focus_novice", () -> new SourceFocusItem(1, new Item.Properties()));
 
     public static final DeferredItem<SourceFocusItem> SOURCE_FOCUS_ADEPT =
-            ITEMS.register("source_focus_adept", () -> new SourceFocusItem(2, new Item.Properties().rarity(Rarity.UNCOMMON)));
+            item(ATFeatures.FOCI, "source_focus_adept", () -> new SourceFocusItem(2, new Item.Properties().rarity(Rarity.UNCOMMON)));
 
     public static final DeferredItem<SourceFocusItem> SOURCE_FOCUS_ARCHMAGE =
-            ITEMS.register("source_focus_archmage", () -> new SourceFocusItem(3, new Item.Properties().rarity(Rarity.RARE)));
+            item(ATFeatures.FOCI, "source_focus_archmage", () -> new SourceFocusItem(3, new Item.Properties().rarity(Rarity.RARE)));
 
     public static final DeferredItem<RingDualResonanceItem> RING_DUAL_RESONANCE =
-            ITEMS.register("ring_dual_resonance", () -> new RingDualResonanceItem(new Item.Properties().rarity(Rarity.RARE)));
+            item(ATFeatures.WAND_PARTS, "ring_dual_resonance", () -> new RingDualResonanceItem(new Item.Properties().rarity(Rarity.RARE)));
 
     // --- Wand Part Items ---
 
     public static final DeferredItem<ItemWandRod> WAND_ROD_BLAZING_ARCHWOOD =
-            ITEMS.register("wand_rod_blazing_archwood", () -> new ItemWandRod(new Item.Properties(), ROD_BLAZING_ARCHWOOD));
+            item(ATFeatures.WAND_PARTS, "wand_rod_blazing_archwood", () -> new ItemWandRod(new Item.Properties(), ROD_BLAZING_ARCHWOOD));
     public static final DeferredItem<ItemWandRod> WAND_ROD_CASCADING_ARCHWOOD =
-            ITEMS.register("wand_rod_cascading_archwood", () -> new ItemWandRod(new Item.Properties(), ROD_CASCADING_ARCHWOOD));
+            item(ATFeatures.WAND_PARTS, "wand_rod_cascading_archwood", () -> new ItemWandRod(new Item.Properties(), ROD_CASCADING_ARCHWOOD));
     public static final DeferredItem<ItemWandRod> WAND_ROD_FLOURISHING_ARCHWOOD =
-            ITEMS.register("wand_rod_flourishing_archwood", () -> new ItemWandRod(new Item.Properties(), ROD_FLOURISHING_ARCHWOOD));
+            item(ATFeatures.WAND_PARTS, "wand_rod_flourishing_archwood", () -> new ItemWandRod(new Item.Properties(), ROD_FLOURISHING_ARCHWOOD));
     public static final DeferredItem<ItemWandRod> WAND_ROD_VEXING_ARCHWOOD =
-            ITEMS.register("wand_rod_vexing_archwood", () -> new ItemWandRod(new Item.Properties(), ROD_VEXING_ARCHWOOD));
+            item(ATFeatures.WAND_PARTS, "wand_rod_vexing_archwood", () -> new ItemWandRod(new Item.Properties(), ROD_VEXING_ARCHWOOD));
     public static final DeferredItem<ItemWandRod> WAND_ROD_SOURCEWOOD =
-            ITEMS.register("wand_rod_sourcewood", () -> new ItemWandRod(new Item.Properties().rarity(Rarity.UNCOMMON), ROD_SOURCEWOOD));
+            item(ATFeatures.WAND_PARTS, "wand_rod_sourcewood", () -> new ItemWandRod(new Item.Properties().rarity(Rarity.UNCOMMON), ROD_SOURCEWOOD));
     public static final DeferredItem<ItemWandRod> STAFF_ROD_SOURCEWOOD =
-            ITEMS.register("staff_rod_sourcewood", () -> new ItemWandRod(new Item.Properties().rarity(Rarity.RARE), STAFF_SOURCEWOOD));
+            item(ATFeatures.WAND_PARTS, "staff_rod_sourcewood", () -> new ItemWandRod(new Item.Properties().rarity(Rarity.RARE), STAFF_SOURCEWOOD));
     public static final DeferredItem<Item> WAND_CAP_SOURCE_GEM_INERT =
-            ITEMS.register("wand_cap_source_gem_inert", () -> new Item(new Item.Properties()));
+            item(ATFeatures.WAND_PARTS, "wand_cap_source_gem_inert", () -> new Item(new Item.Properties()));
     public static final DeferredItem<ItemWandCap> WAND_CAP_SOURCE_GEM =
-            ITEMS.register("wand_cap_source_gem", () -> new ItemWandCap(new Item.Properties().rarity(Rarity.UNCOMMON), CAP_SOURCE_GEM));
+            item(ATFeatures.WAND_PARTS, "wand_cap_source_gem", () -> new ItemWandCap(new Item.Properties().rarity(Rarity.UNCOMMON), CAP_SOURCE_GEM));
 
     // --- Weapons (Fundamentum whip, spear and thrown types) ---
     public static final DeferredItem<com.arsthaumaturgia.weapon.SpellWhipItem> SPELL_WHIP =
@@ -299,7 +313,7 @@ public final class ATRegistry {
     public static final DeferredHolder<CreativeModeTab, CreativeModeTab> CREATIVE_TAB = TABS.register("main", () ->
             CreativeModeTab.builder()
                     .title(Component.translatable("itemGroup." + ArsThaumaturgia.MODID))
-                    .icon(() -> new ItemStack(SOURCE_FOCUS_ARCHMAGE.get()))
+                    .icon(() -> new ItemStack(SOURCE_FOCUS_ARCHMAGE.isBound() ? SOURCE_FOCUS_ARCHMAGE.get() : com.hollingsworth.arsnouveau.setup.registry.BlockRegistry.SOURCE_JAR.get().asItem()))
                     .displayItems((params, output) -> {
                         accept(output, AURELIAN_SOURCELINK_ITEM);
                         accept(output, ESSENTIA_SOURCELINK_ITEM);

@@ -1,14 +1,18 @@
 package com.arsthaumaturgia;
 
+import com.arsthaumaturgia.data.ATDataTables;
+import com.arsthaumaturgia.glyph.AugmentWarped;
 import com.arsthaumaturgia.glyph.EffectEssentiaSiphon;
 import com.arsthaumaturgia.glyph.EffectFluxLance;
 import com.arsthaumaturgia.item.SourceFocusItem;
 import com.arsthaumaturgia.registry.ATRegistry;
+import com.arsthaumaturgia.spell.SourceBloomBehavior;
 import com.hollingsworth.arsnouveau.api.event.SpellResolveEvent;
 import com.hollingsworth.arsnouveau.api.spell.AbstractSpellPart;
 import com.hollingsworth.arsnouveau.api.spell.Spell;
 import com.hollingsworth.arsnouveau.api.spell.SpellCaster;
 import com.hollingsworth.arsnouveau.common.spell.augment.AugmentAmplify;
+import com.hollingsworth.arsnouveau.common.spell.augment.AugmentFortune;
 import com.hollingsworth.arsnouveau.common.spell.effect.EffectBlink;
 import com.hollingsworth.arsnouveau.common.spell.effect.EffectHarm;
 import com.hollingsworth.arsnouveau.common.spell.effect.EffectIgnite;
@@ -90,6 +94,7 @@ final class FocusPartsSelfTest {
         t.scene("Ars spell through Projectile and Chain", f::delivered);
         t.scene("Essentia Siphon on a fan", f::siphonFan);
         t.scene("Essentia Siphon at full Vis discount", f::siphonPrice);
+        t.scene("Essentia Siphon crystals at full Vis discount", f::siphonWorth);
     }
 
     // --- tools ---
@@ -433,5 +438,25 @@ final class FocusPartsSelfTest {
         int siphon = cast(player, RealPathSelfTest.bind(MethodTouch.INSTANCE, EffectEssentiaSiphon.INSTANCE), 1000, golem).centivis();
         t.check(harm > 0 && harm < 100, "Harm at full Vis discount cost " + harm + " centivis");
         t.check(siphon >= 100 && siphon <= 112, "Essentia Siphon at full Vis discount cost " + siphon + " centivis, wanted 100");
+    }
+
+    /** The crystals of a cast never burn to more Source than the Vis it took is worth, whatever the discount and augments. */
+    private void siphonWorth() {
+        var player = t.login("ATSiphonWorth");
+        player.getAttribute(TTAttributes.VIS_DISCOUNT).setBaseValue(0.9);
+        var shulker = EntityType.SHULKER.create(level);
+        shulker.setNoAi(true);
+        shulker.setPersistenceRequired();
+        shulker.setPos(Vec3.atBottomCenterOf(base.north(3).above()));
+        level.addFreshEntity(shulker);
+        shulker.setHealth(4);
+        int paid = cast(player, RealPathSelfTest.bind(MethodTouch.INSTANCE, EffectEssentiaSiphon.INSTANCE, AugmentFortune.INSTANCE,
+                AugmentFortune.INSTANCE, AugmentWarped.INSTANCE), 1000, shulker).centivis();
+        int each = ATDataTables.aspectValue(TTAspects.ALIENIS.location()).source();
+        int got = t.crystalCount();
+        int limit = SourceBloomBehavior.sourceFor(paid);
+        ArsThaumaturgia.LOGGER.info("SELFTEST focus parts siphon worth: {} centivis, {} crystals of {} Source, limit {}", paid, got, each, limit);
+        t.check(got > 0, "Essentia Siphon at full Vis discount gave no crystal");
+        t.check(got * each <= limit, "Essentia Siphon took " + paid + " centivis and gave " + got + " crystals worth " + got * each + " Source, limit " + limit);
     }
 }

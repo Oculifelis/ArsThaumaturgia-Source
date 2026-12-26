@@ -2,6 +2,7 @@ package com.arsthaumaturgia.mixin;
 
 import com.arsthaumaturgia.ArsThaumaturgia;
 import com.arsthaumaturgia.compat.ATResearchGate;
+import com.arsthaumaturgia.config.ATFeatures;
 import com.arsthaumaturgia.data.ATCritterTables;
 import com.hollingsworth.arsnouveau.common.items.MobJarItem;
 import com.hollingsworth.arsnouveau.setup.registry.DataComponentRegistry;
@@ -19,7 +20,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 abstract class MobJarResearchMixin {
     @Inject(method = "place", at = @At("HEAD"), cancellable = true)
     private void arsThaumaturgia$requireCritterJarResearch(BlockPlaceContext context, CallbackInfoReturnable<InteractionResult> info) {
-        if (!((Object) this instanceof MobJarItem) || context.getLevel().isClientSide() || !ATResearchGate.isEnabled()) return;
+        if (!ATFeatures.CRITTERS.on() || !((Object) this instanceof MobJarItem) || context.getLevel().isClientSide() || !ATResearchGate.isEnabled()) return;
         var data = context.getItemInHand().get(DataComponentRegistry.MOB_JAR.get());
         if (data == null || data.entityTag().isEmpty()) return;
         ResourceLocation entity = ResourceLocation.tryParse(data.entityTag().get().getString("id"));

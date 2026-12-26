@@ -53,7 +53,7 @@ public class BuddingVisCrystalBlock extends Block {
         BlockState there = level.getBlockState(target);
         Block clusterBlock = cluster();
         if (there.isAir()) {
-            return level.setBlock(target, clusterBlock.defaultBlockState(), 3);
+            return level.setBlock(target, PraecantatioClusterBlock.turned(clusterBlock.defaultBlockState(), dir), 3);
         }
         if (there.is(clusterBlock)) {
             IntegerProperty size = sizeProperty(there);

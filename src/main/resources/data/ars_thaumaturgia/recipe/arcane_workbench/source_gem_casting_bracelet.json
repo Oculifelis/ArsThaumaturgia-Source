@@ -9,6 +9,10 @@
       "feature": "compat_thaumaturgicbases"
     },
     {
+      "type": "ars_thaumaturgia:feature",
+      "feature": "wand_parts"
+    },
+    {
       "type": "neoforge:item_exists",
       "item": "thaumaturgicbases:casting_bracelet"
     }

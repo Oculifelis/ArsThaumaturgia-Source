@@ -34,6 +34,7 @@ import net.minecraft.world.phys.Vec3;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.neoforge.event.entity.living.LivingChangeTargetEvent;
 import net.neoforged.neoforge.event.entity.living.LivingIncomingDamageEvent;
+import net.neoforged.neoforge.event.entity.living.MobDespawnEvent;
 import net.neoforged.neoforge.event.tick.EntityTickEvent;
 
 import javax.annotation.Nonnull;
@@ -86,7 +87,7 @@ public class EffectSummonWisp extends AbstractEffect {
         tag.putLong("until", level.getGameTime() + ticks);
         tag.putDouble("amp", amp);
         wisp.getPersistentData().put(TAG, tag);
-        level.addFreshEntity(wisp);
+        if (!level.addFreshEntity(wisp)) return null;
         ATFx.spawnEssentiaBubbles(level, at, wisp.aspect().value().color(), 10);
         return wisp;
     }
@@ -119,6 +120,7 @@ public class EffectSummonWisp extends AbstractEffect {
         bus.addListener(EffectSummonWisp::onTick);
         bus.addListener(EffectSummonWisp::onChangeTarget);
         bus.addListener(EffectSummonWisp::onDamage);
+        bus.addListener(EffectSummonWisp::onDespawn);
     }
 
     private static void onTick(EntityTickEvent.Post event) {
@@ -149,6 +151,11 @@ public class EffectSummonWisp extends AbstractEffect {
     private static void onChangeTarget(LivingChangeTargetEvent event) {
         CompoundTag data = data(event.getEntity());
         if (data != null && isFriend(data, event.getNewAboutToBeSetTarget())) event.setCanceled(true);
+    }
+
+    /** Peaceful removes every hostile kind of mob. A summoned Wisp is paid for and friendly, so it stays its full time. */
+    private static void onDespawn(MobDespawnEvent event) {
+        if (data(event.getEntity()) != null) event.setResult(MobDespawnEvent.Result.DENY);
     }
 
     private static void onDamage(LivingIncomingDamageEvent event) {

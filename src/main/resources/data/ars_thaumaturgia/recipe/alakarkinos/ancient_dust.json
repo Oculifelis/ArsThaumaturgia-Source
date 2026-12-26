@@ -1,6 +1,12 @@
 {
+  "neoforge:conditions": [
+    {
+      "type": "ars_thaumaturgia:feature",
+      "feature": "critters"
+    }
+  ],
   "type": "ars_nouveau:alakarkinos_conversion",
   "input": "ars_thaumaturgia:ancient_dust",
-  "table": "ars_thaumaturgia:gameplay/sifting/ancient_dust",
+  "table": "ars_thaumaturgia:archaeology/ancient_dust",
   "weight": 100
 }

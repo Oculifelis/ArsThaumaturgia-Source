@@ -16,6 +16,8 @@ import net.minecraft.network.protocol.game.ClientboundLevelParticlesPacket;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.Difficulty;
+import net.minecraft.world.entity.monster.Enemy;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.Blocks;
@@ -53,6 +55,7 @@ final class RitualSelfTest extends WorkshopStage {
         scene("eldritch scrying after a reload", this::scryingReload);
         scene("taint summoning", () -> summon("thaumaturge:tainted_goo", 4, Set.of("taint_crawler", "taint_swarm", "taintacle")));
         scene("crimson cult summoning", () -> summon("thaumaturge:curio_rites", 3, Set.of("cultist_knight", "cultist_cleric", "cultist_ranger")));
+        scene("crimson cult summoning begun in Peaceful", this::summonPeaceful);
         concilium("Crimson Annales summoning", "thaumaturgicconcilium:crimson_annales", 4, "thaumaturgicconcilium:crimson_paladin",
                 Set.of("crimson_paladin", "crimson_archer", "crimson_hound", "crimson_hexer", "crimson_ritualist"));
         // The gunners need Bases for the cloth and a Concilium that has them.
@@ -315,6 +318,37 @@ final class RitualSelfTest extends WorkshopStage {
             scene(name, () -> summon(offering, count, "thaumaturgicconcilium", kinds));
         } else {
             log("scene '{}' skipped, {} or {} is not loaded", name, offering, needs);
+        }
+    }
+
+    /** The offering is burnt before the first mob comes, so in Peaceful the ritual waits and still brings all of them later. */
+    private void summonPeaceful() {
+        List<String> came = new ArrayList<>();
+        Consumer<EntityJoinLevelEvent> watch = e -> {
+            if (e.getLevel() != level || e.loadedFromDisk() || !(e.getEntity() instanceof Enemy)) return;
+            ResourceLocation type = BuiltInRegistries.ENTITY_TYPE.getKey(e.getEntity().getType());
+            // Concilium can send a Crimson Paladin in a knight's place.
+            if (type.getNamespace().startsWith("thaumaturg")) came.add(type.getPath());
+        };
+        Difficulty normal = level.getDifficulty() == Difficulty.PEACEFUL ? Difficulty.NORMAL : level.getDifficulty();
+        player.getAbilities().invulnerable = true;
+        level.getServer().setDifficulty(Difficulty.PEACEFUL, true);
+        NeoForge.EVENT_BUS.addListener(EventPriority.LOWEST, false, EntityJoinLevelEvent.class, watch);
+        try {
+            brazier(ResourceLocation.parse("ars_nouveau:ritual_animal_summon"));
+            use(at, id("thaumaturge:curio_rites").stack(1));
+            light();
+            check(running(), "the summoning did not begin in Peaceful");
+            tick(300);
+            check(running() && tile().ritual.getProgress() == 0, "the summoning went on in Peaceful");
+            check(came.isEmpty(), "in Peaceful it brought " + came);
+            level.getServer().setDifficulty(normal, true);
+            check(until(200, () -> tile().ritual == null), "the summoning never ended after Peaceful");
+            check(came.size() == 3, "after Peaceful it brought " + came + ", wanted 3");
+        } finally {
+            NeoForge.EVENT_BUS.unregister(watch);
+            level.getServer().setDifficulty(normal, true);
+            player.getAbilities().invulnerable = false;
         }
     }
 

@@ -10,6 +10,7 @@ import com.arsthaumaturgia.critter.BuddingVisCrystalBlock;
 import com.arsthaumaturgia.critter.CritterEvents;
 import com.arsthaumaturgia.critter.CritterJarBehaviors;
 import com.arsthaumaturgia.critter.EssentiaCourierBehavior;
+import com.arsthaumaturgia.critter.PraecantatioClusterBlock;
 import com.arsthaumaturgia.critter.SourceFerrySealBehavior;
 import com.arsthaumaturgia.critter.WixieCrucibleCapBlockEntity;
 import com.arsthaumaturgia.data.ATCritterTables;
@@ -141,6 +142,22 @@ final class CritterSelfTest {
         place(level, bud2, ATCritters.BUDDING.get("praecantatio").get().defaultBlockState());
         ATCritters.BUDDING.get("praecantatio").get().grow(level, bud2, Direction.UP, 3);
         if (!level.getBlockState(bud2.above()).is(ATCritters.PRAECANTATIO_CLUSTER.get())) failures.add("Budding Praecantatio did not sprout a cluster");
+        for (Direction side : Direction.values()) {
+            BlockPos at = bud2.relative(side);
+            place(level, at, Blocks.AIR.defaultBlockState());
+            ATCritters.BUDDING.get("praecantatio").get().grow(level, bud2, side, 3);
+            BlockState sprout = level.getBlockState(at);
+            if (!sprout.is(ATCritters.PRAECANTATIO_CLUSTER.get()) || sprout.getValue(PraecantatioClusterBlock.FACING) != side)
+                failures.add("Praecantatio cluster on the " + side + " face points the wrong way: " + sprout);
+        }
+        // Without its bud the cluster turns to the next block that holds it, or drops off.
+        BlockPos east = bud2.east();
+        place(level, east.below(), Blocks.STONE.defaultBlockState());
+        level.setBlock(bud2, Blocks.AIR.defaultBlockState(), 3);
+        BlockState turned = level.getBlockState(east);
+        if (!turned.is(ATCritters.PRAECANTATIO_CLUSTER.get()) || turned.getValue(PraecantatioClusterBlock.FACING) != Direction.UP)
+            failures.add("Praecantatio cluster did not turn to the block below it: " + turned);
+        if (!level.getBlockState(bud2.north()).isAir()) failures.add("Praecantatio cluster stayed up with nothing to hold it");
 
         // 5. Starbuncle courier moves essentia jar to jar
         BlockPos jarA = new BlockPos(40, 90, 10);

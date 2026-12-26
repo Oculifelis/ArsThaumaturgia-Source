@@ -6,6 +6,9 @@
     "thaumaturge:crystal_terra",
     "thaumaturge:crystal_ordo",
     "thaumaturge:crystal_perditio",
-    "ars_thaumaturgia:praecantatio_crystal_cluster"
+    {
+      "id": "ars_thaumaturgia:praecantatio_crystal_cluster",
+      "required": false
+    }
   ]
 }
