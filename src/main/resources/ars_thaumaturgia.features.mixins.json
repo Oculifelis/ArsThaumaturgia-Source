@@ -27,6 +27,9 @@
     "SummonRitualMobsMixin",
     "VolcanicFeederMixin"
   ],
+  "client": [
+    "LanceTurnMixin"
+  ],
   "injectors": {
     "defaultRequire": 0
   }

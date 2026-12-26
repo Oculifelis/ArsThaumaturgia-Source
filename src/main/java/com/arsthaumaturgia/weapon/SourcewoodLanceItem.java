@@ -30,7 +30,7 @@ import java.util.List;
  * throws it instead (the spear throw in {@code fundamentum/spear_throws}).
  */
 public class SourcewoodLanceItem extends Item {
-    static final int DRAW_TICKS = 10;
+    public static final int DRAW_TICKS = 10;
     static final double RAY_RANGE = 16.0;
     static final float RAY_DAMAGE = 6.0F;
     static final int COOLDOWN = 30;
@@ -84,6 +84,12 @@ public class SourcewoodLanceItem extends Item {
             stack.hurtAndBreak(1, player, EquipmentSlot.MAINHAND);
         }
         return struck;
+    }
+
+    /** Wear from a thrust must not dip the lance out of view in the middle of it. */
+    @Override
+    public boolean shouldCauseReequipAnimation(ItemStack before, ItemStack after, boolean slotChanged) {
+        return slotChanged || !ItemStack.isSameItem(before, after);
     }
 
     @Override

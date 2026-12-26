@@ -82,6 +82,7 @@ public class ArsThaumaturgia {
         if (FMLEnvironment.dist.isClient()) {
             modBus.addListener(com.arsthaumaturgia.client.ATCritterClient::registerRenderers);
             modBus.addListener(com.arsthaumaturgia.client.GolemAccessoryRenderers::register);
+            if (ATFeatures.WEAPONS.on()) com.arsthaumaturgia.client.ATWeaponClient.init(modBus, NeoForge.EVENT_BUS);
         }
         CritterEvents.register(NeoForge.EVENT_BUS);
         com.arsthaumaturgia.critter.ArchwoodGolemEvents.register(NeoForge.EVENT_BUS);

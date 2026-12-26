@@ -1,0 +1,13 @@
+{
+  "entries": [
+    {
+      "enum": "net/minecraft/client/model/HumanoidModel$ArmPose",
+      "name": "ARS_THAUMATURGIA_LANCE",
+      "constructor": "(ZLnet/neoforged/neoforge/client/IArmPoseTransformer;)V",
+      "parameters": {
+        "class": "com/arsthaumaturgia/client/LancePose",
+        "field": "PARAMS"
+      }
+    }
+  ]
+}

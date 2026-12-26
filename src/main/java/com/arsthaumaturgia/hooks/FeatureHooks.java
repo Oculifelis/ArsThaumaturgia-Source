@@ -9,6 +9,7 @@ import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.ConcurrentSkipListSet;
 import java.util.concurrent.atomic.AtomicBoolean;
 import net.neoforged.fml.ModList;
+import net.neoforged.fml.loading.FMLEnvironment;
 import org.objectweb.asm.Handle;
 import org.objectweb.asm.tree.AbstractInsnNode;
 import org.objectweb.asm.tree.AnnotationNode;
@@ -30,9 +31,13 @@ public final class FeatureHooks implements IMixinConfigPlugin {
     private static final String PACKAGE = "com.arsthaumaturgia.mixin.";
 
     /** What stops working without the hook. A gate is a research or cost check, so players get something free without it. */
-    private record Feature(String name, boolean gate, String mod) {
+    private record Feature(String name, boolean gate, String mod, boolean client) {
         Feature(String name, boolean gate) {
-            this(name, gate, null);
+            this(name, gate, null, false);
+        }
+
+        Feature(String name, boolean gate, String mod) {
+            this(name, gate, mod, false);
         }
     }
 
@@ -46,6 +51,7 @@ public final class FeatureHooks implements IMixinConfigPlugin {
             Map.entry("InfusedGrainMixin", new Feature("Source from growing Infused Grain", false, "thaumaturgictinkerer")),
             Map.entry("InfusionSourceMixin", new Feature("Source cost of infusions", true)),
             Map.entry("InfusionSurgeMixin", new Feature("Source surges from unstable infusions", false)),
+            Map.entry("LanceTurnMixin", new Feature("raising the Sourcewood Lance", false, null, true)),
             Map.entry("MobJarResearchMixin", new Feature("research check on Containment Jars", true)),
             Map.entry("NodeManipulatorMixin", new Feature("Sourcebloom Node Focus", false, "thaumaturgicbases")),
             Map.entry("RevealingThreadMixin", new Feature("Thread of Revealing", false)),
@@ -91,6 +97,7 @@ public final class FeatureHooks implements IMixinConfigPlugin {
         if (!VERIFIED.compareAndSet(false, true)) return;
         FEATURES.forEach((mixin, feature) -> {
             if (feature.mod() != null && !ModList.get().isLoaded(feature.mod())) return;
+            if (feature.client() && !FMLEnvironment.dist.isClient()) return;
             String problem = problem(mixin);
             if (problem == null) return;
             MISSING.add(mixin);

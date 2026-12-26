@@ -2,6 +2,10 @@ package com.arsthaumaturgia.compat;
 
 import com.arsthaumaturgia.ArsThaumaturgia;
 import com.arsthaumaturgia.block.*;
+import com.hollingsworth.arsnouveau.api.client.ITooltipProvider;
+import com.hollingsworth.arsnouveau.api.source.AbstractSourceMachine;
+import com.hollingsworth.arsnouveau.common.block.tile.BasicSpellTurretTile;
+import com.hollingsworth.arsnouveau.common.block.tile.RelayTile;
 import com.leclowndu93150.thaumaturge.api.aura.AuraHelper;
 import com.leclowndu93150.thaumaturge.api.aspect.IAspect;
 import net.minecraft.ChatFormatting;
@@ -20,7 +24,10 @@ public class ATJadePlugin implements IWailaPlugin {
 
     @Override
     public void register(IWailaCommonRegistration registration) {
-        if (!com.arsthaumaturgia.config.ATFeatures.COMPAT_JADE.on() || !com.arsthaumaturgia.config.ATFeatures.MACHINES.on()) return;
+        if (!com.arsthaumaturgia.config.ATFeatures.COMPAT_JADE.on()) return;
+        if (OptionalCompat.active(OptionalCompat.BASES)) com.arsthaumaturgia.compat.bases.BasesJade.register(registration, ServerProvider.INSTANCE);
+        if (OptionalCompat.active(OptionalCompat.TAINTED)) com.arsthaumaturgia.compat.tainted.TaintedJade.register(registration, ServerProvider.INSTANCE);
+        if (!com.arsthaumaturgia.config.ATFeatures.MACHINES.on()) return;
         registration.registerBlockDataProvider(ServerProvider.INSTANCE, AurelianSourcelinkBlockEntity.class);
         registration.registerBlockDataProvider(ServerProvider.INSTANCE, EssentiaSourcelinkBlockEntity.class);
         registration.registerBlockDataProvider(ServerProvider.INSTANCE, PrismaticVisCondenserBlockEntity.class);
@@ -31,7 +38,10 @@ public class ATJadePlugin implements IWailaPlugin {
 
     @Override
     public void registerClient(IWailaClientRegistration registration) {
-        if (!com.arsthaumaturgia.config.ATFeatures.COMPAT_JADE.on() || !com.arsthaumaturgia.config.ATFeatures.MACHINES.on()) return;
+        if (!com.arsthaumaturgia.config.ATFeatures.COMPAT_JADE.on()) return;
+        if (OptionalCompat.active(OptionalCompat.BASES)) com.arsthaumaturgia.compat.bases.BasesJade.registerClient(registration, ClientProvider.INSTANCE);
+        if (OptionalCompat.active(OptionalCompat.TAINTED)) com.arsthaumaturgia.compat.tainted.TaintedJade.registerClient(registration, ClientProvider.INSTANCE);
+        if (!com.arsthaumaturgia.config.ATFeatures.MACHINES.on()) return;
         registration.registerBlockComponent(ClientProvider.INSTANCE, AurelianSourcelinkBlock.class);
         registration.registerBlockComponent(ClientProvider.INSTANCE, EssentiaSourcelinkBlock.class);
         registration.registerBlockComponent(ClientProvider.INSTANCE, PrismaticVisCondenserBlock.class);
@@ -93,6 +103,9 @@ public class ATJadePlugin implements IWailaPlugin {
                 if (tp.getStoredAspect() != null) {
                     putName(data, "PrismAspectName", ATAspectNames.forPlayer(accessor.getPlayer(), tp.getStoredAspect()), accessor);
                 }
+            } else if (be instanceof AbstractSourceMachine machine) {
+                data.putInt("Source", machine.getSource());
+                data.putInt("MaxSource", machine.getMaxSource());
             }
         }
 
@@ -111,6 +124,15 @@ public class ATJadePlugin implements IWailaPlugin {
             if (data.contains("Source") && data.contains("MaxSource")) {
                 tooltip.add(Component.translatable("jade.ars_thaumaturgia.source", data.getInt("Source"), data.getInt("MaxSource"))
                         .withStyle(ChatFormatting.LIGHT_PURPLE));
+            }
+            // a relay's links and a turret's spell read the same as in Ars Nouveau's own overlay
+            if (accessor.getBlockEntity() instanceof RelayTile || accessor.getBlockEntity() instanceof BasicSpellTurretTile) {
+                var lines = new ArrayList<Component>();
+                ((ITooltipProvider) accessor.getBlockEntity()).getTooltip(lines);
+                // an empty turret answers with a bare "Casting:" and a blank line, so both are left out
+                if (!(accessor.getBlockEntity() instanceof BasicSpellTurretTile turret) || !turret.getCapability(turret, null).getSpell().isEmpty()) {
+                    lines.stream().filter(line -> !line.getString().isBlank()).forEach(tooltip::add);
+                }
             }
             if (accessor.showDetails() && data.contains("Vis")) {
                 tooltip.add(Component.translatable("jade.ars_thaumaturgia.aura",

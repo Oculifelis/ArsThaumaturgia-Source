@@ -67,9 +67,9 @@ public final class ATConfig {
                 .define("thaumaturgicexploration", true);
         COMPAT_TINKERER = f.comment("Thaumaturgic Tinkerer: Soul Siphon on mob jars, crop and enchanter hooks, and the Deep Reserve and Wellspring enchantments.")
                 .define("thaumaturgictinkerer", true);
-        COMPAT_JADE = f.comment("Jade tooltips for the machines.")
+        COMPAT_JADE = f.comment("Jade tooltips for the machines and the Source blocks from the crossovers.")
                 .define("jade", true);
-        COMPAT_JEI = f.comment("JEI ingredient aliases.")
+        COMPAT_JEI = f.comment("JEI pages for the summoning ritual recipes, and ingredient aliases.")
                 .define("jei", true);
         f.pop();
         FEATURES_SPEC = f.build();

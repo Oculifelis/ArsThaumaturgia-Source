@@ -60,6 +60,9 @@
 - Added the redstone overdrive of the Aurelian Sourcelink to its research page and tooltip
 - Added missing costs, ranges and limits to the research pages
 - Fixed research text that spelled Vis-Tapped and Mana-Channel two ways
+- Added JEI pages for the summoning ritual recipes
+- Added Jade details for the Umbral Sourcelink and the Thauminite Source Jar, Relay and Spell Turret
+- Fixed the whip, katana, lance and chakram looking too dark in the inventory
 - Added an issue tracker link to the mod info
 
 - Added three tiers of Source Focus for casting Ars Nouveau spells from a Thaumaturge wand

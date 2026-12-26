@@ -1,9 +1,13 @@
 {
   "loader": "neoforge:separate_transforms",
+  "gui_light": "front",
   "base": {
     "parent": "ars_thaumaturgia:item/sourcewood_lance_held"
   },
   "perspectives": {
+    "none": {
+      "parent": "ars_thaumaturgia:item/sourcewood_lance_thrown"
+    },
     "gui": {
       "parent": "ars_thaumaturgia:item/sourcewood_lance_icon"
     },

@@ -1,0 +1,21 @@
+{
+  "parent": "ars_thaumaturgia:item/sourcewood_lance_held",
+  "transform": {
+    "origin": "center",
+    "rotation": [
+      0,
+      0,
+      -45
+    ],
+    "scale": [
+      0.8,
+      0.8,
+      0.8
+    ],
+    "translation": [
+      -0.28,
+      -0.28,
+      0
+    ]
+  }
+}
