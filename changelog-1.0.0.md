@@ -5,16 +5,21 @@
 - Added a spell whip, a beam lance and a chakram that flies back after a throw
 - Added spell casting on hard landings with the Boots of the Traveller
 - Added Sourcelinks that make Source from aura and essentia, plus condensers that turn Source back into Vis
-- Added Stabilizer Pylons for safer infusion, a Scribing Prism that saves aspects and a Spell Prism that adds effects to spells
+- Added Stabilizer Pylons for safer infusion
+- Added a Scribing Prism that saves aspects and a Spell Prism that adds effects to spells
 - Added Source costs to some infusions
-- Added rituals for cleansing Flux, soothing Warp and seeing valuables through walls, plus ways to summon taint and the Crimson Cult
+- Added rituals for cleansing Flux, soothing Warp and seeing valuables through walls
+- Added rituals that summon taint and the Crimson Cult
 - Added golems made of Sourcewood, Archwood and Sourcestone, with new golem seals and gear
 - Added the Sourcestone Bulwark, a guardian that keeps watch wherever it is set down
 - Added Wisp and Pech familiars
-- Added jobs for Thaumaturge creatures in Containment Jars, essentia hauling for Starbuncles and crucible brewing for Wixies
+- Added jobs for Thaumaturge creatures in Containment Jars
+- Added essentia hauling for Starbuncles and crucible brewing for Wixies
 - Added budding Vis Crystals, new blocks to sift with an Alakarkinos and Aura Groves to find in the world
 - Added Source and Flux damage with five elemental reactions
 - Added research in the Thaumonomicon, notebook pages and an illustrated guide
-- Added extras for Thaumaturgic Bases, Tainted Thaumaturgy, Thaumaturgic Tinkerer, Thaumaturgic Exploration and Thaumaturgic Concilium
+- Added extras for Thaumaturgic Bases, Tainted Thaumaturgy and Thaumaturgic Tinkerer
+- Added extras for Thaumaturgic Exploration and Thaumaturgic Concilium
 - Added Jade and JEI support
-- Added config switches for machines, glyphs, rituals, weapons, robes, foci, critters, familiars, wand parts and several of the mod crossovers
+- Added config switches for machines, glyphs, rituals, weapons and robes
+- Added config switches for foci, critters, familiars, wand parts and several mod crossovers
