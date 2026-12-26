@@ -89,7 +89,17 @@ final class SpellGameplaySelfTest {
             var crystal = BuiltInRegistries.ITEM.get(ResourceLocation.parse("thaumaturge:essentia_crystal"));
             AABB nearby = new AABB(block).inflate(2);
             int drops = level.getEntitiesOfClass(ItemEntity.class, nearby, e -> e.getItem().is(crystal)).size();
-            cast(level, player, new Spell(MethodTouch.INSTANCE, EffectEssentiaSiphon.INSTANCE), blockHit);
+            var siphon = new Spell(MethodTouch.INSTANCE, EffectEssentiaSiphon.INSTANCE);
+            // The cast below skips the wand, so nothing has paid for it until the test says so.
+            cast(level, player, siphon, blockHit);
+            int unpaid = level.getEntitiesOfClass(ItemEntity.class, nearby, e -> e.getItem().is(crystal)).size();
+            if (level.isEmptyBlock(block) || unpaid != drops) {
+                failures.add("Essentia Siphon with no Vis paid left " + level.getBlockState(block) + ", crystals before=" + drops
+                        + ", after=" + unpaid);
+            }
+            level.setBlockAndUpdate(block, Blocks.OAK_LOG.defaultBlockState());
+            com.arsthaumaturgia.compat.ATEvents.noteVisPaid(player, 100);
+            cast(level, player, siphon, blockHit);
             int afterDrops = level.getEntitiesOfClass(ItemEntity.class, nearby, e -> e.getItem().is(crystal)).size();
             if (!level.isEmptyBlock(block) || afterDrops <= drops) {
                 failures.add("Essentia Siphon left " + level.getBlockState(block) + ", crystals before=" + drops

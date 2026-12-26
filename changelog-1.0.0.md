@@ -1,0 +1,20 @@
+- Added three Source Foci that let a Thaumaturge wand cast Ars Nouveau spells and pay with Vis
+- Added five new wand focus parts and ten new Ars Nouveau glyphs
+- Added Archwood and Sourcewood wand cores, a Sourcewood staff core and Source Gem wand caps
+- Added the Brass Mage Robes, four armor threads and the Ring of Dual Resonance
+- Added a spell whip, a beam lance and a chakram that flies back after a throw
+- Added spell casting on hard landings with the Boots of the Traveller
+- Added Sourcelinks that make Source from aura and essentia, plus condensers that turn Source back into Vis
+- Added Stabilizer Pylons for safer infusion, a Scribing Prism that saves aspects and a Spell Prism that adds effects to spells
+- Added Source costs to some infusions
+- Added rituals for cleansing Flux, soothing Warp and seeing valuables through walls, plus ways to summon taint and the Crimson Cult
+- Added golems made of Sourcewood, Archwood and Sourcestone, with new golem seals and gear
+- Added the Sourcestone Bulwark, a guardian that keeps watch wherever it is set down
+- Added Wisp and Pech familiars
+- Added jobs for Thaumaturge creatures in Containment Jars, essentia hauling for Starbuncles and crucible brewing for Wixies
+- Added budding Vis Crystals, new blocks to sift with an Alakarkinos and Aura Groves to find in the world
+- Added Source and Flux damage with five elemental reactions
+- Added research in the Thaumonomicon, notebook pages and an illustrated guide
+- Added extras for Thaumaturgic Bases, Tainted Thaumaturgy, Thaumaturgic Tinkerer, Thaumaturgic Exploration and Thaumaturgic Concilium
+- Added Jade and JEI support
+- Added config switches for machines, glyphs, rituals, weapons, robes, foci, critters, familiars, wand parts and several of the mod crossovers

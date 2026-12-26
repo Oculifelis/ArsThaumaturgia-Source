@@ -82,7 +82,15 @@ public final class ArchwoodGolemEvents {
         Elements.registerClassifier(ArchwoodGolemEvents::strikesWithEarth);
         bus.addListener(ArchwoodGolemEvents::onDamage);
         bus.addListener(ArchwoodGolemEvents::onFinalizeSpawn);
+        bus.addListener(ArchwoodGolemEvents::onJoin);
         bus.addListener((net.neoforged.neoforge.event.server.ServerStoppedEvent e) -> WARDS.clear());
+    }
+
+    /** A Bulwark let out of a Containment Jar, or sent to another dimension, guards the place it is in now. */
+    private static void onJoin(net.neoforged.neoforge.event.entity.EntityJoinLevelEvent event) {
+        if (!event.getLevel().isClientSide() && !event.loadedFromDisk() && event.getEntity() instanceof SourcestoneBulwark bulwark) {
+            bulwark.setHome(bulwark.blockPosition());
+        }
     }
 
     static boolean has(IGolemAPI golem, net.neoforged.neoforge.registries.DeferredHolder<GolemTrait, GolemTrait> trait) {

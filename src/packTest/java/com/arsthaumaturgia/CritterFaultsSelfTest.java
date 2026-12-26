@@ -156,6 +156,12 @@ final class CritterFaultsSelfTest {
         scene("ferry golem killed, jars gone", () -> ferryKilledNoRoom(false));
         scene("ferry golem lost below the world", this::ferryVoid);
         scene("ferry golem in a containment jar", this::ferryJarred);
+        scene("ferry golem let out of a containment jar", this::ferryReleased);
+        scene("ritual golem let out of a containment jar", () -> ritualJarred(true));
+        scene("ritual golem picked up from a containment jar", () -> ritualJarred(false));
+        scene("summoned wisp in a containment jar", this::wispJarred);
+        scene("bulwark in a containment jar", this::bulwarkJarred);
+        scene("familiars and containment jars", this::familiarsJarred);
         scene("ferry takes the jar beside the marked jar", this::ferryBeside);
         scene("ferry at the edge of loaded land", this::ferryEdge);
         scene("cascading golem crosses deep water", this::deepWater);
@@ -517,12 +523,9 @@ final class CritterFaultsSelfTest {
         if (!check(until(1200, () -> SourceFerrySealBehavior.carried(golem) > 0), "The golem never collected Source")) return;
         int had = SourceFerrySealBehavior.carried(golem);
         long before = SpilledSource.waiting(level);
+        MobJarTile tile = jarred(mobJar, golem);
+        // Losing its seal makes a golem give its Source back, so the seal goes only once the golem is in the jar.
         SealHandler.removeSealEntity(level, seal, true);
-        put(mobJar, BlockRegistry.MOB_JAR.get().defaultBlockState());
-        MobJarTile tile = (MobJarTile) level.getBlockEntity(mobJar);
-        // The same two steps as the Ritual of Containment.
-        tile.setEntityData(golem);
-        golem.remove(Entity.RemovalReason.UNLOADED_TO_CHUNK);
         ticks(5);
         check(a.getSource() + b.getSource() == 1000 - had && SpilledSource.waiting(level) == before, "Catching the golem also gave back its Source");
         if (!check(tile.getEntity() instanceof EntityThaumaturgeGolem kept && SourceFerrySealBehavior.carried(kept) == had, "The caught golem lost its Source")) return;
@@ -533,6 +536,106 @@ final class CritterFaultsSelfTest {
         check(tile.getEntity() == null, "The golem was not picked up from the jar");
         long total = a.getSource() + b.getSource() + SpilledSource.waiting(level) - before;
         check(total == 1000, "Picking the golem up from the jar left " + total + " of 1000 Source");
+    }
+
+    /** The same two steps as the Ritual of Containment. */
+    private MobJarTile jarred(BlockPos pos, Entity caught) {
+        put(pos, BlockRegistry.MOB_JAR.get().defaultBlockState());
+        MobJarTile tile = (MobJarTile) level.getBlockEntity(pos);
+        tile.setEntityData(caught);
+        caught.remove(Entity.RemovalReason.UNLOADED_TO_CHUNK);
+        return tile;
+    }
+
+    /** Lets the creature out the way a dispel does and returns it. Looks before the next tick, since a golem goes back to its home then. */
+    private <T extends Entity> T released(MobJarTile tile, Class<T> type) {
+        ticks(20);
+        tile.onDispel(player);
+        var out = level.getEntitiesOfClass(type, new AABB(tile.getBlockPos()).inflate(3));
+        check(tile.getEntity() == null && out.size() == 1, "The jar let out " + out.size() + " of " + type.getSimpleName() + ", still inside " + tile.getEntity());
+        if (out.isEmpty()) return null;
+        T freed = out.getFirst();
+        ticks(2);
+        return check(!freed.isRemoved(), "The " + type.getSimpleName() + " let out of the jar was gone 2 ticks later") ? freed : null;
+    }
+
+    private void ferryReleased() {
+        BlockPos dest = at.offset(-6, 0, 0), from = dest.offset(2, 1, 2);
+        put(from.below(), Blocks.STONE.defaultBlockState());
+        ISourceCap a = sourceJar(from, 1000), b = sourceJar(dest, 0);
+        seal(dest, Direction.UP, "source_ferry", ATCritters.SOURCE_FERRY.get());
+        EntityThaumaturgeGolem golem = golem(at.offset(-2, 0, 1), "blazing_archwood", null);
+        if (!check(until(1200, () -> SourceFerrySealBehavior.carried(golem) > 0), "The golem never collected Source")) return;
+        long before = SpilledSource.waiting(level);
+        EntityThaumaturgeGolem out = released(jarred(at.offset(-2, 0, 3), golem), EntityThaumaturgeGolem.class);
+        if (out == null) return;
+        long total = a.getSource() + b.getSource() + SourceFerrySealBehavior.carried(out) + SpilledSource.waiting(level) - before;
+        check(total == 1000, "A golem let out of the jar left " + total + " of 1000 Source");
+        check(until(2400, () -> b.getSource() == 1000), "The golem let out of the jar did not finish its work, " + b.getSource() + " of 1000 Source brought");
+    }
+
+    private void ritualJarred(boolean release) {
+        ritualSetup(1);
+        EntityThaumaturgeGolem golem = golem(at.offset(-4, 0, 2), "sourcewood", null);
+        use(lever, ItemStack.EMPTY);
+        if (!check(until(1200, () -> RitualSealBehavior.carried(golem) != null), "The golem never fetched the tablet")) return;
+        BlockPos mobJar = at.offset(-2, 0, -3);
+        MobJarTile tile = jarred(mobJar, golem);
+        ticks(5);
+        Predicate<ItemStack> tablet = s -> s.is(tablet().getItem());
+        check(lying(tablet) + held(tablet) == 0, "Catching the golem also gave back its tablet");
+        if (release) {
+            EntityThaumaturgeGolem out = released(tile, EntityThaumaturgeGolem.class);
+            if (out == null) return;
+            check(until(2400, this::ritualRuns), "The golem let out of the jar never brought its tablet, carries " + RitualSealBehavior.carried(out));
+            return;
+        }
+        player.setShiftKeyDown(true);
+        use(mobJar, ItemStack.EMPTY);
+        player.setShiftKeyDown(false);
+        ticks(40);
+        check(tile.getEntity() == null, "The golem was not picked up from the jar");
+        check(lying(tablet) + held(tablet) == 1, "Picking the golem up from the jar gave " + (lying(tablet) + held(tablet)) + " tablets");
+    }
+
+    private void wispJarred() {
+        var wisp = com.arsthaumaturgia.glyph.EffectSummonWisp.summon(level, at.offset(-2, 1, 2), player, 4000, 1);
+        if (!check(wisp != null, "No Wisp was summoned")) return;
+        var tag = wisp.getPersistentData().getCompound(com.arsthaumaturgia.glyph.EffectSummonWisp.TAG).copy();
+        float health = wisp.getMaxHealth();
+        var out = released(jarred(at.offset(-2, 0, 0), wisp), wisp.getClass());
+        if (out == null) return;
+        var kept = out.getPersistentData().getCompound(com.arsthaumaturgia.glyph.EffectSummonWisp.TAG);
+        check(tag.hasUUID("owner") && tag.equals(kept), "The summoned Wisp came out of the jar with " + kept + " instead of " + tag);
+        check(out.getMaxHealth() == health, "The summoned Wisp came out of the jar with " + out.getMaxHealth() + " of " + health + " health");
+        out.discard();
+    }
+
+    private void bulwarkJarred() {
+        BlockPos spot = at.offset(-5, 0, 0), mobJar = at.offset(6, 0, 0);
+        use(spot.below(), new ItemStack(ATCritters.SOURCESTONE_BULWARK_ITEM.get()));
+        ticks(5);
+        var found = level.getEntitiesOfClass(com.arsthaumaturgia.critter.SourcestoneBulwark.class, new AABB(at).inflate(12));
+        if (!check(found.size() == 1, "The Bulwark item placed " + found.size() + " Bulwarks")) return;
+        var bulwark = found.getFirst();
+        check(bulwark.getRestrictCenter().closerThan(spot, 2), "The Bulwark guards " + bulwark.getRestrictCenter().subtract(at) + ", not where it was set down");
+        bulwark.setHealth(31);
+        bulwark.setCustomName(net.minecraft.network.chat.Component.literal("Rook"));
+        var out = released(jarred(mobJar, bulwark), com.arsthaumaturgia.critter.SourcestoneBulwark.class);
+        if (out == null) return;
+        check(out.getRestrictCenter().closerThan(mobJar, 3), "The Bulwark let out of the jar still guards " + out.getRestrictCenter().subtract(at));
+        check(out.getHealth() >= 31 && out.getHealth() < out.getMaxHealth() && out.hasCustomName(), "The Bulwark came out of the jar with "
+                + out.getHealth() + " health, named " + out.getCustomName());
+        out.discard();
+    }
+
+    /** A familiar belongs to its owner, so the Ritual of Containment has to pass it by. */
+    private void familiarsJarred() {
+        var spared = net.minecraft.tags.TagKey.create(Registries.ENTITY_TYPE, ResourceLocation.parse("ars_nouveau:familiar"));
+        for (String id : List.of("familiar_wisp", "familiar_pech")) {
+            var type = net.minecraft.core.registries.BuiltInRegistries.ENTITY_TYPE.get(ArsThaumaturgia.id(id));
+            check(type.is(spared), id + " can be caught in a Containment Jar");
+        }
     }
 
     private void ferryBeside() {

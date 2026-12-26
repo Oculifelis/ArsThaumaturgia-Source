@@ -182,6 +182,145 @@ final class GatesSelfTest {
         return seen;
     }
 
+    /** One file of a chapter or recipe, and what has to hold for the game to load it. */
+    private record Version(JsonObject json, List<JsonObject> conditions) {}
+
+    /** Every file of ours under {@code folder}, the plain one first and then the ones other switches put in its place. */
+    private static Map<ResourceLocation, List<Version>> versions(String folder) throws Exception {
+        var file = net.neoforged.fml.ModList.get().getModFileById(NS).getFile();
+        Map<String, List<JsonObject>> packs = new java.util.LinkedHashMap<>();
+        packs.put("", List.of());
+        try (var reader = java.nio.file.Files.newBufferedReader(file.findResource("pack.mcmeta"))) {
+            var overlays = JsonParser.parseReader(reader).getAsJsonObject().getAsJsonObject("neoforge:overlays");
+            for (var entry : overlays.getAsJsonArray("entries")) {
+                packs.put(entry.getAsJsonObject().get("directory").getAsString() + "/", conditions(entry.getAsJsonObject()));
+            }
+        }
+        Map<ResourceLocation, List<Version>> out = new TreeMap<>();
+        for (var pack : packs.entrySet()) {
+            var root = file.findResource(pack.getKey() + "data/" + NS + "/" + folder);
+            if (!java.nio.file.Files.isDirectory(root)) continue;
+            List<java.nio.file.Path> paths;
+            try (var walk = java.nio.file.Files.walk(root)) {
+                paths = walk.filter(p -> p.toString().endsWith(".json")).toList();
+            }
+            for (var path : paths) {
+                String name = root.relativize(path).toString().replace('\\', '/');
+                try (var reader = java.nio.file.Files.newBufferedReader(path)) {
+                    out.computeIfAbsent(ArsThaumaturgia.id(name.substring(0, name.length() - 5)), k -> new ArrayList<>())
+                            .add(new Version(JsonParser.parseReader(reader).getAsJsonObject(), pack.getValue()));
+                }
+            }
+        }
+        return out;
+    }
+
+    private static List<JsonObject> conditions(JsonObject json) {
+        List<JsonObject> out = new ArrayList<>();
+        if (json.has("neoforge:conditions")) json.getAsJsonArray("neoforge:conditions").forEach(c -> out.add(c.getAsJsonObject()));
+        return out;
+    }
+
+    /** The one thing a condition asks about: a config group, or a mod that is there or not. */
+    private static String asks(JsonObject condition) {
+        return switch (condition.get("type").getAsString()) {
+            case "ars_thaumaturgia:feature" -> "group " + condition.get("feature").getAsString();
+            case "neoforge:mod_loaded" -> "mod " + condition.get("modid").getAsString();
+            case "neoforge:item_exists" -> "mod " + ResourceLocation.parse(condition.get("item").getAsString()).getNamespace();
+            default -> null;
+        };
+    }
+
+    private static void collect(JsonObject condition, Set<String> into) {
+        String asks = asks(condition);
+        if (asks != null) into.add(asks);
+        if (condition.has("value")) collect(condition.getAsJsonObject("value"), into);
+        if (condition.has("values")) condition.getAsJsonArray("values").forEach(c -> collect(c.getAsJsonObject(), into));
+    }
+
+    private static boolean holds(JsonObject condition, Set<String> on) {
+        String asks = asks(condition);
+        if (asks != null) return on.contains(asks);
+        return switch (condition.get("type").getAsString()) {
+            case "neoforge:not" -> !holds(condition.getAsJsonObject("value"), on);
+            case "neoforge:or" -> condition.getAsJsonArray("values").asList().stream().anyMatch(c -> holds(c.getAsJsonObject(), on));
+            case "neoforge:and" -> condition.getAsJsonArray("values").asList().stream().allMatch(c -> holds(c.getAsJsonObject(), on));
+            default -> throw new IllegalStateException("The test cannot judge " + condition);
+        };
+    }
+
+    private static boolean all(List<JsonObject> conditions, Set<String> on) {
+        return conditions.stream().allMatch(c -> holds(c, on));
+    }
+
+    /** What the game loads for this file with these groups and mods, or null for nothing. */
+    @org.jetbrains.annotations.Nullable
+    private static JsonObject loaded(List<Version> versions, Set<String> on) {
+        JsonObject out = null;
+        for (var version : versions) if (all(version.conditions(), on)) out = version.json();
+        return out != null && all(conditions(out), on) ? out : null;
+    }
+
+    private static List<ResourceLocation> parentsIn(JsonObject chapter) {
+        List<ResourceLocation> out = new ArrayList<>();
+        chapter.getAsJsonArray("parents").forEach(p -> out.add(ResourceLocation.parse(p.getAsString().replace("~", "").replaceAll("@.*", ""))));
+        return out;
+    }
+
+    private static List<ResourceLocation> inStages(JsonObject chapter, String key) {
+        List<ResourceLocation> out = new ArrayList<>();
+        for (var stage : chapter.getAsJsonArray("stages")) {
+            if (stage.getAsJsonObject().has(key)) stage.getAsJsonObject().getAsJsonArray(key).forEach(r -> out.add(ResourceLocation.parse(r.getAsString())));
+        }
+        return out;
+    }
+
+    /** With any mix of config groups and mods, a chapter that shows has its parents, its milestones and its recipes. */
+    private void switches() throws Exception {
+        var chapters = versions("thaumaturge/research_entry");
+        var recipes = versions("recipe");
+        check(chapters.size() > 40 && recipes.size() > 60, "only " + chapters.size() + " chapter and " + recipes.size() + " recipe files were found");
+        int pairs = 0;
+        for (var e : chapters.entrySet()) {
+            Set<ResourceLocation> ups = new LinkedHashSet<>(), crafts = new LinkedHashSet<>();
+            for (var version : e.getValue()) {
+                ups.addAll(parentsIn(version.json()));
+                ups.addAll(inStages(version.json(), "required_research"));
+                crafts.addAll(inStages(version.json(), "recipes"));
+            }
+            for (var up : ups) if (up.getNamespace().equals(NS)) {
+                pairs++;
+                pair(e.getKey(), e.getValue(), up, chapters.getOrDefault(up, List.of()), false);
+            }
+            for (var craft : crafts) if (craft.getNamespace().equals(NS)) {
+                pairs++;
+                pair(e.getKey(), e.getValue(), craft, recipes.getOrDefault(craft, List.of()), true);
+            }
+        }
+        ArsThaumaturgia.LOGGER.info("SELFTEST gates: {} links between {} chapters and {} recipes hold with any groups off", pairs, chapters.size(), recipes.size());
+    }
+
+    private void pair(ResourceLocation id, List<Version> chapter, ResourceLocation other, List<Version> needed, boolean recipe) {
+        Set<String> found = new java.util.TreeSet<>();
+        for (var list : List.of(chapter, needed)) for (var version : list) {
+            version.conditions().forEach(c -> collect(c, found));
+            conditions(version.json()).forEach(c -> collect(c, found));
+        }
+        List<String> asked = List.copyOf(found);
+        for (int mix = 0; mix < 1 << asked.size(); mix++) {
+            Set<String> on = new LinkedHashSet<>();
+            for (int i = 0; i < asked.size(); i++) if ((mix >> i & 1) == 1) on.add(asked.get(i));
+            JsonObject shown = loaded(chapter, on);
+            if (shown == null) continue;
+            boolean wants = recipe ? inStages(shown, "recipes").contains(other)
+                    : parentsIn(shown).contains(other) || inStages(shown, "required_research").contains(other);
+            if (!wants || loaded(needed, on) != null) continue;
+            check(false, id + " shows without " + other + " when only " + on + " of " + asked + " are there");
+            return;
+        }
+        checks++;
+    }
+
     private void book() throws Exception {
         var all = all();
         var chapters = chapters();
@@ -203,23 +342,14 @@ final class GatesSelfTest {
         check(places.get(all.get(UNLOCK).column() + "," + all.get(UNLOCK).row()) == null, "a chapter lies on top of the first one");
         cycles(all);
 
-        // A chapter for another mod is a leaf: nothing that is always there may hang on it.
+        switches();
+
         Map<ResourceLocation, JsonObject> files = new HashMap<>();
         var lister = FileToIdConverter.json("thaumaturge/research_entry");
         for (var e : lister.listMatchingResources(server.getResourceManager()).entrySet()) {
             if (!e.getKey().getNamespace().equals(NS)) continue;
             try (var reader = e.getValue().openAsReader()) {
                 files.put(lister.fileToId(e.getKey()), JsonParser.parseReader(reader).getAsJsonObject());
-            }
-        }
-        for (var e : files.entrySet()) {
-            String own = String.valueOf(e.getValue().get("neoforge:conditions"));
-            for (var parent : e.getValue().getAsJsonArray("parents")) {
-                JsonObject up = files.get(ResourceLocation.parse(parent.getAsString().replace("~", "").replaceAll("@.*", "")));
-                if (up == null || !up.has("neoforge:conditions")) continue;
-                for (var condition : up.getAsJsonArray("neoforge:conditions")) {
-                    check(own.contains(condition.toString()), e.getKey() + " can lose its parent " + parent + " when " + condition + " fails");
-                }
             }
         }
 

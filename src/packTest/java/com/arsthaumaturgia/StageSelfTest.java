@@ -15,6 +15,7 @@ import com.leclowndu93150.thaumaturge.api.aura.AuraHelper;
 import com.leclowndu93150.thaumaturge.api.research.IResearchEntry;
 import com.leclowndu93150.thaumaturge.api.wands.WandCap;
 import com.leclowndu93150.thaumaturge.api.wands.WandRod;
+import com.leclowndu93150.thaumaturge.content.entity.champion.ChampionHelper;
 import com.leclowndu93150.thaumaturge.content.research.ResearchManager;
 import com.leclowndu93150.thaumaturge.content.wands.WandParts;
 import com.leclowndu93150.thaumaturge.content.wands.WandVisHelper;
@@ -254,6 +255,9 @@ abstract class StageSelfTest {
         mob.setNoAi(still);
         mob.setPersistenceRequired();
         mob.setPos(Vec3.atBottomCenterOf(pos));
+        // Thaumaturge turns about one hostile mob in a hundred into a champion as it joins, and an armoured one takes
+        // only 0.76 of every hit. A mob the tests measure on is always a plain one.
+        ChampionHelper.markRolled(mob);
         level.addFreshEntity(mob);
         return mob;
     }

@@ -1,17 +1,8 @@
 {
   "neoforge:conditions": [
     {
-      "type": "neoforge:or",
-      "values": [
-        {
-          "type": "ars_thaumaturgia:feature",
-          "feature": "foci"
-        },
-        {
-          "type": "ars_thaumaturgia:feature",
-          "feature": "machines"
-        }
-      ]
+      "type": "ars_thaumaturgia:feature",
+      "feature": "foci"
     }
   ],
   "category": "ars_thaumaturgia:ars_thaumaturgia",

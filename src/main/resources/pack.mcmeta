@@ -19,6 +19,22 @@
           1000
         ],
         "directory": "machines_off"
+      },
+      {
+        "neoforge:conditions": [
+          {
+            "type": "neoforge:not",
+            "value": {
+              "type": "ars_thaumaturgia:feature",
+              "feature": "foci"
+            }
+          }
+        ],
+        "formats": [
+          0,
+          1000
+        ],
+        "directory": "foci_off"
       }
     ]
   }

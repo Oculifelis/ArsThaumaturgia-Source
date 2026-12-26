@@ -24,6 +24,7 @@ import com.leclowndu93150.thaumaturge.api.essentia.EssentiaCrystalAccess;
 import com.leclowndu93150.thaumaturge.api.warp.WarpHelper;
 import com.leclowndu93150.thaumaturge.api.warp.WarpType;
 import com.leclowndu93150.thaumaturge.content.entity.WispEntity;
+import com.leclowndu93150.thaumaturge.content.entity.champion.ChampionHelper;
 import com.leclowndu93150.thaumaturge.content.golem.EntityThaumaturgeGolem;
 import com.leclowndu93150.thaumaturge.content.golem.ai.ReturnHomeGoal;
 import com.leclowndu93150.thaumaturge.content.golem.GolemProperties;
@@ -141,6 +142,9 @@ final class GlyphSelfTest {
         mob.setNoAi(true);
         mob.setPersistenceRequired();
         mob.setPos(Vec3.atBottomCenterOf(pos));
+        // Thaumaturge turns about one hostile mob in a hundred into a champion as it joins, and an armoured one takes
+        // only 0.76 of every hit. A mob the tests measure on is always a plain one.
+        ChampionHelper.markRolled(mob);
         level.addFreshEntity(mob);
         return mob;
     }

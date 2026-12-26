@@ -41,6 +41,7 @@ import com.leclowndu93150.thaumaturge.api.spell.Spells;
 import com.leclowndu93150.thaumaturge.api.spell.part.SpellPart;
 import com.leclowndu93150.thaumaturge.api.warp.WarpHelper;
 import com.leclowndu93150.thaumaturge.api.warp.WarpType;
+import com.leclowndu93150.thaumaturge.content.entity.champion.ChampionHelper;
 import com.leclowndu93150.thaumaturge.content.golem.EntityThaumaturgeGolem;
 import com.leclowndu93150.thaumaturge.content.golem.GolemProperties;
 import com.leclowndu93150.thaumaturge.content.research.ResearchManager;
@@ -471,6 +472,31 @@ final class RealPathSelfTest {
         check(golem.isOnFire(), "a spell through two Ignis prisms did not burn its target");
         check(ignis.getStoredAmount() == 3 && again.getStoredAmount() == 4,
                 "one spell left " + ignis.getStoredAmount() + " and " + again.getStoredAmount() + " Ignis of 4 each");
+        golem.discard();
+
+        // The other way round.
+        golem = golemAt(mark);
+        prism(first, Direction.EAST, "gelum", 4);
+        prism(second, Direction.SOUTH, "ignis", 4);
+        shoot(player, Vec3.atCenterOf(first), golem);
+        check(golem.isOnFire(), "a spell through Gelum and Ignis prisms did not burn its target");
+        check(golem.hasEffect(MobEffects.MOVEMENT_SLOWDOWN), "a spell through Gelum and Ignis prisms did not slow its target");
+        golem.discard();
+
+        // Every aspect that does something to a creature, all on one spell.
+        golem = golemAt(mark);
+        golem.setHealth(golem.getMaxHealth());
+        List<ThaumicSpellPrismBlockEntity> row = new ArrayList<>(List.of(prism(first, Direction.EAST, "ignis", 4),
+                prism(first.east(), Direction.EAST, "gelum", 4), prism(first.east(2), Direction.EAST, "perditio", 4),
+                prism(first.east(3), Direction.EAST, "vitium", 4), prism(second, Direction.SOUTH, "lux", 4)));
+        shoot(player, Vec3.atCenterOf(first), golem);
+        for (var one : row) check(one.getStoredAmount() == 3, "one spell left " + one.getStoredAmount() + " of 4 in a prism of the row");
+        check(golem.isOnFire(), "a spell with every aspect did not burn its target");
+        for (var effect : List.of(MobEffects.MOVEMENT_SLOWDOWN, MobEffects.WEAKNESS, MobEffects.WITHER, MobEffects.GLOWING)) {
+            check(golem.hasEffect(effect), "a spell with every aspect did not give its target " + effect.getRegisteredName());
+        }
+        golem.discard();
+        for (int i = 1; i < 4; i++) level.removeBlock(first.east(i), false);
     }
 
     // --- whip and katana ---
@@ -1059,6 +1085,9 @@ final class RealPathSelfTest {
         mob.setNoAi(true);
         mob.setPersistenceRequired();
         mob.setPos(Vec3.atBottomCenterOf(pos));
+        // Thaumaturge turns about one hostile mob in a hundred into a champion as it joins, and an armoured one takes
+        // only 0.76 of every hit. A mob the tests measure on is always a plain one.
+        ChampionHelper.markRolled(mob);
         level.addFreshEntity(mob);
         return mob;
     }

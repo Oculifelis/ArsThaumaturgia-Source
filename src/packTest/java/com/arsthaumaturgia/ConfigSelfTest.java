@@ -221,6 +221,7 @@ public final class ConfigSelfTest {
                 if (icon.kind() == ResearchIcon.Kind.ITEM && !BuiltInRegistries.ITEM.containsKey(icon.id())) failures.add(id + " has a blank icon, " + icon.id());
             }
             for (var parent : e.getValue().parents()) if (!research.containsKey(parent.id())) failures.add(id + " needs missing research " + parent.id());
+            if (id.getPath().equals("source_foci") && !ATFeatures.FOCI.on()) failures.add("the Source Foci chapter shows with foci off");
             var listed = e.getValue().stages().stream().flatMap(s -> s.recipes().stream()).toList();
             if (!listed.isEmpty() && listed.stream().noneMatch(r -> recipes.byKey(r).isPresent())) notes.add(id + " is a text page here");
         }
@@ -228,6 +229,11 @@ public final class ConfigSelfTest {
         if (first == null || first.stages().getFirst().recipes().isEmpty() == ATFeatures.MACHINES.on()
                 || first.stages().getFirst().textKey().endsWith("_no_machines") == ATFeatures.MACHINES.on()) {
             failures.add("the first chapter shows the wrong page about the Source Scribing Prism");
+        }
+        var prism = research.get(ArsThaumaturgia.id("thaumic_spell_prism"));
+        if ((prism != null) != ATFeatures.MACHINES.on()) failures.add("the Thaumic Spell Prism chapter does not follow the machines switch");
+        if (prism != null && prism.stages().getFirst().textKey().endsWith("_no_foci") == ATFeatures.FOCI.on()) {
+            failures.add("the Thaumic Spell Prism chapter asks for the wrong chapters");
         }
         int ours = 0;
         TreeSet<String> locked = new TreeSet<>();

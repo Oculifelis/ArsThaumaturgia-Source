@@ -334,9 +334,17 @@ public final class ATEvents {
         if (!(proj.level() instanceof ServerLevel sl)) return;
         if (!proj.getPersistentData().contains(ThaumicSpellPrismBlockEntity.PROJ_ASPECT_TAG)) return;
 
+        int burn = 0;
         for (ResourceLocation aspectId : ThaumicSpellPrismBlockEntity.aspectsOn(proj)) {
             ATDataTables.PrismAspectEffect effect = ATDataTables.prismEffect(aspectId);
-            if (effect != null) applyPrismEffect(event, proj, sl, effect);
+            if (effect == null) continue;
+            applyPrismEffect(event, proj, sl, effect);
+            if ("ignite".equals(effect.effect())) burn = Math.max(burn, effect.durationTicks());
+        }
+        // Fundamentum's quench reaction puts a target out when another aspect's cold hit lands on the fire one.
+        if (burn > 0 && event.getHitResult() instanceof EntityHitResult ehr && ehr.getEntity() instanceof LivingEntity target
+                && target != proj.getOwner()) {
+            target.igniteForTicks(burn);
         }
     }
 
