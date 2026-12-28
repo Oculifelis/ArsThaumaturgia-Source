@@ -97,7 +97,7 @@ public final class BasesCompat {
         event.accept(THAUMINITE_JAR_ITEM.get());
         event.accept(THAUMINITE_RELAY_ITEM.get());
         event.accept(THAUMINITE_TURRET_ITEM.get());
-        event.accept(braceletStack());
+        if (com.arsthaumaturgia.config.ATFeatures.WAND_PARTS.on()) event.accept(braceletStack());
         event.accept(sourcebloomFocus());
         BasesGuns.tab(event);
     }

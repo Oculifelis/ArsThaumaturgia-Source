@@ -1,7 +1,7 @@
 package com.arsthaumaturgia.mixin;
 
-import com.arsthaumaturgia.ArsThaumaturgia;
 import com.arsthaumaturgia.compat.ATResearchGate;
+import com.arsthaumaturgia.critter.FamiliarBinding;
 import com.hollingsworth.arsnouveau.common.items.FamiliarScript;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.ResourceLocation;
@@ -18,12 +18,12 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 @Mixin(FamiliarScript.class)
 abstract class FamiliarScriptResearchMixin {
     @Inject(method = "use", at = @At("HEAD"), cancellable = true)
-    private void arsThaumaturgia$requireWispResearch(Level level, Player player, InteractionHand hand,
+    private void arsThaumaturgia$requireFamiliarResearch(Level level, Player player, InteractionHand hand,
             CallbackInfoReturnable<InteractionResultHolder<ItemStack>> info) {
         if (level.isClientSide()) return;
         ItemStack script = player.getItemInHand(hand);
-        ResourceLocation research = ArsThaumaturgia.id("familiar_wisp");
-        if (BuiltInRegistries.ITEM.getKey(script.getItem()).equals(research)
+        ResourceLocation research = BuiltInRegistries.ITEM.getKey(script.getItem());
+        if ((research.equals(FamiliarBinding.WISP) || research.equals(FamiliarBinding.PECH))
                 && !ATResearchGate.hasCompletedResearch(player, research)) {
             ATResearchGate.showRequired(player, research);
             info.setReturnValue(InteractionResultHolder.fail(script));

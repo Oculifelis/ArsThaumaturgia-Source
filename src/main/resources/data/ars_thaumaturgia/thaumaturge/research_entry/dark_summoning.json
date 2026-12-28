@@ -1,0 +1,51 @@
+{
+  "category": "ars_thaumaturgia:ars_thaumaturgia",
+  "name": "research.ars_thaumaturgia.dark_summoning.title",
+  "parents": [
+    "ars_thaumaturgia:unlock_ars_thaumaturgia",
+    "thaumaturge:base_eldritch"
+  ],
+  "column": -9,
+  "row": -5,
+  "icons": [
+    "ars_nouveau:ritual_animal_summon"
+  ],
+  "stages": [
+    {
+      "text": "research.ars_thaumaturgia.dark_summoning.stage_0",
+      "required_knowledge": [
+        {
+          "type": "theory",
+          "category": "thaumaturge:eldritch",
+          "amount": 1
+        },
+        {
+          "type": "theory",
+          "category": "thaumaturge:alchemy",
+          "amount": 1
+        }
+      ],
+      "required_research": [
+        "ars_thaumaturgia:milestone_mage_spell_book"
+      ]
+    },
+    {
+      "text": "research.ars_thaumaturgia.dark_summoning.stage_1"
+    }
+  ],
+  "note_aspects": [
+    {
+      "aspect": "thaumaturge:vitium",
+      "amount": 3
+    },
+    {
+      "aspect": "thaumaturge:spiritus",
+      "amount": 2
+    },
+    {
+      "aspect": "thaumaturge:alienis",
+      "amount": 2
+    }
+  ],
+  "complexity": 2
+}

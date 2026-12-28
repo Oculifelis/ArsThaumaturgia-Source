@@ -1,0 +1,52 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "ars_thaumaturgia:feature",
+      "feature": "bosses"
+    }
+  ],
+  "display": {
+    "icon": {
+      "id": "ars_thaumaturgia:loom_eye"
+    },
+    "title": {
+      "translate": "ars_thaumaturgia.advancement.auric_loom_warden.title"
+    },
+    "description": {
+      "translate": "ars_thaumaturgia.advancement.auric_loom_warden.desc"
+    },
+    "frame": "challenge"
+  },
+  "criteria": {
+    "killed": {
+      "trigger": "minecraft:player_killed_entity",
+      "conditions": {
+        "entity": [
+          {
+            "condition": "minecraft:entity_properties",
+            "entity": "this",
+            "predicate": {
+              "type": "ars_thaumaturgia:auric_loom_warden"
+            }
+          }
+        ]
+      }
+    },
+    "has_token": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "ars_thaumaturgia:loom_eye"
+          }
+        ]
+      }
+    }
+  },
+  "requirements": [
+    [
+      "killed",
+      "has_token"
+    ]
+  ]
+}

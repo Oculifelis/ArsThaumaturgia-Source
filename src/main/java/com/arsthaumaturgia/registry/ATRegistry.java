@@ -246,14 +246,11 @@ public final class ATRegistry {
             item(ATFeatures.WAND_PARTS, "wand_cap_source_gem", () -> new ItemWandCap(new Item.Properties().rarity(Rarity.UNCOMMON), CAP_SOURCE_GEM));
 
     // --- Weapons (Fundamentum whip, spear and thrown types) ---
-    public static final DeferredItem<com.arsthaumaturgia.weapon.SpellWhipItem> SPELL_WHIP =
-            item(ATFeatures.WEAPONS, "spell_whip", () -> new com.arsthaumaturgia.weapon.SpellWhipItem(new Item.Properties().stacksTo(1).rarity(Rarity.UNCOMMON)));
+    public static final DeferredItem<Item> SPELL_WHIP =
+            item(ATFeatures.WEAPONS, "spell_whip", () -> new Item(new Item.Properties().stacksTo(1).rarity(Rarity.UNCOMMON)));
     public static final DeferredItem<com.arsthaumaturgia.weapon.SourcewoodLanceItem> SOURCEWOOD_LANCE =
             item(ATFeatures.WEAPONS, "sourcewood_lance", () -> new com.arsthaumaturgia.weapon.SourcewoodLanceItem(new Item.Properties()
                     .durability(500).rarity(Rarity.UNCOMMON).attributes(net.minecraft.world.item.TridentItem.createAttributes())));
-    public static final DeferredItem<com.arsthaumaturgia.weapon.VoidChakramItem> VOID_CHAKRAM =
-            item(ATFeatures.WEAPONS, "void_chakram", () -> new com.arsthaumaturgia.weapon.VoidChakramItem(new Item.Properties()
-                    .durability(400).rarity(Rarity.UNCOMMON)));
 
     // --- Brass Mage Robes (light tier, same defense as Ars Nouveau's apprentice robes; stats in the mage_robes table) ---
     public static final DeferredHolder<net.minecraft.world.item.ArmorMaterial, net.minecraft.world.item.ArmorMaterial> BRASS_MAGE_MATERIAL =
@@ -339,7 +336,6 @@ public final class ATRegistry {
                         accept(output, RING_DUAL_RESONANCE);
                         accept(output, SPELL_WHIP);
                         accept(output, SOURCEWOOD_LANCE);
-                        accept(output, VOID_CHAKRAM);
                         accept(output, BRASS_MAGE_CIRCLET);
                         accept(output, BRASS_MAGE_ROBE);
                         accept(output, BRASS_MAGE_LEGGINGS);

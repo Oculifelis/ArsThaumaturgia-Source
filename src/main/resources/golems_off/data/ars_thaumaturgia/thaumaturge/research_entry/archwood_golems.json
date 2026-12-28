@@ -1,0 +1,72 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:or",
+      "values": [
+        {
+          "type": "ars_thaumaturgia:feature",
+          "feature": "golems"
+        },
+        {
+          "type": "ars_thaumaturgia:feature",
+          "feature": "bulwark"
+        }
+      ]
+    }
+  ],
+  "category": "ars_thaumaturgia:ars_thaumaturgia",
+  "name": "research.ars_thaumaturgia.archwood_golems.title_no_golems",
+  "parents": [
+    "ars_thaumaturgia:unlock_ars_thaumaturgia",
+    "thaumaturge:golem_combat_adv"
+  ],
+  "column": -2,
+  "row": 5,
+  "icons": [
+    "ars_thaumaturgia:sourcestone_bulwark"
+  ],
+  "stages": [
+    {
+      "text": "research.ars_thaumaturgia.archwood_golems.stage_0_no_golems",
+      "required_knowledge": [
+        {
+          "type": "theory",
+          "category": "thaumaturge:golemancy",
+          "amount": 1
+        },
+        {
+          "type": "theory",
+          "category": "thaumaturge:auromancy",
+          "amount": 1
+        }
+      ],
+      "required_research": [
+        "ars_thaumaturgia:milestone_mage_spell_book"
+      ]
+    },
+    {
+      "text": "research.ars_thaumaturgia.archwood_golems.stage_1_no_golems",
+      "recipes": [
+        "ars_thaumaturgia:arcane_workbench/sourcestone_bulwark"
+      ]
+    }
+  ],
+  "note_aspects": [
+    {
+      "aspect": "thaumaturge:machina",
+      "amount": 3
+    },
+    {
+      "aspect": "thaumaturge:herba",
+      "amount": 3
+    },
+    {
+      "aspect": "thaumaturge:praemunio",
+      "amount": 2
+    }
+  ],
+  "complexity": 2,
+  "meta": [
+    "reverse"
+  ]
+}

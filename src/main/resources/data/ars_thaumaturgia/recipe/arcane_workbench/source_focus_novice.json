@@ -13,7 +13,7 @@
   ],
   "key": {
     "B": {
-      "tag": "c:ingots/brass"
+      "tag": "c:plates/brass"
     },
     "G": {
       "item": "ars_nouveau:source_gem"

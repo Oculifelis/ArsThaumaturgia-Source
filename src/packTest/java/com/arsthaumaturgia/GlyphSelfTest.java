@@ -53,6 +53,8 @@ import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.state.properties.BlockStateProperties;
+import net.minecraft.world.level.block.state.properties.DoubleBlockHalf;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.Vec3;
@@ -268,6 +270,7 @@ final class GlyphSelfTest {
         for (var id : GlyphRegistry.getSpellpartMap().keySet()) if (id.getNamespace().equals(ArsThaumaturgia.MODID)) mine.add(id);
         Set<ResourceLocation> covered = new TreeSet<>(List.of(AugmentVisTapped.INSTANCE.getRegistryName(), AugmentWarped.INSTANCE.getRegistryName()));
         price.keySet().forEach(p -> covered.add(p.getRegistryName()));
+        covered.addAll(PiecesSelfTest.GLYPHS); // each has its own test
         t.check(mine.equals(covered), "glyphs without a test here: " + mine + " against " + covered);
 
         var player = t.login("ATCost");
@@ -497,6 +500,8 @@ final class GlyphSelfTest {
             t.check(level.getBlockState(eye).is(block) && crystals().isEmpty(), "Essentia Siphon dissolved " + block);
         }
         level.removeBlock(eye, false);
+        halves(player, Blocks.OAK_DOOR);
+        halves(player, Blocks.PEONY);
 
         var husk = mob(EntityType.HUSK, spot);
         cast(player, husk, touch(EffectEssentiaSiphon.INSTANCE));
@@ -514,6 +519,27 @@ final class GlyphSelfTest {
         cast(player, husk, touch(EffectEssentiaSiphon.INSTANCE, AugmentFortune.INSTANCE, AugmentFortune.INSTANCE, AugmentWarped.INSTANCE));
         got = crystals();
         t.check(got.equals(Map.of("exanimis", 4)), "Essentia Siphon with two Fortune and Warped gave " + got + " ten seconds later");
+    }
+
+    /** Either half of a door or a tall plant gives crystals, and never the item as well. */
+    private void halves(ServerPlayer player, Block block) {
+        var ground = eye.below();
+        var under = level.getBlockState(ground);
+        for (boolean upper : new boolean[] {false, true}) {
+            level.setBlockAndUpdate(ground, Blocks.GRASS_BLOCK.defaultBlockState());
+            int flags = Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE;
+            level.setBlock(eye, block.defaultBlockState().setValue(BlockStateProperties.DOUBLE_BLOCK_HALF, DoubleBlockHalf.LOWER), flags);
+            level.setBlock(eye.above(), block.defaultBlockState().setValue(BlockStateProperties.DOUBLE_BLOCK_HALF, DoubleBlockHalf.UPPER), flags);
+            crystals();
+            cast(player, Vec3.atCenterOf(upper ? eye.above() : eye), touch(EffectEssentiaSiphon.INSTANCE));
+            var items = level.getEntitiesOfClass(ItemEntity.class, new AABB(eye).inflate(3), e -> e.getItem().is(block.asItem()));
+            String what = "the " + (upper ? "upper" : "lower") + " half of " + block;
+            t.check(items.isEmpty(), "Essentia Siphon dropped the item from " + what);
+            t.check(!crystals().isEmpty(), "Essentia Siphon gave nothing for " + what);
+            t.check(level.isEmptyBlock(eye) && level.isEmptyBlock(eye.above()), "Essentia Siphon left a half after " + what);
+            items.forEach(ItemEntity::discard);
+        }
+        level.setBlockAndUpdate(ground, under);
     }
 
     private void log(ServerPlayer player, int want, AbstractSpellPart... augments) {

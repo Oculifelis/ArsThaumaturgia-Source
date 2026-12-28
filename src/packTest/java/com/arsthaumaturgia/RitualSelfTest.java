@@ -116,7 +116,7 @@ final class RitualSelfTest extends WorkshopStage {
         int spent = 5000 - source.getSource(), got = vitium.amountOf(aspect("vitium"));
         log("flux cleansing: {} ticks, {} Source, flux of 9 chunks {} to {}, of the field {} to {}, {} Vitium", ticks, spent, before, fluxAround(), field, fluxInField(), got);
         check(ticks < 2000, "the ritual never ended");
-        check(ticks >= 1200 && ticks <= 1360, "the ritual took " + ticks + " ticks, wanted about 1300");
+        check(ticks >= 1200 && ticks <= 1260, "the ritual took " + ticks + " ticks, wanted about 1200");
         check(spent == 2400, "it cost " + spent + " Source, wanted 2400");
         check(got >= 47 && got <= 54, "12 cycles left " + got + " Vitium, wanted up to 54");
         check(field - fluxInField() >= 190, "the flux of the field only fell by " + (field - fluxInField()) + ", wanted about 216");

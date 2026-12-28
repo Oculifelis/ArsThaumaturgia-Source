@@ -1,0 +1,62 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "ars_thaumaturgia:feature",
+      "feature": "bosses"
+    },
+    {
+      "type": "ars_thaumaturgia:feature",
+      "feature": "weapons"
+    }
+  ],
+  "type": "thaumaturge:infusion",
+  "catalyst": {
+    "item": "minecraft:trident"
+  },
+  "components": [
+    {
+      "item": "ars_thaumaturgia:loom_eye"
+    },
+    {
+      "item": "ars_nouveau:magebloom_fiber"
+    },
+    {
+      "item": "ars_nouveau:magebloom_fiber"
+    },
+    {
+      "item": "ars_nouveau:source_gem"
+    },
+    {
+      "item": "ars_nouveau:air_essence"
+    },
+    {
+      "tag": "c:plates/thaumium"
+    }
+  ],
+  "aspects": [
+    {
+      "aspect": "thaumaturge:motus",
+      "amount": 20
+    },
+    {
+      "aspect": "thaumaturge:aversio",
+      "amount": 16
+    },
+    {
+      "aspect": "thaumaturge:fabrico",
+      "amount": 12
+    },
+    {
+      "aspect": "thaumaturge:praecantatio",
+      "amount": 16
+    }
+  ],
+  "instability": 5,
+  "research": {
+    "entry": "ars_thaumaturgia:loom_arms"
+  },
+  "result": {
+    "id": "ars_thaumaturgia:weavers_shuttle",
+    "count": 1
+  }
+}

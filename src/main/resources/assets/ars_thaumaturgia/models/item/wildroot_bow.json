@@ -1,0 +1,121 @@
+{
+  "parent": "ars_thaumaturgia:item/wildroot_bow/fire_idle",
+  "overrides": [
+    {
+      "predicate": {
+        "ars_thaumaturgia:element": 0.0
+      },
+      "model": "ars_thaumaturgia:item/wildroot_bow/fire_idle"
+    },
+    {
+      "predicate": {
+        "ars_thaumaturgia:element": 0.0,
+        "minecraft:pulling": 1
+      },
+      "model": "ars_thaumaturgia:item/wildroot_bow/fire_pull_0"
+    },
+    {
+      "predicate": {
+        "ars_thaumaturgia:element": 0.0,
+        "minecraft:pulling": 1,
+        "minecraft:pull": 0.65
+      },
+      "model": "ars_thaumaturgia:item/wildroot_bow/fire_pull_1"
+    },
+    {
+      "predicate": {
+        "ars_thaumaturgia:element": 0.0,
+        "minecraft:pulling": 1,
+        "minecraft:pull": 0.9
+      },
+      "model": "ars_thaumaturgia:item/wildroot_bow/fire_pull_2"
+    },
+    {
+      "predicate": {
+        "ars_thaumaturgia:element": 0.25
+      },
+      "model": "ars_thaumaturgia:item/wildroot_bow/water_idle"
+    },
+    {
+      "predicate": {
+        "ars_thaumaturgia:element": 0.25,
+        "minecraft:pulling": 1
+      },
+      "model": "ars_thaumaturgia:item/wildroot_bow/water_pull_0"
+    },
+    {
+      "predicate": {
+        "ars_thaumaturgia:element": 0.25,
+        "minecraft:pulling": 1,
+        "minecraft:pull": 0.65
+      },
+      "model": "ars_thaumaturgia:item/wildroot_bow/water_pull_1"
+    },
+    {
+      "predicate": {
+        "ars_thaumaturgia:element": 0.25,
+        "minecraft:pulling": 1,
+        "minecraft:pull": 0.9
+      },
+      "model": "ars_thaumaturgia:item/wildroot_bow/water_pull_2"
+    },
+    {
+      "predicate": {
+        "ars_thaumaturgia:element": 0.5
+      },
+      "model": "ars_thaumaturgia:item/wildroot_bow/earth_idle"
+    },
+    {
+      "predicate": {
+        "ars_thaumaturgia:element": 0.5,
+        "minecraft:pulling": 1
+      },
+      "model": "ars_thaumaturgia:item/wildroot_bow/earth_pull_0"
+    },
+    {
+      "predicate": {
+        "ars_thaumaturgia:element": 0.5,
+        "minecraft:pulling": 1,
+        "minecraft:pull": 0.65
+      },
+      "model": "ars_thaumaturgia:item/wildroot_bow/earth_pull_1"
+    },
+    {
+      "predicate": {
+        "ars_thaumaturgia:element": 0.5,
+        "minecraft:pulling": 1,
+        "minecraft:pull": 0.9
+      },
+      "model": "ars_thaumaturgia:item/wildroot_bow/earth_pull_2"
+    },
+    {
+      "predicate": {
+        "ars_thaumaturgia:element": 0.75
+      },
+      "model": "ars_thaumaturgia:item/wildroot_bow/air_idle"
+    },
+    {
+      "predicate": {
+        "ars_thaumaturgia:element": 0.75,
+        "minecraft:pulling": 1
+      },
+      "model": "ars_thaumaturgia:item/wildroot_bow/air_pull_0"
+    },
+    {
+      "predicate": {
+        "ars_thaumaturgia:element": 0.75,
+        "minecraft:pulling": 1,
+        "minecraft:pull": 0.65
+      },
+      "model": "ars_thaumaturgia:item/wildroot_bow/air_pull_1"
+    },
+    {
+      "predicate": {
+        "ars_thaumaturgia:element": 0.75,
+        "minecraft:pulling": 1,
+        "minecraft:pull": 0.9
+      },
+      "model": "ars_thaumaturgia:item/wildroot_bow/air_pull_2"
+    }
+  ]
+}

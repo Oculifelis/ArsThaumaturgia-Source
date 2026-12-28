@@ -36,6 +36,7 @@ import com.leclowndu93150.thaumaturge.api.aura.VisRelayCapabilities;
 import com.leclowndu93150.thaumaturge.api.essentia.EssentiaCapabilities;
 import com.leclowndu93150.thaumaturge.api.recipe.RegisterWorkbenchVisSourcesEvent;
 import net.minecraft.resources.ResourceLocation;
+import net.neoforged.bus.api.EventPriority;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.ModContainer;
 import net.neoforged.fml.common.Mod;
@@ -65,9 +66,9 @@ public class ArsThaumaturgia {
             ATGlyphs.registerAll();
             com.arsthaumaturgia.glyph.EffectSummonWisp.init(NeoForge.EVENT_BUS);
         }
-        ATPerks.registerAll();
+        if (ATFeatures.THREADS.on()) ATPerks.registerAll();
         if (ATFeatures.RITUALS.on()) com.arsthaumaturgia.ritual.ATRituals.registerAll();
-        if (ATFeatures.WEAPONS.on()) com.arsthaumaturgia.weapon.ATWeapons.init(NeoForge.EVENT_BUS);
+        if (ATFeatures.WEAPONS.on()) com.arsthaumaturgia.weapon.ATWeapons.init();
         if (ATFeatures.FOCI.on()) com.arsthaumaturgia.spell.GlyphEchoBehavior.init(NeoForge.EVENT_BUS);
         ATCritterTables.bootstrap();
         com.arsthaumaturgia.data.ATGolemTables.bootstrap();
@@ -79,11 +80,12 @@ public class ArsThaumaturgia {
             FamiliarRegistry.registerFamiliar(new com.arsthaumaturgia.critter.PechFamiliarHolder());
         }
 
+        com.arsthaumaturgia.piece.Pieces.init(modBus, NeoForge.EVENT_BUS);
         modBus.addListener(this::commonSetup);
         modBus.addListener(this::registerAttributes);
         if (FMLEnvironment.dist.isClient()) {
             modBus.addListener(com.arsthaumaturgia.client.ATCritterClient::registerRenderers);
-            modBus.addListener(com.arsthaumaturgia.client.GolemAccessoryRenderers::register);
+            if (ATFeatures.GOLEMS.on()) modBus.addListener(com.arsthaumaturgia.client.GolemAccessoryRenderers::register);
             if (ATFeatures.WEAPONS.on()) com.arsthaumaturgia.client.ATWeaponClient.init(modBus, NeoForge.EVENT_BUS);
         }
         CritterEvents.register(NeoForge.EVENT_BUS);
@@ -107,7 +109,12 @@ public class ArsThaumaturgia {
         NeoForge.EVENT_BUS.addListener(ATEvents::onArsSpellPayment);
         NeoForge.EVENT_BUS.addListener(ATEvents::onManaRegenCalc);
         NeoForge.EVENT_BUS.addListener(ATEvents::onSpellProjectileHit);
+        // Last, so a click or a block that a claim refuses does not count.
+        NeoForge.EVENT_BUS.addListener(EventPriority.LOWEST, com.arsthaumaturgia.compat.ImbuementResearch::onUse);
+        NeoForge.EVENT_BUS.addListener(EventPriority.LOWEST, com.arsthaumaturgia.ritual.BrazierResearch::onPlace);
+        NeoForge.EVENT_BUS.addListener(EventPriority.LOWEST, com.arsthaumaturgia.ritual.BrazierResearch::onUse);
         NeoForge.EVENT_BUS.addListener(ATDocumentation::onAddDocumentation);
+        NeoForge.EVENT_BUS.addListener(ATDocumentation::onDocumentationDone);
         if (ATFeatures.CRITTERS.on()) NeoForge.EVENT_BUS.addListener(com.arsthaumaturgia.critter.WixieCrucibleCapBlock::onRightClickBlock);
     }
 
@@ -132,7 +139,7 @@ public class ArsThaumaturgia {
                 CritterJarBehaviors.registerAll();
                 BehaviorRegistry.register(EssentiaCourierBehavior.ID, (entity, tag) -> new EssentiaCourierBehavior(entity, tag));
             }
-            ATCritters.registerAccessories();
+            if (ATFeatures.GOLEMS.on()) ATCritters.registerAccessories();
             BuiltInRegistries.ITEM.stream().filter(BrassMageRobeItem.class::isInstance).map(BrassMageRobeItem.class::cast)
                     .forEach(BrassMageRobeItem::registerThreadSlot);
         });
@@ -143,11 +150,11 @@ public class ArsThaumaturgia {
             event.put(ATCritters.FAMILIAR_WISP.get(), FamiliarEntity.attributes().build());
             event.put(ATCritters.FAMILIAR_PECH.get(), FamiliarEntity.attributes().build());
         }
-        event.put(ATCritters.SOURCESTONE_BULWARK.get(), com.arsthaumaturgia.critter.SourcestoneBulwark.attributes().build());
+        if (ATFeatures.BULWARK.on()) event.put(ATCritters.SOURCESTONE_BULWARK.get(), com.arsthaumaturgia.critter.SourcestoneBulwark.attributes().build());
     }
 
     private void registerWorkbenchVisSources(RegisterWorkbenchVisSourcesEvent event) {
-        event.register(new WorkbenchVisBridge());
+        if (ATFeatures.MACHINES.on()) event.register(new WorkbenchVisBridge());
     }
 
     public static ResourceLocation id(String path) {

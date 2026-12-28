@@ -34,7 +34,9 @@ public final class ATCrossoverTables {
     static {
         rule("exploration", "thread_tiers", whole(1, 3));
 
-        rule("revolver_frames", "mana_reload_cost", number(0, 100000));
+        rule("revolver_frames", "source_reload_share", number(0, 1));
+        rule("revolver_frames", "source_per_aversio", number(0, 100000));
+        rule("revolver_frames", "source_reload_range", whole(0, 32));
         rule("revolver_frames", "overcharge_full_fraction", number(0, 1));
         rule("revolver_frames", "overcharge_mana_cost", number(0, 100000));
         rule("revolver_frames", "sigil_bonus", number(0, 100));
@@ -114,7 +116,8 @@ public final class ATCrossoverTables {
         put(map, "exploration", """
                         {"thread_tiers": 3}""");
         put(map, "revolver_frames", """
-                        {"mana_reload_cost": 60, "overcharge_full_fraction": 0.5, "overcharge_mana_cost": 40,
+                        {"source_reload_share": 0.5, "source_per_aversio": 200, "source_reload_range": 6,
+                         "overcharge_full_fraction": 0.5, "overcharge_mana_cost": 40,
                          "sigil_bonus": 0.5, "sigil_mark_ticks": 200, "glyph_every": 2, "glyph_ticks": 60,
                          "glyph_knockback": 1.2, "glyph_harm": 4.0,
                          "glyphs": ["ignite", "freeze", "snare", "knockback", "gravity", "harm"]}""");
@@ -128,7 +131,14 @@ public final class ATCrossoverTables {
                         {"triggers": {"thaumaturge:traveller_boots": "land",
                              "thaumaturgicexploration:meteor_boots": "smash_land",
                              "thaumaturgicexploration:comet_boots": "full_sprint",
-                             "ars_thaumaturgia:shadowmetal_spell_katana": "hit"},
+                             "ars_thaumaturgia:shadowmetal_spell_katana": "hit",
+                             "ars_thaumaturgia:wildroot_bow": "fourth_arrow", "ars_thaumaturgia:prism_flail": "hit",
+                             "ars_thaumaturgia:threadbinder": "crack", "ars_thaumaturgia:weavers_shuttle": "hit",
+                             "ars_thaumaturgia:golem_lance": "hit", "ars_thaumaturgia:source_maul": "slam",
+                             "ars_thaumaturgia:fourfold_glaive": "fourth_swing", "ars_thaumaturgia:spellguard_blade": "circle", "ars_thaumaturgia:hierophants_quill": "line",
+                             "ars_thaumaturgia:manuscript_fan": "fan_close", "ars_thaumaturgia:inkwell_blade": "exit_pool",
+                             "ars_thaumaturgia:spell_whip": "crack", "ars_thaumaturgia:oathbound_spear": "hit",
+                             "ars_thaumaturgia:chakram_a": "throw", "ars_thaumaturgia:lance_b": "thorns"},
                          "land_min_fall": 4.0, "ahead_reach": 4.0, "mana_per_vis": 25.0, "cooldown": 20}""");
         put(map, "tainted", """
                         {"katana_flux": 0.5}""");

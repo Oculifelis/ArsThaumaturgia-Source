@@ -1,4 +1,10 @@
 {
+  "neoforge:conditions": [
+    {
+      "type": "ars_thaumaturgia:feature",
+      "feature": "golem_seals"
+    }
+  ],
   "category": "ars_thaumaturgia:ars_thaumaturgia",
   "name": "research.ars_thaumaturgia.source_golem_seals.title",
   "parents": [

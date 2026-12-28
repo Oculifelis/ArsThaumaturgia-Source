@@ -22,8 +22,12 @@ public final class SourceFocusCasts extends SavedData {
     private final Map<UUID, CapturedFocus> casts = new HashMap<>();
 
     private final Map<UUID, ReturnPool> returns = new HashMap<>();
+    /** Casts that gave Mana back, and when each may be forgotten. */
+    private final Map<UUID, Long> refunds = new HashMap<>();
 
-    private record CapturedFocus(ItemStack focus, long expires, int hits, boolean delivered, int paid, int seconds) {}
+    /** {@code tap} holds what the cast already drew and used up, as {@code CastTap} writes it. */
+    private record CapturedFocus(ItemStack focus, long expires, int hits, boolean delivered, int paid, int seconds, boolean echo,
+            CompoundTag tap) {}
 
     private record ReturnPool(int source, long expires) {}
 
@@ -35,7 +39,7 @@ public final class SourceFocusCasts extends SavedData {
         long now = storageLevel.getGameTime();
         data.casts.values().removeIf(cast -> cast.expires() <= now);
         data.casts.put(castId, new CapturedFocus(focus.copy(), now + CAPTURE_LIFETIME, design.hits(), design.delivered() == design.bridges(),
-                design.hits(), design.seconds()));
+                design.hits(), design.seconds(), GlyphEchoBehavior.has(spell), new CompoundTag()));
         data.setDirty();
     }
 
@@ -54,7 +58,7 @@ public final class SourceFocusCasts extends SavedData {
             if (cast.hits() - 1 < cast.paid() * left) return false;
         }
         data.casts.put(castId, new CapturedFocus(cast.focus(), cast.expires(), cast.hits() - 1, cast.delivered(),
-                cast.paid(), cast.seconds()));
+                cast.paid(), cast.seconds(), cast.echo(), cast.tap()));
         data.setDirty();
         return true;
     }
@@ -63,6 +67,26 @@ public final class SourceFocusCasts extends SavedData {
     public static boolean delivered(ServerLevel level, UUID castId) {
         CapturedFocus cast = level.getServer().overworld().getDataStorage().computeIfAbsent(FACTORY, ID).casts.get(castId);
         return cast != null && cast.delivered();
+    }
+
+    /** True when this cast paid for Glyph Echo. */
+    public static boolean echoes(ServerLevel level, UUID castId) {
+        CapturedFocus cast = level.getServer().overworld().getDataStorage().computeIfAbsent(FACTORY, ID).casts.get(castId);
+        return cast != null && cast.echo();
+    }
+
+    /** What {@link #keepTap} last kept for this cast. */
+    public static CompoundTag tapOf(ServerLevel level, UUID castId) {
+        CapturedFocus cast = level.getServer().overworld().getDataStorage().computeIfAbsent(FACTORY, ID).casts.get(castId);
+        return cast == null ? new CompoundTag() : cast.tap().copy();
+    }
+
+    /** Saves what the cast drew and used up, so that a delivery still in flight at a restart does not pay or take it again. */
+    public static void keepTap(ServerLevel level, UUID castId, CompoundTag tap) {
+        var data = level.getServer().overworld().getDataStorage().computeIfAbsent(FACTORY, ID);
+        data.casts.computeIfPresent(castId, (id, cast) -> new CapturedFocus(cast.focus(), cast.expires(), cast.hits(), cast.delivered(),
+                cast.paid(), cast.seconds(), cast.echo(), tap));
+        data.setDirty();
     }
 
     public static ItemStack focusOf(ServerLevel level, UUID castId) {
@@ -99,6 +123,16 @@ public final class SourceFocusCasts extends SavedData {
         data.setDirty();
     }
 
+    /** True the first time a cast asks. It is remembered until the cast has not asked for the whole lifetime. */
+    public static boolean firstRefund(ServerLevel level, UUID castId) {
+        ServerLevel storageLevel = level.getServer().overworld();
+        var data = storageLevel.getDataStorage().computeIfAbsent(FACTORY, ID);
+        long now = storageLevel.getGameTime();
+        data.refunds.values().removeIf(expires -> expires <= now);
+        data.setDirty();
+        return data.refunds.put(castId, now + CAPTURE_LIFETIME) == null;
+    }
+
     private static SourceFocusCasts load(CompoundTag tag, HolderLookup.Provider registries) {
         var data = new SourceFocusCasts();
         for (Tag entry : tag.getList("casts", Tag.TAG_COMPOUND)) {
@@ -107,11 +141,15 @@ public final class SourceFocusCasts extends SavedData {
             ItemStack focus = ItemStack.parseOptional(registries, cast.getCompound("focus"));
             if (!focus.isEmpty()) data.casts.put(cast.getUUID("id"), new CapturedFocus(focus, cast.getLong("expires"),
                     cast.contains("hits") ? cast.getInt("hits") : 1, cast.getBoolean("delivered"),
-                    cast.getInt("paid"), cast.getInt("seconds")));
+                    cast.getInt("paid"), cast.getInt("seconds"), cast.getBoolean("echo"), cast.getCompound("tap")));
         }
         for (Tag entry : tag.getList("blooms", Tag.TAG_COMPOUND)) {
             CompoundTag pool = (CompoundTag) entry;
             if (pool.hasUUID("id")) data.returns.put(pool.getUUID("id"), new ReturnPool(pool.getInt("source"), pool.getLong("expires")));
+        }
+        for (Tag entry : tag.getList("refunds", Tag.TAG_COMPOUND)) {
+            CompoundTag refund = (CompoundTag) entry;
+            if (refund.hasUUID("id")) data.refunds.put(refund.getUUID("id"), refund.getLong("expires"));
         }
         return data;
     }
@@ -128,6 +166,8 @@ public final class SourceFocusCasts extends SavedData {
             entry.putBoolean("delivered", cast.delivered());
             entry.putInt("paid", cast.paid());
             entry.putInt("seconds", cast.seconds());
+            entry.putBoolean("echo", cast.echo());
+            entry.put("tap", cast.tap().copy());
             entries.add(entry);
         });
         tag.put("casts", entries);
@@ -140,6 +180,14 @@ public final class SourceFocusCasts extends SavedData {
             pools.add(entry);
         });
         tag.put("blooms", pools);
+        var given = new ListTag();
+        refunds.forEach((id, expires) -> {
+            var entry = new CompoundTag();
+            entry.putUUID("id", id);
+            entry.putLong("expires", expires);
+            given.add(entry);
+        });
+        tag.put("refunds", given);
         return tag;
     }
 }

@@ -285,6 +285,238 @@
           "amount": 4
         }
       ]
+    },
+    "ars_thaumaturgia:archwood_serpent": {
+      "neoforge:conditions": [
+        {
+          "type": "ars_thaumaturgia:feature",
+          "feature": "bosses"
+        }
+      ],
+      "neoforge:value": [
+        {
+          "aspect": "thaumaturge:bestia",
+          "amount": 32
+        },
+        {
+          "aspect": "thaumaturge:herba",
+          "amount": 28
+        },
+        {
+          "aspect": "thaumaturge:praecantatio",
+          "amount": 24
+        },
+        {
+          "aspect": "thaumaturge:terra",
+          "amount": 16
+        }
+      ]
+    },
+    "ars_thaumaturgia:auric_loom_warden": {
+      "neoforge:conditions": [
+        {
+          "type": "ars_thaumaturgia:feature",
+          "feature": "bosses"
+        }
+      ],
+      "neoforge:value": [
+        {
+          "aspect": "thaumaturge:fabrico",
+          "amount": 32
+        },
+        {
+          "aspect": "thaumaturge:vinculum",
+          "amount": 24
+        },
+        {
+          "aspect": "thaumaturge:praecantatio",
+          "amount": 28
+        },
+        {
+          "aspect": "thaumaturge:potentia",
+          "amount": 16
+        }
+      ]
+    },
+    "ars_thaumaturgia:runebound_golem": {
+      "neoforge:conditions": [
+        {
+          "type": "ars_thaumaturgia:feature",
+          "feature": "bosses"
+        }
+      ],
+      "neoforge:value": [
+        {
+          "aspect": "thaumaturge:machina",
+          "amount": 32
+        },
+        {
+          "aspect": "thaumaturge:terra",
+          "amount": 28
+        },
+        {
+          "aspect": "thaumaturge:praecantatio",
+          "amount": 28
+        },
+        {
+          "aspect": "thaumaturge:potentia",
+          "amount": 20
+        }
+      ]
+    },
+    "ars_thaumaturgia:unwritten_hierophant": {
+      "neoforge:conditions": [
+        {
+          "type": "ars_thaumaturgia:feature",
+          "feature": "bosses"
+        }
+      ],
+      "neoforge:value": [
+        {
+          "aspect": "thaumaturge:cognitio",
+          "amount": 36
+        },
+        {
+          "aspect": "thaumaturge:tenebrae",
+          "amount": 28
+        },
+        {
+          "aspect": "thaumaturge:praecantatio",
+          "amount": 36
+        },
+        {
+          "aspect": "thaumaturge:aqua",
+          "amount": 20
+        }
+      ]
+    },
+    "ars_thaumaturgia:familiar_archwood_stag": {
+      "neoforge:conditions": [
+        {
+          "type": "ars_thaumaturgia:feature",
+          "feature": "bosses"
+        },
+        {
+          "type": "ars_thaumaturgia:feature",
+          "feature": "summons"
+        }
+      ],
+      "neoforge:value": [
+        {
+          "aspect": "thaumaturge:bestia",
+          "amount": 24
+        },
+        {
+          "aspect": "thaumaturge:motus",
+          "amount": 16
+        },
+        {
+          "aspect": "thaumaturge:vitreus",
+          "amount": 12
+        },
+        {
+          "aspect": "thaumaturge:praecantatio",
+          "amount": 12
+        }
+      ]
+    },
+    "ars_thaumaturgia:summoned_archwood_tortoise": {
+      "neoforge:conditions": [
+        {
+          "type": "ars_thaumaturgia:feature",
+          "feature": "bosses"
+        },
+        {
+          "type": "ars_thaumaturgia:feature",
+          "feature": "summons"
+        },
+        {
+          "type": "ars_thaumaturgia:feature",
+          "feature": "glyphs"
+        }
+      ],
+      "neoforge:value": [
+        {
+          "aspect": "thaumaturge:bestia",
+          "amount": 20
+        },
+        {
+          "aspect": "thaumaturge:terra",
+          "amount": 20
+        },
+        {
+          "aspect": "thaumaturge:praemunio",
+          "amount": 24
+        },
+        {
+          "aspect": "thaumaturge:herba",
+          "amount": 12
+        }
+      ]
+    },
+    "ars_thaumaturgia:summoned_scholar": {
+      "neoforge:conditions": [
+        {
+          "type": "ars_thaumaturgia:feature",
+          "feature": "bosses"
+        },
+        {
+          "type": "ars_thaumaturgia:feature",
+          "feature": "summons"
+        },
+        {
+          "type": "ars_thaumaturgia:feature",
+          "feature": "glyphs"
+        }
+      ],
+      "neoforge:value": [
+        {
+          "aspect": "thaumaturge:cognitio",
+          "amount": 24
+        },
+        {
+          "aspect": "thaumaturge:praecantatio",
+          "amount": 20
+        },
+        {
+          "aspect": "thaumaturge:volatus",
+          "amount": 8
+        },
+        {
+          "aspect": "thaumaturge:humanus",
+          "amount": 8
+        }
+      ]
+    },
+    "ars_thaumaturgia:familiar_manuscript_moth": {
+      "neoforge:conditions": [
+        {
+          "type": "ars_thaumaturgia:feature",
+          "feature": "bosses"
+        },
+        {
+          "type": "ars_thaumaturgia:feature",
+          "feature": "summons"
+        }
+      ],
+      "neoforge:value": [
+        {
+          "aspect": "thaumaturge:volatus",
+          "amount": 24
+        },
+        {
+          "aspect": "thaumaturge:cognitio",
+          "amount": 16
+        },
+        {
+          "aspect": "thaumaturge:bestia",
+          "amount": 12
+        },
+        {
+          "aspect": "thaumaturge:praecantatio",
+          "amount": 16
+        }
+      ]
     }
   }
 }

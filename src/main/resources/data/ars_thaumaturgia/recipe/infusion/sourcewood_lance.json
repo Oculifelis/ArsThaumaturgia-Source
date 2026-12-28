@@ -17,10 +17,10 @@
       "item": "ars_nouveau:source_gem"
     },
     {
-      "item": "thaumaturge:ingot_thaumium"
+      "tag": "c:plates/thaumium"
     },
     {
-      "item": "thaumaturge:ingot_brass"
+      "tag": "c:plates/brass"
     },
     {
       "item": "ars_nouveau:air_essence"

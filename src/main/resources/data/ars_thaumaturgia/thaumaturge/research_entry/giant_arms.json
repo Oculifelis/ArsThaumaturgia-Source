@@ -1,0 +1,68 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "ars_thaumaturgia:feature",
+      "feature": "bosses"
+    },
+    {
+      "type": "ars_thaumaturgia:feature",
+      "feature": "weapons"
+    }
+  ],
+  "category": "ars_thaumaturgia:ars_thaumaturgia",
+  "name": "research.ars_thaumaturgia.giant_arms.title",
+  "parents": [
+    "ars_thaumaturgia:unwritten_hierophant",
+    "thaumaturge:elemental_tools"
+  ],
+  "column": 6,
+  "row": 12,
+  "icons": [
+    "ars_thaumaturgia:hierophants_quill",
+    "ars_thaumaturgia:manuscript_fan",
+    "ars_thaumaturgia:inkwell_blade"
+  ],
+  "stages": [
+    {
+      "text": "research.ars_thaumaturgia.giant_arms.stage_0",
+      "required_knowledge": [
+        {
+          "type": "theory",
+          "category": "thaumaturge:infusion",
+          "amount": 1
+        },
+        {
+          "type": "theory",
+          "category": "thaumaturge:eldritch",
+          "amount": 1
+        }
+      ],
+      "required_research": [
+        "ars_thaumaturgia:milestone_unwritten_hierophant"
+      ]
+    },
+    {
+      "text": "research.ars_thaumaturgia.giant_arms.stage_1",
+      "recipes": [
+        "ars_thaumaturgia:infusion/hierophants_quill",
+        "ars_thaumaturgia:infusion/manuscript_fan",
+        "ars_thaumaturgia:infusion/inkwell_blade"
+      ]
+    }
+  ],
+  "note_aspects": [
+    {
+      "aspect": "thaumaturge:cognitio",
+      "amount": 4
+    },
+    {
+      "aspect": "thaumaturge:tenebrae",
+      "amount": 3
+    },
+    {
+      "aspect": "thaumaturge:praecantatio",
+      "amount": 3
+    }
+  ],
+  "complexity": 3
+}

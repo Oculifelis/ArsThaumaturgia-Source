@@ -1,0 +1,22 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "ars_thaumaturgia:feature",
+      "feature": "bosses"
+    }
+  ],
+  "category": "ars_thaumaturgia:milestones",
+  "name": "research.ars_thaumaturgia.milestone_unwritten_hierophant.title",
+  "parents": [],
+  "column": 6,
+  "row": 6,
+  "icons": [
+    "ars_thaumaturgia:blank_page"
+  ],
+  "stages": [
+    {
+      "text": "research.ars_thaumaturgia.milestone_unwritten_hierophant.stage_0"
+    }
+  ],
+  "complexity": 1
+}

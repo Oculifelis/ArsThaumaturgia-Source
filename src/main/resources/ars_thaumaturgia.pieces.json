@@ -1,0 +1,741 @@
+{
+  "config": [
+    {
+      "key": "stag.aer",
+      "type": "bool",
+      "default": true,
+      "comment": "The Archwood Stag's Aer antler lets it jump once more in the air."
+    },
+    {
+      "key": "stag.aqua",
+      "type": "bool",
+      "default": true,
+      "comment": "The Archwood Stag's Aqua antler lets it run on water."
+    },
+    {
+      "key": "stag.terra",
+      "type": "bool",
+      "default": true,
+      "comment": "The Archwood Stag's Terra antler lets it climb full blocks without a jump."
+    },
+    {
+      "key": "stag.ignis",
+      "type": "bool",
+      "default": true,
+      "comment": "The Archwood Stag's Ignis antler burns monsters it charges into."
+    },
+    {
+      "key": "stag.speed",
+      "type": "double",
+      "default": 0.36,
+      "min": 0.05,
+      "max": 1.0,
+      "comment": "How fast the Archwood Stag runs with a rider. The fastest horse has 0.3375."
+    },
+    {
+      "key": "stag.leap",
+      "type": "double",
+      "default": 1.0,
+      "min": 0.2,
+      "max": 2.0,
+      "comment": "How strong the Archwood Stag's fully charged leap is. The best horse has 1.0."
+    },
+    {
+      "key": "stag.air_leap",
+      "type": "double",
+      "default": 0.7,
+      "min": 0.2,
+      "max": 2.0,
+      "comment": "How strong the Archwood Stag's second jump in the air is."
+    },
+    {
+      "key": "stag.safe_fall",
+      "type": "int",
+      "default": 10,
+      "min": 0,
+      "max": 256,
+      "comment": "How many blocks the Archwood Stag can fall before its rider starts to count the fall."
+    },
+    {
+      "key": "stag.climb",
+      "type": "double",
+      "default": 1.0,
+      "min": 0.6,
+      "max": 3.0,
+      "comment": "How many blocks high the Archwood Stag can climb without a jump."
+    },
+    {
+      "key": "stag.charge_speed",
+      "type": "double",
+      "default": 10.0,
+      "min": 1.0,
+      "max": 40.0,
+      "comment": "How many blocks a second the Archwood Stag has to run before its charge burns."
+    },
+    {
+      "key": "stag.burn_damage",
+      "type": "double",
+      "default": 5.0,
+      "min": 0.0,
+      "max": 100.0,
+      "comment": "How much damage the Archwood Stag's charge deals."
+    },
+    {
+      "key": "stag.burn_seconds",
+      "type": "int",
+      "default": 6,
+      "min": 0,
+      "max": 60,
+      "comment": "How many seconds the Archwood Stag's charge sets a monster on fire."
+    },
+    {
+      "key": "moth.mana_reserve",
+      "type": "double",
+      "default": 0.15,
+      "min": 0.0,
+      "max": 1.0,
+      "comment": "Share of the owner's maximum Mana held back while the Manuscript Moth is out."
+    },
+    {
+      "key": "moth.source_capacity",
+      "type": "int",
+      "default": 10000,
+      "min": 1,
+      "max": 1000000,
+      "comment": "Source the Manuscript Moth can hold. A Source Jar holds 10000."
+    },
+    {
+      "key": "moth.source_per_second",
+      "type": "int",
+      "default": 17,
+      "min": 0,
+      "max": 100000,
+      "comment": "Source burned for each second in the air with a rider. 17 lasts about ten minutes on a full moth."
+    },
+    {
+      "key": "moth.fill_per_second",
+      "type": "int",
+      "default": 1000,
+      "min": 1,
+      "max": 1000000,
+      "comment": "Source the Manuscript Moth takes each second from Source Jars near it while it is not flying with a rider."
+    },
+    {
+      "key": "moth.fill_range",
+      "type": "int",
+      "default": 3,
+      "min": 0,
+      "max": 16,
+      "comment": "How many blocks away a Source Jar can fill the Manuscript Moth. 0 turns filling off."
+    },
+    {
+      "key": "moth.speed",
+      "type": "double",
+      "default": 16.0,
+      "min": 0.1,
+      "max": 60.0,
+      "comment": "Flying speed in blocks per second."
+    },
+    {
+      "key": "moth.acceleration",
+      "type": "double",
+      "default": 0.12,
+      "min": 0.01,
+      "max": 1.0,
+      "comment": "How fast the Manuscript Moth reaches the speed and direction its rider wants. 1 is at once, low values drift."
+    },
+    {
+      "key": "moth.climb_speed",
+      "type": "double",
+      "default": 8.0,
+      "min": 0.1,
+      "max": 60.0,
+      "comment": "Fastest climb in blocks per second."
+    },
+    {
+      "key": "moth.minimum_speed",
+      "type": "double",
+      "default": 0.0,
+      "min": 0.0,
+      "max": 60.0,
+      "comment": "Slowest flying speed in blocks per second. 0 lets it hover and fly backwards. Above 0 it always moves forward in the air."
+    },
+    {
+      "key": "moth.ground_speed",
+      "type": "double",
+      "default": 3.0,
+      "min": 0.0,
+      "max": 20.0,
+      "comment": "Walking speed in blocks per second."
+    },
+    {
+      "key": "moth.glide_speed",
+      "type": "double",
+      "default": 7.0,
+      "min": 0.0,
+      "max": 60.0,
+      "comment": "Forward speed in blocks per second with no Source left."
+    },
+    {
+      "key": "moth.sink_speed",
+      "type": "double",
+      "default": 2.0,
+      "min": 0.1,
+      "max": 20.0,
+      "comment": "Blocks per second the Manuscript Moth sinks with no Source left."
+    },
+    {
+      "key": "moth.beat_ticks",
+      "type": "int",
+      "default": 0,
+      "min": 0,
+      "max": 200,
+      "comment": "Ticks in one wingbeat. 0 turns the rise and dip off."
+    },
+    {
+      "key": "moth.beat_lift",
+      "type": "double",
+      "default": 0.0,
+      "min": 0.0,
+      "max": 20.0,
+      "comment": "How strongly each wingbeat lifts and drops the Manuscript Moth, in blocks per second."
+    },
+    {
+      "key": "moth.seat_height",
+      "type": "double",
+      "default": 0.8,
+      "min": 0.0,
+      "max": 2.0,
+      "comment": "Where the rider sits, as a share of the Manuscript Moth's height."
+    },
+    {
+      "key": "tortoise.taunt_radius",
+      "type": "double",
+      "default": 16.0,
+      "min": 0.0,
+      "max": 64.0,
+      "comment": "Monsters within this many blocks of a summoned Archwood Tortoise attack it first. 0 turns this off."
+    },
+    {
+      "key": "tortoise.shell_radius",
+      "type": "double",
+      "default": 6.0,
+      "min": 0.0,
+      "max": 32.0,
+      "comment": "Players and allies within this many blocks of a summoned Archwood Tortoise take less damage."
+    },
+    {
+      "key": "tortoise.shell_cut",
+      "type": "double",
+      "default": 0.3,
+      "min": 0.0,
+      "max": 1.0,
+      "comment": "The share of damage the shell of an Archwood Tortoise takes away. 0.3 is 30 percent."
+    },
+    {
+      "key": "tortoise.canopy_radius",
+      "type": "double",
+      "default": 3.0,
+      "min": 0.0,
+      "max": 32.0,
+      "comment": "The canopy of an Archwood Tortoise heals players and allies within this many blocks."
+    },
+    {
+      "key": "tortoise.canopy_heal",
+      "type": "double",
+      "default": 1.0,
+      "min": 0.0,
+      "max": 100.0,
+      "comment": "Health the canopy of an Archwood Tortoise gives back every two seconds. 2 is one heart."
+    },
+    {
+      "key": "tortoise.stomp_strength",
+      "type": "double",
+      "default": 1.0,
+      "min": 0.0,
+      "max": 100.0,
+      "comment": "Multiplies the damage of an Archwood Tortoise's stomp."
+    },
+    {
+      "key": "scholar.strength",
+      "type": "double",
+      "default": 0.4,
+      "min": 0.0,
+      "max": 1.0,
+      "comment": "How strong the copy a Page Scholar makes of a spell is. 0.4 is 40 percent."
+    },
+    {
+      "key": "scholar.range",
+      "type": "double",
+      "default": 32.0,
+      "min": 1.0,
+      "max": 128.0,
+      "comment": "A Page Scholar repeats the spells of its caster while within this many blocks of them."
+    },
+    {
+      "key": "scholar.delay",
+      "type": "int",
+      "default": 12,
+      "min": 11,
+      "max": 200,
+      "comment": "Ticks between a spell and its copy. A creature just hit can't be hurt again for the first 10."
+    },
+    {
+      "key": "loom.thread_health",
+      "type": "double",
+      "default": 8.0,
+      "min": 0.5,
+      "max": 1000.0,
+      "comment": "How much damage cuts one glowing thread of the Auric Loom-Warden."
+    },
+    {
+      "key": "loom.cut_share",
+      "type": "double",
+      "default": 0.06,
+      "min": 0.001,
+      "max": 1.0,
+      "comment": "The share of its full health the Auric Loom-Warden loses with each cut thread."
+    },
+    {
+      "key": "loom.body_damage",
+      "type": "double",
+      "default": 0.1,
+      "min": 0.0,
+      "max": 1.0,
+      "comment": "The share of a hit that gets through when it lands on the Auric Loom-Warden and not on a thread."
+    },
+    {
+      "key": "loom.weave_ticks",
+      "type": "int",
+      "default": 20,
+      "min": 1,
+      "max": 1200,
+      "comment": "Ticks the Auric Loom-Warden takes to weave back each thread once all six are cut."
+    },
+    {
+      "key": "loom.attack_gap",
+      "type": "int",
+      "default": 40,
+      "min": 1,
+      "max": 1200,
+      "comment": "Ticks between two attacks of the Auric Loom-Warden."
+    },
+    {
+      "key": "loom.stamp_damage",
+      "type": "double",
+      "default": 10.0,
+      "min": 0.0,
+      "max": 1000.0,
+      "comment": "Damage of the Auric Loom-Warden stamping its feet."
+    },
+    {
+      "key": "loom.beam_damage",
+      "type": "double",
+      "default": 6.0,
+      "min": 0.0,
+      "max": 1000.0,
+      "comment": "Damage of the Auric Loom-Warden's beam, twice a second."
+    },
+    {
+      "key": "loom.tie_ticks",
+      "type": "int",
+      "default": 60,
+      "min": 1,
+      "max": 1200,
+      "comment": "Ticks a player stays tied by a thread from the Auric Loom-Warden."
+    },
+    {
+      "key": "unwritten_hierophant.repeat_source",
+      "type": "int",
+      "default": 5000,
+      "min": 0,
+      "max": 1000000,
+      "comment": "Source taken from jars near the brazier each time a player who has beaten the Unwritten Hierophant calls it again. 0 makes every call free."
+    },
+    {
+      "key": "unwritten_hierophant.source_range",
+      "type": "int",
+      "default": 8,
+      "min": 1,
+      "max": 16,
+      "comment": "How many blocks around the brazier the call looks for Source Jars."
+    },
+    {
+      "key": "prism_flail.beam_speed",
+      "type": "double",
+      "default": 0.9,
+      "min": 0.0,
+      "max": 5.0,
+      "comment": "How fast the Prism Flail's head has to be to split a hit into beams, as a share of its full speed."
+    },
+    {
+      "key": "prism_flail.beam_cooldown",
+      "type": "int",
+      "default": 10,
+      "min": 0,
+      "max": 72000,
+      "comment": "Ticks between two splits of the Prism Flail."
+    },
+    {
+      "key": "prism_flail.beams",
+      "type": "int",
+      "default": 3,
+      "min": 0,
+      "max": 16,
+      "comment": "Beams a hit with the Prism Flail splits into."
+    },
+    {
+      "key": "prism_flail.beam_range",
+      "type": "double",
+      "default": 8.0,
+      "min": 0.5,
+      "max": 64.0,
+      "comment": "How far the Prism Flail's beams reach, in blocks."
+    },
+    {
+      "key": "prism_flail.beam_damage",
+      "type": "double",
+      "default": 0.4,
+      "min": 0.0,
+      "max": 100.0,
+      "comment": "Damage of each Prism Flail beam, as a share of the hit it came from."
+    },
+    {
+      "key": "prism_flail.beam_spread",
+      "type": "double",
+      "default": 25.0,
+      "min": 0.0,
+      "max": 180.0,
+      "comment": "Degrees between two beams of the Prism Flail."
+    },
+    {
+      "key": "threadbinder.tie_ticks",
+      "type": "int",
+      "default": 160,
+      "min": 0,
+      "max": 72000,
+      "comment": "Ticks a thread from the Threadbinder holds. 0 turns the threads off."
+    },
+    {
+      "key": "threadbinder.tie_range",
+      "type": "double",
+      "default": 12.0,
+      "min": 1.0,
+      "max": 64.0,
+      "comment": "How far a tied target can be from the one holding the Threadbinder, in blocks, before its thread breaks."
+    },
+    {
+      "key": "threadbinder.max_ties",
+      "type": "int",
+      "default": 4,
+      "min": 2,
+      "max": 16,
+      "comment": "Targets one player can have tied with the Threadbinder at once."
+    },
+    {
+      "key": "threadbinder.share",
+      "type": "double",
+      "default": 0.5,
+      "min": 0.0,
+      "max": 10.0,
+      "comment": "Damage the other tied targets take when one is hurt, as a share of that damage."
+    },
+    {
+      "key": "shuttle.recall_speed",
+      "type": "double",
+      "default": 2.4,
+      "min": 0.2,
+      "max": 10.0,
+      "comment": "Top speed of a Weaver's Shuttle on its way back to the thrower, in blocks per tick."
+    },
+    {
+      "key": "shuttle.recall_damage",
+      "type": "double",
+      "default": 1.0,
+      "min": 0.0,
+      "max": 100.0,
+      "comment": "Damage of a Weaver's Shuttle on its way back, as a share of its damage when thrown."
+    },
+    {
+      "key": "spell_writing.source",
+      "type": "int",
+      "default": 1000,
+      "min": 0,
+      "max": 100000,
+      "comment": "Source taken from nearby jars each time a spell is written on a boss weapon at a Scribe's Table. 0 makes it free. The item tag ars_thaumaturgia:spell_writing_costs_source lists the weapons."
+    },
+    {
+      "key": "spell_writing.source_range",
+      "type": "int",
+      "default": 6,
+      "min": 1,
+      "max": 16,
+      "comment": "How far from the Scribe's Table jars can be to pay for writing a spell, in blocks."
+    },
+    {
+      "key": "source_maul.capacity",
+      "type": "int",
+      "default": 100,
+      "min": 1,
+      "max": 100000,
+      "comment": "Source the jar in the Source Maul holds. A slam needs all of it."
+    },
+    {
+      "key": "source_maul.per_hit",
+      "type": "int",
+      "default": 25,
+      "min": 0,
+      "max": 100000,
+      "comment": "Source each hit with the Source Maul puts in its jar."
+    },
+    {
+      "key": "source_maul.slam_damage",
+      "type": "double",
+      "default": 6.0,
+      "min": 0.0,
+      "max": 1000.0,
+      "comment": "Damage of the Source Maul's shockwave."
+    },
+    {
+      "key": "source_maul.slam_radius",
+      "type": "double",
+      "default": 4.0,
+      "min": 0.5,
+      "max": 16.0,
+      "comment": "How far the Source Maul's shockwave reaches, in blocks."
+    },
+    {
+      "key": "fourfold_glaive.fade_ticks",
+      "type": "int",
+      "default": 100,
+      "min": 1,
+      "max": 72000,
+      "comment": "Ticks without a swing before the Fourfold Glaive's circle fades."
+    },
+    {
+      "key": "fourfold_glaive.element_damage",
+      "type": "double",
+      "default": 2.0,
+      "min": 0.0,
+      "max": 1000.0,
+      "comment": "Damage each of the four elements adds when the circle closes."
+    },
+    {
+      "key": "fourfold_glaive.range",
+      "type": "double",
+      "default": 8.0,
+      "min": 1.0,
+      "max": 64.0,
+      "comment": "How far a closed circle reaches when the last swing hit nothing, in blocks."
+    },
+    {
+      "key": "hierophants_quill.line_ticks",
+      "type": "int",
+      "default": 80,
+      "min": 1,
+      "max": 72000,
+      "comment": "Ticks a line of ink from the Hierophant's Quill stays in the air."
+    },
+    {
+      "key": "hierophants_quill.line_length",
+      "type": "double",
+      "default": 4.0,
+      "min": 0.5,
+      "max": 16.0,
+      "comment": "Length of a line of ink, in blocks."
+    },
+    {
+      "key": "hierophants_quill.lines",
+      "type": "int",
+      "default": 3,
+      "min": 1,
+      "max": 16,
+      "comment": "Lines of ink one player can have at once. A new one replaces the oldest."
+    },
+    {
+      "key": "hierophants_quill.touch_damage",
+      "type": "double",
+      "default": 3.0,
+      "min": 0.0,
+      "max": 1000.0,
+      "comment": "Damage a line of ink does to each creature that touches it, once per line."
+    },
+    {
+      "key": "manuscript_fan.pages",
+      "type": "int",
+      "default": 7,
+      "min": 1,
+      "max": 64,
+      "comment": "Pages in the Manuscript Fan."
+    },
+    {
+      "key": "manuscript_fan.page_ticks",
+      "type": "int",
+      "default": 300,
+      "min": 1,
+      "max": 72000,
+      "comment": "Ticks a page stays on its target before it flies back by itself."
+    },
+    {
+      "key": "manuscript_fan.pull_damage",
+      "type": "double",
+      "default": 3.0,
+      "min": 0.0,
+      "max": 1000.0,
+      "comment": "Damage each stuck page does when the fan closes."
+    },
+    {
+      "key": "manuscript_fan.pull_range",
+      "type": "double",
+      "default": 24.0,
+      "min": 1.0,
+      "max": 64.0,
+      "comment": "How far away the closing fan still pulls pages back, in blocks."
+    },
+    {
+      "key": "inkwell_blade.pool_ticks",
+      "type": "int",
+      "default": 200,
+      "min": 1,
+      "max": 72000,
+      "comment": "Ticks a pool of ink from the Inkwell Blade stays on the ground."
+    },
+    {
+      "key": "inkwell_blade.pools",
+      "type": "int",
+      "default": 4,
+      "min": 2,
+      "max": 16,
+      "comment": "Pools of ink one player can have at once. A new one replaces the oldest."
+    },
+    {
+      "key": "inkwell_blade.pool_radius",
+      "type": "double",
+      "default": 1.25,
+      "min": 0.25,
+      "max": 8.0,
+      "comment": "Radius of a pool of ink, in blocks."
+    },
+    {
+      "key": "inkwell_blade.travel_range",
+      "type": "double",
+      "default": 24.0,
+      "min": 1.0,
+      "max": 64.0,
+      "comment": "How far apart two pools can be to travel between them, in blocks."
+    },
+    {
+      "key": "spellguard_blade.open_ticks",
+      "type": "int",
+      "default": 5,
+      "min": 0,
+      "max": 200,
+      "comment": "Ticks of holding use before the Spellguard Blade's circle opens."
+    },
+    {
+      "key": "spellguard_blade.ready_ticks",
+      "type": "int",
+      "default": 100,
+      "min": 1,
+      "max": 72000,
+      "comment": "Ticks after the circle closes in which the next swing of the Spellguard Blade casts its spell."
+    },
+    {
+      "key": "spellguard_blade.range",
+      "type": "double",
+      "default": 16.0,
+      "min": 1.0,
+      "max": 64.0,
+      "comment": "How many blocks ahead a swing of the Spellguard Blade that hits nothing casts its spell."
+    },
+    {
+      "key": "boss_lances.beam_damage",
+      "type": "double",
+      "default": 12.0,
+      "min": 0.0,
+      "max": 1000.0,
+      "comment": "Damage the Golem Lance's beam does to each creature it passes through."
+    },
+    {
+      "key": "boss_lances.beam_range",
+      "type": "double",
+      "default": 24.0,
+      "min": 1.0,
+      "max": 64.0,
+      "comment": "How many blocks the Golem Lance's beam reaches."
+    },
+    {
+      "key": "boss_lances.beam_cooldown",
+      "type": "int",
+      "default": 40,
+      "min": 0,
+      "max": 1200,
+      "comment": "Ticks before the Golem Lance can fire another beam."
+    },
+    {
+      "key": "boss_lances.thorn_damage",
+      "type": "double",
+      "default": 9.0,
+      "min": 0.0,
+      "max": 1000.0,
+      "comment": "Damage a line of thorns does to each creature it reaches."
+    },
+    {
+      "key": "boss_lances.thorn_count",
+      "type": "int",
+      "default": 8,
+      "min": 1,
+      "max": 32,
+      "comment": "How many thorns one stab into the ground raises, one block apart."
+    },
+    {
+      "key": "boss_lances.thorn_cooldown",
+      "type": "int",
+      "default": 40,
+      "min": 0,
+      "max": 1200,
+      "comment": "Ticks before the lance can raise another line of thorns."
+    },
+    {
+      "key": "boss_lances.trail_damage",
+      "type": "double",
+      "default": 2.0,
+      "min": 0.0,
+      "max": 1000.0,
+      "comment": "Damage the chakram's trail does each half second to a creature standing in it."
+    },
+    {
+      "key": "boss_lances.trail_ticks",
+      "type": "int",
+      "default": 60,
+      "min": 1,
+      "max": 1200,
+      "comment": "Ticks the chakram's trail stays in the air."
+    },
+    {
+      "key": "wildroot_bow.extra_damage",
+      "type": "double",
+      "default": 3.0,
+      "min": 0.0,
+      "max": 100.0,
+      "comment": "Extra damage of an arrow that carries an element."
+    },
+    {
+      "key": "wildroot_bow.effect_ticks",
+      "type": "int",
+      "default": 80,
+      "min": 0,
+      "max": 1200,
+      "comment": "How long the fire, water and earth arrows burn, slow or weaken a target, in ticks."
+    },
+    {
+      "key": "wildroot_bow.air_lift",
+      "type": "double",
+      "default": 0.6,
+      "min": 0.0,
+      "max": 3.0,
+      "comment": "How hard an air arrow throws a target up."
+    }
+  ],
+  "book": []
+}

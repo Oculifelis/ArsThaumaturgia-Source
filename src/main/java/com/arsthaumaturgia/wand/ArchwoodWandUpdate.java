@@ -46,7 +46,7 @@ public final class ArchwoodWandUpdate implements IWandRodOnUpdate {
         if (player.level().isClientSide || player.tickCount % intervalTicks != 0) return;
 
         IManaCap mana = CapabilityRegistry.getMana(player);
-        if (mana == null || mana.getCurrentMana() < baseManaPerVis * 0.5) return;
+        if (mana == null) return;
 
         ResourceLocation cap = TTWandParts.caps().getKey(WandVisHelper.getParts(wand).cap());
         boolean hasSourceCaps = SOURCE_GEM_CAPS.contains(cap);
@@ -66,9 +66,10 @@ public final class ArchwoodWandUpdate implements IWandRodOnUpdate {
         if (lowest == null) return;
         // One step per interval, so Mana drains smoothly. A Mana bar too small for a whole Vis pays for half of one.
         int step = mana.getMaxMana() < manaCost ? 50 : 100;
-        if (mana.getCurrentMana() < manaCost * (step / 100.0)) return;
         int add = Math.min(step, max - current);
-        mana.removeMana(manaCost * (add / 100.0));
+        double price = manaCost * (add / 100.0);
+        if (mana.getCurrentMana() < price) return;
+        mana.removeMana(price);
         ItemStack updated = WandAccess.withVis(wand, lowest, current + add);
         wand.applyComponents(updated.getComponents());
     }

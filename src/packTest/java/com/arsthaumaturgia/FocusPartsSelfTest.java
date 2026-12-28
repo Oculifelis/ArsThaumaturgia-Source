@@ -28,7 +28,11 @@ import com.leclowndu93150.thaumaturge.api.capability.PlayerResearchAccess;
 import com.leclowndu93150.thaumaturge.api.spell.CastStyle;
 import com.leclowndu93150.thaumaturge.api.spell.SpellNode;
 import com.leclowndu93150.thaumaturge.api.spell.Spells;
+import com.leclowndu93150.thaumaturge.api.spell.cast.SpellContinuation;
+import com.leclowndu93150.thaumaturge.api.spell.cast.SpellState;
+import com.leclowndu93150.thaumaturge.api.spell.cast.SpellTarget;
 import com.leclowndu93150.thaumaturge.content.research.ResearchManager;
+import com.leclowndu93150.thaumaturge.content.spell.engine.SpellEngine;
 import com.leclowndu93150.thaumaturge.content.spell.item.FocusItems;
 import com.leclowndu93150.thaumaturge.content.wands.WandVisHelper;
 import com.leclowndu93150.thaumaturge.registry.TTAttributes;
@@ -46,6 +50,7 @@ import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.ai.attributes.Attributes;
+import net.minecraft.world.entity.animal.Wolf;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.Blocks;
@@ -60,7 +65,9 @@ import java.util.Arrays;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import java.util.Set;
+import java.util.UUID;
 import java.util.function.Consumer;
 import java.util.function.UnaryOperator;
 
@@ -89,6 +96,7 @@ final class FocusPartsSelfTest {
         t.scene("Source Focus price", f::price);
         t.scene("Prism Ray", f::prismRay);
         t.scene("Fey Snare", f::feySnare);
+        t.scene("Fey Snare after its cast", f::feySnareLater);
         t.scene("Mana-Channel", f::manaChannel);
         t.scene("Glyph Echo", f::glyphEcho);
         t.scene("Ars spell through Projectile and Chain", f::delivered);
@@ -155,7 +163,7 @@ final class FocusPartsSelfTest {
         return RealPathSelfTest.node("touch", Map.of(), child);
     }
 
-    private static SpellNode mine(String id, SpellNode... children) {
+    static SpellNode mine(String id, SpellNode... children) {
         return RealPathSelfTest.node("ars_thaumaturgia:" + id, Map.of(), children);
     }
 
@@ -340,12 +348,57 @@ final class FocusPartsSelfTest {
         var slow = golem.getEffect(MobEffects.MOVEMENT_SLOWDOWN);
         t.check(paid.centivis > 0 && slow != null && slow.getAmplifier() == 4 && Math.abs(slow.getDuration() - 70) <= 1, "Fey Snare gave " + slow);
         near(-paid.mana, 20, 0.1, "mana from Fey Snare on a creature");
+        var second = t.golemAt(base.north(3).east(2));
+        golem.removeAllEffects();
+        paid = cast(player, unbound(RealPathSelfTest.node("chain", Map.of("jumps", 1), mine("fey_snare"))), 100, golem);
+        t.check(golem.hasEffect(MobEffects.MOVEMENT_SLOWDOWN) && second.hasEffect(MobEffects.MOVEMENT_SLOWDOWN), "a chained Fey Snare did not reach both creatures");
+        t.check(-paid.mana > 1 && -paid.mana <= 20.1, "a Fey Snare on two creatures gave " + -paid.mana + " mana");
+        second.discard();
         ArsThaumaturgia.LOGGER.info("SELFTEST Fey Snare leaves {} of a creature's speed", golem.getAttributeValue(Attributes.MOVEMENT_SPEED) / free);
         golem.discard();
+        for (LivingEntity spared : List.of(EntityType.WOLF.create(level), EntityType.ARMOR_STAND.create(level))) {
+            if (spared instanceof Wolf wolf) {
+                wolf.setNoAi(true);
+                wolf.tame(player);
+            }
+            spared.setPos(Vec3.atBottomCenterOf(base.north(2)));
+            level.addFreshEntity(spared);
+            paid = cast(player, snare, 100, spared);
+            t.check(!spared.hasEffect(MobEffects.MOVEMENT_SLOWDOWN), "Fey Snare caught " + spared);
+            near(-paid.mana, 0, 0.01, "mana from Fey Snare on " + spared);
+            spared.discard();
+        }
         BlockPos wall = base.north(3).above();
         level.setBlockAndUpdate(wall, Blocks.STONE.defaultBlockState());
         paid = cast(player, snare, 100, Vec3.atCenterOf(wall));
         near(-paid.mana, 0, 0.01, "mana from Fey Snare on a block");
+    }
+
+    /** One later part of a cast, as a Delay or Pulse brings it. */
+    private void snareLater(UUID caster, UUID cast, LivingEntity target) {
+        SpellEngine.resume(level, new SpellContinuation(List.of(mine("fey_snare")), SpellState.DEFAULT, Optional.of(caster), cast),
+                List.of(SpellTarget.entity(target, Vec3.ZERO)));
+    }
+
+    private void feySnareLater() {
+        var player = t.login("ATSnareLater");
+        var other = t.login("ATSnareOther");
+        StageSelfTest.stand(other, base.north(3));
+        var golem = t.golemAt(base.north(3).east(2));
+        snareLater(UUID.randomUUID(), UUID.randomUUID(), other);
+        t.check(!other.hasEffect(MobEffects.MOVEMENT_SLOWDOWN), "Fey Snare caught a player for a caster who is gone");
+        snareLater(UUID.randomUUID(), UUID.randomUUID(), golem);
+        t.check(golem.hasEffect(MobEffects.MOVEMENT_SLOWDOWN), "Fey Snare let a golem go because its caster is gone");
+
+        var mana = CapabilityRegistry.getMana(player);
+        UUID cast = UUID.randomUUID();
+        mana.setMana(0);
+        snareLater(player.getUUID(), cast, golem);
+        near(mana.getCurrentMana(), 20, 0.1, "mana from the first pulse of a Fey Snare");
+        for (int i = 0; i < 300; i++) snareLater(player.getUUID(), UUID.randomUUID(), golem);
+        mana.setMana(0);
+        snareLater(player.getUUID(), cast, golem);
+        near(mana.getCurrentMana(), 0, 0.1, "mana from a later pulse after 300 other casts");
     }
 
     private void manaChannel() {
@@ -383,6 +436,14 @@ final class FocusPartsSelfTest {
         var nothing = unbound(mine("glyph_echo", touch(RealPathSelfTest.node("fire", Map.of()))));
         double own = FocusItems.summary(nothing, level.registryAccess(), player).orElseThrow().vis() * 100 * CAP;
         near(cast(player, nothing, 0, golem).centivis, own, 6, "centivis with Glyph Echo and no Ars spell to repeat");
+
+        t.advance(20);
+        golem.setHealth(golem.getMaxHealth());
+        cast(player, harm(bridge -> mine("glyph_echo", touch(bridge))), 0, golem);
+        first = lost(golem);
+        t.advance(2);
+        t.logout(player);
+        t.check(first > 0 && lost(golem) > first, "a caster who left after a Glyph Echo cast lost its second hit");
     }
 
     // --- an Ars spell below a delivery ---

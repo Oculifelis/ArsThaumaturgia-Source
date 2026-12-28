@@ -1,0 +1,61 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:mod_loaded",
+      "modid": "thaumaturgictinkerer"
+    },
+    {
+      "type": "ars_thaumaturgia:feature",
+      "feature": "compat_thaumaturgictinkerer"
+    }
+  ],
+  "category": "ars_thaumaturgia:ars_thaumaturgia",
+  "name": "research.ars_thaumaturgia.spell_book_enchantments.title",
+  "parents": [
+    "ars_thaumaturgia:unlock_ars_thaumaturgia",
+    "thaumaturgictinkerer:enchanter"
+  ],
+  "column": 9,
+  "row": 4,
+  "icons": [
+    "thaumaturgictinkerer:enchanter"
+  ],
+  "stages": [
+    {
+      "text": "research.ars_thaumaturgia.spell_book_enchantments.stage_0",
+      "required_knowledge": [
+        {
+          "type": "theory",
+          "category": "thaumaturge:infusion",
+          "amount": 1
+        },
+        {
+          "type": "theory",
+          "category": "thaumaturge:auromancy",
+          "amount": 1
+        }
+      ],
+      "required_research": [
+        "ars_thaumaturgia:milestone_mage_spell_book"
+      ]
+    },
+    {
+      "text": "research.ars_thaumaturgia.spell_book_enchantments.stage_1"
+    }
+  ],
+  "note_aspects": [
+    {
+      "aspect": "thaumaturge:praecantatio",
+      "amount": 3
+    },
+    {
+      "aspect": "thaumaturge:potentia",
+      "amount": 2
+    },
+    {
+      "aspect": "thaumaturge:cognitio",
+      "amount": 2
+    }
+  ],
+  "complexity": 2
+}

@@ -20,7 +20,7 @@
       "item": "ars_nouveau:source_gem"
     },
     {
-      "item": "thaumaturge:ingot_brass"
+      "tag": "c:plates/brass"
     },
     {
       "item": "ars_nouveau:manipulation_essence"

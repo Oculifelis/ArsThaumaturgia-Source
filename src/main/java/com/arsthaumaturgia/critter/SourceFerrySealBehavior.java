@@ -1,10 +1,14 @@
 package com.arsthaumaturgia.critter;
 
+import com.arsthaumaturgia.ArsThaumaturgia;
+import com.arsthaumaturgia.compat.OptionalCompat;
+import com.arsthaumaturgia.compat.tinkerer.TinkererCompat;
 import com.arsthaumaturgia.data.ATCritterTables;
 import com.arsthaumaturgia.data.ATCritterTables.SourceFerryConfig;
 import com.hollingsworth.arsnouveau.api.source.ISourceCap;
 import com.hollingsworth.arsnouveau.api.source.ISpecialSourceProvider;
 import com.hollingsworth.arsnouveau.api.util.SourceUtil;
+import com.hollingsworth.arsnouveau.common.block.tile.SourceJarTile;
 import com.hollingsworth.arsnouveau.setup.registry.CapabilityRegistry;
 import com.leclowndu93150.thaumaturge.api.golems.GolemHelper;
 import com.leclowndu93150.thaumaturge.api.golems.IGolemAPI;
@@ -13,10 +17,13 @@ import com.leclowndu93150.thaumaturge.api.golems.seals.ISealEntity;
 import com.leclowndu93150.thaumaturge.api.golems.seals.SealArea;
 import com.leclowndu93150.thaumaturge.api.golems.tasks.Task;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.tags.TagKey;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.Block;
 import net.minecraft.world.phys.AABB;
 import org.jetbrains.annotations.Nullable;
 
@@ -25,6 +32,8 @@ import org.jetbrains.annotations.Nullable;
  * Stage 0 tasks collect at a source jar, stage 1 tasks deliver at the seal.
  */
 public class SourceFerrySealBehavior implements ISealBehavior {
+    /** Blocks besides Source Jars a golem may draw from. */
+    public static final TagKey<Block> SOURCES = TagKey.create(Registries.BLOCK, ArsThaumaturgia.id("source_ferry_sources"));
     public static final String CARRIED_KEY = "ars_thaumaturgia_ferry_source";
     private static final String SEAL_KEY = "ars_thaumaturgia_ferry_seal";
     private static final String FROM_KEY = "ars_thaumaturgia_ferry_from";
@@ -82,7 +91,7 @@ public class SourceFerrySealBehavior implements ISealBehavior {
         BlockPos best = null;
         int bestAmount = 0;
         for (BlockPos p : BlockPos.betweenClosed((int) box.minX, (int) box.minY, (int) box.minZ, (int) box.maxX - 1, (int) box.maxY - 1, (int) box.maxZ - 1)) {
-            if (p.equals(dest) || !level.isLoaded(p) || level.getBlockEntity(p) == null) continue;
+            if (p.equals(dest) || !level.isLoaded(p) || !mayDraw(level, p) || end(level, p).equals(end(level, dest))) continue;
             ISourceCap cap = source(level, p);
             if (cap != null && cap.getSource() > bestAmount && cap.extractSource(1, true) > 0) {
                 bestAmount = cap.getSource();
@@ -90,6 +99,17 @@ public class SourceFerrySealBehavior implements ISealBehavior {
             }
         }
         return best;
+    }
+
+    /** An interface counts as the block it leads to. */
+    private static @Nullable BlockPos end(Level level, BlockPos pos) {
+        return OptionalCompat.active(OptionalCompat.TINKERER) ? TinkererCompat.end(level, pos) : pos;
+    }
+
+    /** Machines hold Source for their own work, so only jars are emptied. */
+    private static boolean mayDraw(Level level, BlockPos pos) {
+        pos = end(level, pos);
+        return pos != null && (level.getBlockEntity(pos) instanceof SourceJarTile || level.getBlockState(pos).is(SOURCES));
     }
 
     @Override
@@ -137,7 +157,7 @@ public class SourceFerrySealBehavior implements ISealBehavior {
         max = Math.min(max, Integer.MAX_VALUE - carried(golem));
         if (max <= 0) return 0;
         ISourceCap cap = source(level, pos);
-        if (cap == null) return 0;
+        if (cap == null || !mayDraw(level, pos)) return 0;
         int took = cap.extractSource(max, false);
         if (took > 0) {
             setCarried(golem, carried(golem) + took);

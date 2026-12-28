@@ -12,6 +12,7 @@ import com.hollingsworth.arsnouveau.api.registry.SpellCasterRegistry;
 import com.hollingsworth.arsnouveau.api.spell.AbstractCaster;
 import com.hollingsworth.arsnouveau.api.spell.AbstractSpellPart;
 import com.hollingsworth.arsnouveau.api.spell.Spell;
+import com.hollingsworth.arsnouveau.common.block.tile.ScribesTile;
 import com.leclowndu93150.thaumaturge.api.spell.CastStyle;
 import com.leclowndu93150.thaumaturge.api.spell.SpellNode;
 import com.leclowndu93150.thaumaturge.api.spell.Spells;
@@ -109,7 +110,10 @@ public class SourceFocusItem extends Item implements IScribeable {
         Spell spell = caster.getSpell();
         if (spell == null || spell.isEmpty()) return false;
         if (!world.isClientSide) {
-            return bindSpell(thisStack, spell, player);
+            if (!bindSpell(thisStack, spell, player)) return false;
+            // The focus is changed where it lies, so the table has to be told to save it.
+            if (world.getBlockEntity(pos) instanceof ScribesTile tile && tile.getLogicTile() != null) tile.getLogicTile().setChanged();
+            return true;
         }
         return true;
     }

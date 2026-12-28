@@ -1,0 +1,68 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:or",
+      "values": [
+        {
+          "type": "ars_thaumaturgia:feature",
+          "feature": "threads"
+        },
+        {
+          "type": "ars_thaumaturgia:feature",
+          "feature": "wand_parts"
+        }
+      ]
+    }
+  ],
+  "category": "ars_thaumaturgia:ars_thaumaturgia",
+  "name": "research.ars_thaumaturgia.thaumic_threads.title_no_wand_parts",
+  "parents": [
+    "ars_thaumaturgia:unlock_ars_thaumaturgia",
+    "thaumaturge:metallurgy@3",
+    "thaumaturge:infusion"
+  ],
+  "column": 3,
+  "row": 2,
+  "icons": [
+    "ars_thaumaturgia:thread_revealing"
+  ],
+  "stages": [
+    {
+      "text": "research.ars_thaumaturgia.thaumic_threads.stage_0",
+      "required_knowledge": [
+        {
+          "type": "theory",
+          "category": "thaumaturge:infusion",
+          "amount": 1
+        },
+        {
+          "type": "theory",
+          "category": "thaumaturge:auromancy",
+          "amount": 1
+        }
+      ],
+      "required_research": [
+        "ars_thaumaturgia:milestone_magebloom",
+        "ars_thaumaturgia:milestone_mage_spell_book"
+      ]
+    },
+    {
+      "text": "research.ars_thaumaturgia.thaumic_threads.stage_1_no_wand_parts"
+    }
+  ],
+  "note_aspects": [
+    {
+      "aspect": "thaumaturge:praemunio",
+      "amount": 3
+    },
+    {
+      "aspect": "thaumaturge:praecantatio",
+      "amount": 3
+    },
+    {
+      "aspect": "thaumaturge:desiderium",
+      "amount": 3
+    }
+  ],
+  "complexity": 3
+}

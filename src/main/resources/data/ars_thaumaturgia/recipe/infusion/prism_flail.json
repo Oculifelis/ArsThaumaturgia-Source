@@ -1,0 +1,62 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "ars_thaumaturgia:feature",
+      "feature": "bosses"
+    },
+    {
+      "type": "ars_thaumaturgia:feature",
+      "feature": "weapons"
+    }
+  ],
+  "type": "thaumaturge:infusion",
+  "catalyst": {
+    "item": "minecraft:mace"
+  },
+  "components": [
+    {
+      "item": "ars_thaumaturgia:loom_eye"
+    },
+    {
+      "item": "minecraft:chain"
+    },
+    {
+      "item": "minecraft:chain"
+    },
+    {
+      "item": "ars_nouveau:spell_prism"
+    },
+    {
+      "tag": "c:plates/thaumium"
+    },
+    {
+      "item": "ars_nouveau:source_gem_block"
+    }
+  ],
+  "aspects": [
+    {
+      "aspect": "thaumaturge:aversio",
+      "amount": 20
+    },
+    {
+      "aspect": "thaumaturge:motus",
+      "amount": 20
+    },
+    {
+      "aspect": "thaumaturge:vitreus",
+      "amount": 16
+    },
+    {
+      "aspect": "thaumaturge:praecantatio",
+      "amount": 12
+    }
+  ],
+  "instability": 5,
+  "research": {
+    "entry": "ars_thaumaturgia:loom_arms"
+  },
+  "result": {
+    "id": "ars_thaumaturgia:prism_flail",
+    "count": 1
+  }
+}

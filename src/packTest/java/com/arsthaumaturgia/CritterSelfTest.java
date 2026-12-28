@@ -225,6 +225,10 @@ final class CritterSelfTest {
                 if (!statusLines.equals(List.of(Component.translatable("tooltip.ars_thaumaturgia.wixie_cap.recipe",
                         recipe.rawResult().getHoverName())))) failures.add("Wixie cap recipe inspection mismatch");
                 var cfg = ATCritterTables.wixieCap();
+                crucible.getTank().setFluid(net.neoforged.neoforge.fluids.FluidStack.EMPTY);
+                var r0 = capBe.tryCraft(level, cfg);
+                if (r0 != WixieCrucibleCapBlockEntity.CraftResult.NOT_BOILING) failures.add("Wixie cap over a dry crucible gave " + r0);
+                crucible.getTank().setFluid(new net.neoforged.neoforge.fluids.FluidStack(net.minecraft.world.level.material.Fluids.WATER, 1000));
                 var r1 = capBe.tryCraft(level, cfg);
                 if (r1 != WixieCrucibleCapBlockEntity.CraftResult.NO_WIXIE) failures.add("Wixie cap without a Wixie gave " + r1);
                 EntityWixie wixie = ModEntities.ENTITY_WIXIE_TYPE.get().create(level);
@@ -318,6 +322,29 @@ final class CritterSelfTest {
                 int put = SourceFerrySealBehavior.deliver(level, to, golem);
                 if (took != 800 || put != 800 || toCap.getSource() != 800 || SourceFerrySealBehavior.carried(golem) != 0) {
                     failures.add("Source Ferry moved wrong amount: took=" + took + " put=" + put + " dest=" + toCap.getSource());
+                }
+
+                // Through an interface it draws from a jar and still from no machine.
+                var face = BuiltInRegistries.BLOCK.get(ResourceLocation.parse("thaumaturgictinkerer:transvector_interface"));
+                if (face != Blocks.AIR) try {
+                    BlockPos link = from.above(3), chamber = from.above(5);
+                    place(level, link, face.defaultBlockState());
+                    place(level, chamber, BlockRegistry.IMBUEMENT_BLOCK.get().defaultBlockState());
+                    ISourceCap machine = level.getCapability(CapabilityRegistry.SOURCE_CAPABILITY, chamber, null);
+                    machine.setSource(50);
+                    var be = level.getBlockEntity(link);
+                    var bind = be.getClass().getMethod("link", BlockPos.class);
+                    bind.invoke(be, chamber);
+                    int drawn = SourceFerrySealBehavior.collect(level, link, golem, 50);
+                    if (drawn != 0 || machine.getSource() != 50) failures.add("The ferry drew " + drawn + " Source from a machine through an interface");
+                    fromCap.setSource(50);
+                    bind.invoke(be, from);
+                    drawn = SourceFerrySealBehavior.collect(level, link, golem, 50);
+                    if (drawn != 50 || SourceFerrySealBehavior.deliver(level, to, golem) != 50) failures.add("The ferry drew " + drawn + " Source from a jar through an interface");
+                    level.removeBlock(link, false);
+                    level.removeBlock(chamber, false);
+                } catch (ReflectiveOperationException e) {
+                    failures.add("The interface could not be linked: " + e);
                 }
 
                 // Run the actual seal task with 37 units of room and change the destination mid-trip.

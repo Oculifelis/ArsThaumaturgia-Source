@@ -9,6 +9,7 @@ import com.arsthaumaturgia.hooks.FeatureHooks;
 import com.arsthaumaturgia.infusion.InfusionSource;
 import com.arsthaumaturgia.registry.ATRegistry;
 import com.arsthaumaturgia.spell.GlyphEchoBehavior;
+import com.arsthaumaturgia.spell.SourceFocusCasts;
 import com.hollingsworth.arsnouveau.api.registry.FamiliarRegistry;
 import com.hollingsworth.arsnouveau.api.spell.Spell;
 import com.hollingsworth.arsnouveau.api.spell.SpellContext;
@@ -20,8 +21,11 @@ import com.hollingsworth.arsnouveau.common.spell.effect.EffectHarm;
 import com.hollingsworth.arsnouveau.common.spell.method.MethodTouch;
 import com.hollingsworth.arsnouveau.setup.registry.BlockRegistry;
 import com.hollingsworth.arsnouveau.setup.registry.CapabilityRegistry;
+import com.leclowndu93150.thaumaturge.api.spell.Spells;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.core.HolderLookup;
+import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -30,6 +34,7 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
+import net.minecraft.world.level.saveddata.SavedData;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.Vec3;
@@ -63,6 +68,7 @@ final class UpkeepSelfTest {
         t.scene("Novice focus made into an Adept focus", u::adeptSpell);
         t.scene("hooks in place and one lost", u::hooks);
         t.scene("held casts when the world closes", u::worldClosed);
+        t.scene("a cast that goes on after a restart", u::castResumed);
     }
 
     // --- familiars ---
@@ -152,6 +158,12 @@ final class UpkeepSelfTest {
             if (!had) missing.remove("InfusionSourceMixin");
         }
 
+        // A focus holding an Ars spell cannot be paid for or run without the engine hook, so its cast is refused.
+        for (String hook : List.of("ThaumaturgeSpellEngineMixin", "ArsSpellPaymentMixin", "ThaumaturgeSpellPricingMixin", "SourceFocusSpellMixin",
+                "SourceFocusValidationMixin", "CastRunAccessor", "LastHurtAccessor")) {
+            t.check(FeatureHooks.known().contains(hook), hook + " can still stop the game from starting");
+        }
+
         // The check behind it: a handler counts only when every method it hooks calls it.
         var target = new ClassNode();
         target.name = "a/Target";
@@ -192,12 +204,10 @@ final class UpkeepSelfTest {
         t.check(shared(player, cast) == tap, "two landings of one cast did not share what they paid");
 
         int[] echoes = {0};
-        GlyphEchoBehavior.schedule(level, () -> echoes[0]++);
+        GlyphEchoBehavior.schedule(level, player, early -> echoes[0]++);
         t.advance(GlyphEchoBehavior.DELAY_TICKS + 5);
         t.check(echoes[0] == 1, "a waiting echo played " + echoes[0] + " times");
-        GlyphEchoBehavior.markCast(level, cast);
-        t.check(GlyphEchoBehavior.echoes(cast), "a cast with Glyph Echo was not remembered");
-        GlyphEchoBehavior.schedule(level, () -> echoes[0]++);
+        GlyphEchoBehavior.schedule(level, player, early -> echoes[0]++);
 
         var guard = t.golemAt(t.base.north(3));
         ArchwoodGolemEvents.clearWards();
@@ -206,10 +216,45 @@ final class UpkeepSelfTest {
 
         bus.post(new ServerStoppedEvent(t.server));
         t.check(!ArchwoodGolemEvents.isWarded(level, guard.blockPosition()), "a ward outlived its world");
-        t.check(!GlyphEchoBehavior.echoes(cast), "a Glyph Echo cast outlived its world");
         t.check(shared(player, cast) != tap, "what a cast paid outlived its world");
         t.advance(GlyphEchoBehavior.DELAY_TICKS + 5);
         t.check(echoes[0] == 1, "a waiting echo outlived its world");
+    }
+
+    /** A delivery still in flight at a restart keeps its Glyph Echo and what its cast already took. */
+    private void castResumed() throws Exception {
+        var player = t.login("ATResumed");
+        var bus = BusBuilder.builder().build();
+        bus.addListener(CastTap::onServerStopped);
+        var focus = RealPathSelfTest.harmFocus();
+        UUID plain = UUID.randomUUID(), cast = UUID.randomUUID();
+        SourceFocusCasts.capture(level, plain, focus, Spells.spellOf(focus));
+        t.check(!SourceFocusCasts.echoes(level, plain), "a cast without Glyph Echo repeats");
+        RealPathSelfTest.design(focus, bridge -> FocusPartsSelfTest.mine("glyph_echo", bridge));
+        SourceFocusCasts.capture(level, cast, focus, Spells.spellOf(focus));
+        t.check(SourceFocusCasts.echoes(level, cast), "a cast with Glyph Echo was not remembered");
+
+        var take = CastTap.class.getDeclaredMethod("takeWarp");
+        take.setAccessible(true);
+        t.check((boolean) take.invoke(shared(player, cast)), "the first landing of a cast took no Warp");
+        bus.post(new ServerStoppedEvent(t.server));
+        t.check(!(boolean) take.invoke(shared(player, cast)), "a cast took its Warp again after a restart");
+
+        var storage = level.getServer().overworld().getDataStorage();
+        var load = SourceFocusCasts.class.getDeclaredMethod("load", CompoundTag.class, HolderLookup.Provider.class);
+        load.setAccessible(true);
+        var id = SourceFocusCasts.class.getDeclaredField("ID");
+        id.setAccessible(true);
+        var factory = SourceFocusCasts.class.getDeclaredField("FACTORY");
+        factory.setAccessible(true);
+        @SuppressWarnings("unchecked")
+        var data = storage.computeIfAbsent((SavedData.Factory<SourceFocusCasts>) factory.get(null), (String) id.get(null));
+        var again = (SourceFocusCasts) load.invoke(null, data.save(new CompoundTag(), level.registryAccess()), level.registryAccess());
+        storage.set((String) id.get(null), again);
+        bus.post(new ServerStoppedEvent(t.server));
+        t.check(SourceFocusCasts.echoes(level, cast), "Glyph Echo was not saved with its cast");
+        t.check(!(boolean) take.invoke(shared(player, cast)), "the Warp a cast took was not saved");
+        t.check((boolean) take.invoke(shared(player, plain)), "another cast could not take its Warp");
     }
 
     private CastTap shared(ServerPlayer player, UUID cast) {

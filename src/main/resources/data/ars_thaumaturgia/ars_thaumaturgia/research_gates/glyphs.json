@@ -8,5 +8,7 @@
   "ars_thaumaturgia:glyph_runic_ward": "ars_thaumaturgia:crossover_glyphs_2",
   "ars_thaumaturgia:glyph_summon_wisp": "ars_thaumaturgia:crossover_glyphs_2",
   "ars_thaumaturgia:glyph_vis_tapped": "ars_thaumaturgia:crossover_glyphs_2",
-  "ars_thaumaturgia:glyph_warped": "ars_thaumaturgia:crossover_glyphs_3"
+  "ars_thaumaturgia:glyph_warped": "ars_thaumaturgia:crossover_glyphs_3",
+  "ars_thaumaturgia:glyph_summon_tortoise": "ars_thaumaturgia:tortoise_summon",
+  "ars_thaumaturgia:glyph_summon_scholar": "ars_thaumaturgia:page_scholar"
 }

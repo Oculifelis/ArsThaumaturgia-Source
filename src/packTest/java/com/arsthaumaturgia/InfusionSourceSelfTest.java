@@ -35,7 +35,8 @@ final class InfusionSourceSelfTest {
                 Map.entry("budding_terra_crystal", 1500), Map.entry("wand_rod_sourcewood", 2500),
                 Map.entry("hex_prism_upgrade", 5000), Map.entry("source_focus_archmage", 10000),
                 Map.entry("staff_rod_sourcewood", 16000), Map.entry("spell_whip", 2500),
-                Map.entry("sourcewood_lance", 3000), Map.entry("void_chakram", 4000));
+                Map.entry("sourcewood_lance", 3000), Map.entry("lance_b", 5000), Map.entry("oathbound_spear", 4000),
+                Map.entry("chakram_a", 4000));
         var recipes = level.getServer().getRecipeManager();
         for (var e : expected.entrySet()) {
             ResourceLocation id = ArsThaumaturgia.id("infusion/" + e.getKey());

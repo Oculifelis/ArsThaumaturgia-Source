@@ -55,6 +55,7 @@ public final class CastTap implements IContextAttachment {
     private boolean warpTaken;
     private boolean creatureSiphoned;
     private UUID focusCast;
+    private MinecraftServer server;
     private transient SpellStats.Builder boosted;
 
     private CastTap() {}
@@ -72,9 +73,29 @@ public final class CastTap implements IContextAttachment {
     public static void share(SpellContext context, UUID castId, MinecraftServer server) {
         int now = server.getTickCount();
         FOCUS_CASTS.values().removeIf(cast -> cast.until() < now || cast.until() > now + FOCUS_CAST_TICKS);
-        CastTap tap = FOCUS_CASTS.computeIfAbsent(castId, id -> new FocusCast(new CastTap(), now + FOCUS_CAST_TICKS)).tap();
-        tap.focusCast = castId;
+        CastTap tap = FOCUS_CASTS.computeIfAbsent(castId, id -> new FocusCast(resume(server, id), now + FOCUS_CAST_TICKS)).tap();
         context.getOrCreateAttachment(ID, tap);
+    }
+
+    /** A cast whose carrier was saved in flight goes on with what it had already drawn and used up. */
+    private static CastTap resume(MinecraftServer server, UUID castId) {
+        CastTap tap = new CastTap();
+        tap.focusCast = castId;
+        tap.server = server;
+        CompoundTag kept = SourceFocusCasts.tapOf(server.overworld(), castId);
+        if (kept.contains("share", Tag.TAG_FLOAT)) tap.share = kept.getFloat("share");
+        tap.warpTaken = kept.getBoolean("warp");
+        tap.creatureSiphoned = kept.getBoolean("siphon");
+        return tap;
+    }
+
+    private void keep() {
+        if (focusCast == null) return;
+        CompoundTag kept = new CompoundTag();
+        if (share >= 0) kept.putFloat("share", share);
+        kept.putBoolean("warp", warpTaken);
+        kept.putBoolean("siphon", creatureSiphoned);
+        SourceFocusCasts.keepTap(server.overworld(), focusCast, kept);
     }
 
     public static void onServerStopped(ServerStoppedEvent event) {
@@ -95,6 +116,7 @@ public final class CastTap implements IContextAttachment {
         float before = AuraHelper.getVis(level, pos);
         float drained = AuraHelper.drainVis(level, pos, wanted, false);
         share = Math.min(1, drained / wanted);
+        keep();
         if (drained > 0) {
             ATFx.spawnAuraRing(level, pos, ATFx.AURA_TEAL, 6, 0.7, 0.9);
             if (before / Math.max(1, AuraHelper.getAuraBase(level, pos)) < 0.10f) {
@@ -135,6 +157,7 @@ public final class CastTap implements IContextAttachment {
     boolean takeSiphon() {
         if (creatureSiphoned) return false;
         creatureSiphoned = true;
+        keep();
         return true;
     }
 
@@ -142,6 +165,7 @@ public final class CastTap implements IContextAttachment {
     boolean takeWarp() {
         if (warpTaken) return false;
         warpTaken = true;
+        keep();
         return true;
     }
 

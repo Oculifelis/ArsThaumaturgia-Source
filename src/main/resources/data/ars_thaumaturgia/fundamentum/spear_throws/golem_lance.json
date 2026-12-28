@@ -1,0 +1,7 @@
+{
+  "item": "ars_thaumaturgia:golem_lance",
+  "damage": 10,
+  "velocity": 2.5,
+  "charge_ticks": 10,
+  "sneak": true
+}

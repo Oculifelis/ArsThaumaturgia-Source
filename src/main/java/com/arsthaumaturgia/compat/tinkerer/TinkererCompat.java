@@ -6,6 +6,8 @@ import com.hollingsworth.arsnouveau.common.block.tile.AgronomicSourcelinkTile;
 import com.hollingsworth.arsnouveau.api.source.SourcelinkEventQueue;
 import com.hollingsworth.arsnouveau.setup.registry.CapabilityRegistry;
 import com.thaumaturgictinkerer.TTKRegistry;
+import com.thaumaturgictinkerer.transvector.InterfaceBlockEntity;
+import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.tags.TagKey;
 import com.thaumaturgictinkerer.enchant.EnchanterBlockEntity;
@@ -18,6 +20,7 @@ import net.neoforged.bus.api.IEventBus;
 import net.neoforged.neoforge.capabilities.RegisterCapabilitiesEvent;
 import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent;
 import net.neoforged.neoforge.event.level.block.CropGrowEvent;
+import org.jetbrains.annotations.Nullable;
 
 /**
  * Thaumic Tinkerer crossover, only loaded with that mod. The Transvector Interface passes Source to the block it is
@@ -43,21 +46,31 @@ public final class TinkererCompat {
                 (be, side) -> be.proxy(CapabilityRegistry.SOURCE_CAPABILITY, side));
     }
 
+    /** The block at the far end of the interfaces that start there, or null when they lead nowhere. Any other block is its own end. */
+    @Nullable
+    public static BlockPos end(Level level, BlockPos pos) {
+        for (int step = 0; step < 16 && pos != null && level.isLoaded(pos); step++) {
+            if (!(level.getBlockEntity(pos) instanceof InterfaceBlockEntity face)) return pos;
+            pos = face.target();
+        }
+        return null;
+    }
+
     static void onEnchanterUse(PlayerInteractEvent.RightClickBlock event) {
         ItemStack stack = event.getItemStack();
-        if (stack.isEmpty() || !stack.is(OSMOTIC_ENCHANTABLE)) return;
+        if (event.getEntity().isSpectator() || stack.isEmpty() || !stack.is(OSMOTIC_ENCHANTABLE)) return;
         if (!(event.getLevel().getBlockEntity(event.getPos()) instanceof EnchanterBlockEntity enchanter)) return;
-        if (!placeOnEnchanter(enchanter, stack)) return;
+        if (!placeOnEnchanter(enchanter, stack, event.getEntity().hasInfiniteMaterials())) return;
         event.setCanceled(true);
         event.setCancellationResult(InteractionResult.sidedSuccess(event.getLevel().isClientSide));
     }
 
     /** Puts one item from the stack on an empty enchanter when Tinkerer itself would refuse it. */
-    public static boolean placeOnEnchanter(EnchanterBlockEntity enchanter, ItemStack stack) {
+    public static boolean placeOnEnchanter(EnchanterBlockEntity enchanter, ItemStack stack, boolean keep) {
         if (!enchanter.held().isEmpty() || enchanter.accepts(stack) || !stack.is(OSMOTIC_ENCHANTABLE)) return false;
         if (enchanter.getLevel() != null && !enchanter.getLevel().isClientSide) {
             enchanter.setHeld(stack.copyWithCount(1));
-            stack.shrink(1);
+            if (!keep) stack.shrink(1);
         }
         return true;
     }

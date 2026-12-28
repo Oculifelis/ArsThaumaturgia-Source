@@ -3,6 +3,10 @@
     {
       "id": "ars_thaumaturgia:wixie_crucible_cap",
       "required": false
+    },
+    {
+      "id": "ars_thaumaturgia:loom_frame",
+      "required": false
     }
   ]
 }

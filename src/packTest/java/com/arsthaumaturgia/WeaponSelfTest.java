@@ -41,8 +41,6 @@ final class WeaponSelfTest extends StageSelfTest {
         scene("lance thrust", this::lanceThrust);
         scene("lance through a prism", this::lancePrism);
         scene("lance thrown", this::lanceThrown);
-        scene("void chakram on a golem", this::chakram);
-        scene("void chakram on a player", this::chakramPlayer);
         scene("hurt cooldown after a spell on hit", this::hurtCooldown);
         if (ModList.get().isLoaded("taintedmagic")) scene("spell katana price", () -> Tainted.katana(this));
     }
@@ -61,9 +59,9 @@ final class WeaponSelfTest extends StageSelfTest {
         return Math.max(1, harm().getCost() / 25F);
     }
 
-    private record Lash(float damage, float vis, int focusTicks) {}
+    private record Lash(float damage, float vis) {}
 
-    /** The best of eight real swings from near to the tip, with the most Vis one tick took and how long the focus stayed on cooldown. */
+    /** The best of eight real swings from near to the tip, with the most Vis one tick took. */
     private Lash lash(ServerPlayer player, Mob golem, float aura) throws Exception {
         // Natural recharge and diffusion affect the controls as well as the paid swing.
         Lash[] result = new Lash[1];
@@ -73,26 +71,22 @@ final class WeaponSelfTest extends StageSelfTest {
 
     private Lash swingSeries(ServerPlayer player, Mob golem, float aura) {
         float best = 0, paid = 0;
-        int cooling = 0;
         for (int i = 0; i < 8; i++) {
             golem.setPos(Vec3.atBottomCenterOf(base.north(3)).add(0, 0, -0.5 * i));
             golem.setHealth(golem.getMaxHealth());
             look(player, golem.getBoundingBox().getCenter());
             aura(player.blockPosition(), aura);
             if (!Whips.swing(player)) throw new IllegalStateException("the whip would not swing");
-            int cool = 0;
             for (int t = 0; t < 45; t++) {
                 // Aura diffuses from adjoining chunks during the swing. Keep the empty fixture empty.
                 if (aura == 0) aura(player.blockPosition(), 0);
                 float before = vis(player.blockPosition());
                 tick();
                 paid = Math.max(paid, before - vis(player.blockPosition()));
-                if (!player.getOffhandItem().isEmpty() && player.getCooldowns().isOnCooldown(player.getOffhandItem().getItem())) cool++;
             }
-            cooling = Math.max(cooling, cool);
             best = Math.max(best, lost(golem));
         }
-        return new Lash(best, paid, cooling);
+        return new Lash(best, paid);
     }
 
     private void whip() throws Exception {
@@ -100,19 +94,21 @@ final class WeaponSelfTest extends StageSelfTest {
         var golem = mob(EntityType.IRON_GOLEM, base.north(4), true);
         player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(ATRegistry.SPELL_WHIP.get()));
         Lash bare = lash(player, golem, 100);
-        player.setItemInHand(InteractionHand.OFF_HAND, harmFocus());
+        ItemStack focus = harmFocus();
+        player.setItemInHand(InteractionHand.OFF_HAND, focus);
+        Lash other = lash(player, golem, 100);
+        check(!player.getCooldowns().isOnCooldown(focus.getItem()), "the whip used the focus in the other hand");
+        player.getMainHandItem().set(ATRegistry.BOUND_ARS_SPELL.get(), harm());
+        player.setItemInHand(InteractionHand.OFF_HAND, ItemStack.EMPTY);
         Lash bound = lash(player, golem, 100);
         Lash thin = lash(player, golem, 0);
-        player.setItemInHand(InteractionHand.OFF_HAND, ItemStack.EMPTY);
-        Lash after = lash(player, golem, 100);
-        saw("bare {}, bound {}, no aura {}, focus put away {}, price {}", bare, bound, thin, after, price());
+        saw("bare {}, focus in the other hand {}, own spell {}, no aura {}, price {}", bare, other, bound, thin, price());
         check(bare.damage > 0, "the whip did no damage");
         check(bound.damage >= bare.damage + 3, "Harm added " + (bound.damage - bare.damage) + " damage");
         check(near(bound.vis, price(), 0.3), "a crack took " + bound.vis + " Vis, its price is " + price());
-        check(bound.focusTicks >= 18 && bound.focusTicks <= 21, "the focus was on cooldown for " + bound.focusTicks + " ticks, wanted 20");
         check(thin.damage <= bare.damage + 0.1, "with no Vis in the aura the crack still cast, " + thin.damage + " damage");
-        check(near(after.damage, bare.damage, 0.1), "without the focus the whip did " + after.damage + ", bare it did " + bare.damage);
-        check(after.vis < 0.5, "without the focus a crack took " + after.vis + " Vis");
+        check(near(other.damage, bare.damage, 0.1), "with a focus in the other hand the whip did " + other.damage + ", bare it did " + bare.damage);
+        check(other.vis < 0.5, "with a focus in the other hand a crack took " + other.vis + " Vis");
     }
 
     // --- Sourcewood Lance ---
@@ -198,33 +194,6 @@ final class WeaponSelfTest extends StageSelfTest {
                 "the thrown lance could not be picked up with 1 wear");
     }
 
-    // --- Void Chakram ---
-
-    /** Throws at {@code target} and returns the most mana the thrower gained in one tick. */
-    private double toss(ServerPlayer player, LivingEntity target) {
-        player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(ATRegistry.VOID_CHAKRAM.get()));
-        look(player, middle(target));
-        mana(player).setMana(10);
-        player.gameMode.useItem(player, level, player.getMainHandItem(), InteractionHand.MAIN_HAND);
-        check(player.getMainHandItem().isEmpty(), "the thrown chakram stayed in the hand");
-        double most = 0;
-        int hits = 0;
-        for (int i = 0; i < 100; i++) {
-            double before = mana(player).getCurrentMana();
-            float health = target.getHealth();
-            tick();
-            double restored = mana(player).getCurrentMana() - before;
-            if (target.getHealth() < health) {
-                hits++;
-                check(near(health - target.getHealth(), 7, 0.01), "the chakram should deal 7 per hit");
-                check(restored >= 20 && restored < 26, "one hit restored " + restored + " mana");
-            }
-            most = Math.max(most, restored);
-        }
-        check(hits == 1 || hits == 2, "expected one outward hit and at most one returning hit, got " + hits);
-        return most;
-    }
-
     /** A spell cast by a hit counts in full, and the cooldown of the big hit still swallows the next small one. */
     private void hurtCooldown() {
         var golem = mob(EntityType.IRON_GOLEM, base.north(4), true);
@@ -240,60 +209,15 @@ final class WeaponSelfTest extends StageSelfTest {
         check(near(lost(golem), 33, 0.01), "after the cooldown a hit of 8 did " + (lost(golem) - 25) + " damage");
     }
 
-    private void chakram() {
-        var player = login("ATChakram");
-        var golem = mob(EntityType.IRON_GOLEM, base.north(5), true);
-        double gain = toss(player, golem);
-        ItemStack back = player.getMainHandItem();
-        saw("{} damage, {} mana, back in hand {} with {} wear", lost(golem), gain, back, back.getDamageValue());
-        // Fundamentum clears the hit list on return. One target may be hit once on each leg.
-        check(near(lost(golem), 7, 0.01) || near(lost(golem), 14, 0.01),
-                "the chakram did " + lost(golem) + " damage, wanted 7 per hit");
-        check(gain >= 20 && gain < 26, "a hit gave the thrower " + gain + " mana, wanted 20");
-        check(back.is(ATRegistry.VOID_CHAKRAM.get()) && back.getDamageValue() == 1, "the chakram did not come back with 1 wear: " + back);
-        golem.setPos(Vec3.atBottomCenterOf(base.north(5).east(9)));
-        golem.setHealth(golem.getMaxHealth());
-        look(player, Vec3.atCenterOf(base.north(5).above()));
-        player.gameMode.useItem(player, level, back, InteractionHand.MAIN_HAND);
-        mana(player).setMana(10);
-        double most = 0;
-        for (int i = 0; i < 100; i++) {
-            double before = mana(player).getCurrentMana();
-            tick();
-            most = Math.max(most, mana(player).getCurrentMana() - before);
-        }
-        check(most < 15, "a miss gave " + most + " mana");
-        check(player.getMainHandItem().is(ATRegistry.VOID_CHAKRAM.get()), "a chakram that hit nothing did not come back");
-    }
-
-    private void chakramPlayer() {
-        var player = login("ATChakramA");
-        var victim = login("ATChakramB");
-        stand(player, base);
-        stand(victim, base.north(5));
-        mana(victim).setMana(60);
-        double[] drop = {0};
-        double before = mana(victim).getCurrentMana();
-        player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(ATRegistry.VOID_CHAKRAM.get()));
-        look(player, middle(victim));
-        player.gameMode.useItem(player, level, player.getMainHandItem(), InteractionHand.MAIN_HAND);
-        for (int i = 0; i < 100; i++) {
-            tick();
-            double now = mana(victim).getCurrentMana();
-            drop[0] = Math.max(drop[0], before - now);
-            before = now;
-        }
-        saw("the struck player lost {} mana in one tick and {} health", drop[0], lost(victim));
-        check(lost(victim) > 0, "the chakram did not hurt the other player");
-        check(drop[0] >= 15 && drop[0] <= 20.01, "the struck player lost " + drop[0] + " mana, wanted 20");
-    }
-
     static final class Tainted {
         static void katana(WeaponSelfTest t) {
             var player = t.login("ATKatanaPay");
             var level = t.level;
             var golem = t.mob(EntityType.IRON_GOLEM, t.base.north(2), true);
             var plain = new ItemStack(com.arsthaumaturgia.compat.tainted.TaintedCompat.SPELL_KATANA.get());
+            var hits = com.taintedmagic.TMDataComponents.ON_HIT.get();
+            t.check(plain.has(hits) && plain.get(hits).equals(new ItemStack(com.taintedmagic.TMRegistry.SHADOWMETAL_KATANA.get()).get(hits)),
+                    "the spell katana lost the hit effects of the Shadowmetal Katana");
             var bound = plain.copy();
             bound.set(ATRegistry.BOUND_ARS_SPELL.get(), harm());
             float[] bare = strike(t, player, golem, plain, 100);

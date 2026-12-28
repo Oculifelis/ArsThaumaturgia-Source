@@ -16,3 +16,5 @@ Boots of the Traveller can hold an Ars spell. Place them on a Scribe's Table and
 The Ars Nouveau glyphs Harm, Cut, Crush and Wind Shear carry the Source element. Taint, Eldritch magic and Flux Lance carry the Flux element. Each leaves its aura on the target for 7 seconds. Cold Snap leaves an Ice aura and Flare leaves a Fire aura, so neither one leaves Source. A hit with the right second element while a Source or Flux aura lasts sets off a reaction.
 
 Fire on Flux burns and weakens the target. Ice on Source slows it. Lightning on Source jumps to enemies nearby. Earth on Flux heals the attacker over time. Source and Flux together burst around the target.
+
+The fourth swing of the Fourfold Glaive counts as fire, water, earth and air. Every fourth arrow of the Wildroot Bow counts as the element it carries. Both can set off these reactions.

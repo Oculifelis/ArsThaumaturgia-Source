@@ -3,6 +3,7 @@ package com.arsthaumaturgia.client;
 import com.arsthaumaturgia.critter.FamiliarPech;
 import com.leclowndu93150.thaumaturge.client.model.entity.PechModel;
 import com.mojang.blaze3d.vertex.PoseStack;
+import net.minecraft.client.Minecraft;
 import net.minecraft.client.model.HierarchicalModel;
 import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
@@ -14,6 +15,8 @@ import net.minecraft.util.Mth;
 public class FamiliarPechRenderer extends MobRenderer<FamiliarPech, FamiliarPechRenderer.Model> {
     public FamiliarPechRenderer(EntityRendererProvider.Context ctx) {
         super(ctx, new Model(PechModel.createLayer().bakeRoot()), 0.3F);
+        // renderers are made again on every resource reload, so this also brings the texture back after a reload without its source
+        Minecraft.getInstance().getTextureManager().register(FamiliarPech.TEXTURE, new PechFamiliarTexture());
     }
 
     @Override

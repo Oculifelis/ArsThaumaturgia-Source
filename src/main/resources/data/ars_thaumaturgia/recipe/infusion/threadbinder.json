@@ -1,0 +1,62 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "ars_thaumaturgia:feature",
+      "feature": "bosses"
+    },
+    {
+      "type": "ars_thaumaturgia:feature",
+      "feature": "weapons"
+    }
+  ],
+  "type": "thaumaturge:infusion",
+  "catalyst": {
+    "item": "ars_thaumaturgia:spell_whip"
+  },
+  "components": [
+    {
+      "item": "ars_thaumaturgia:loom_eye"
+    },
+    {
+      "item": "ars_nouveau:magebloom_fiber"
+    },
+    {
+      "item": "ars_nouveau:magebloom_fiber"
+    },
+    {
+      "item": "ars_nouveau:magebloom_fiber"
+    },
+    {
+      "item": "ars_nouveau:manipulation_essence"
+    },
+    {
+      "tag": "c:plates/brass"
+    }
+  ],
+  "aspects": [
+    {
+      "aspect": "thaumaturge:vinculum",
+      "amount": 20
+    },
+    {
+      "aspect": "thaumaturge:fabrico",
+      "amount": 16
+    },
+    {
+      "aspect": "thaumaturge:motus",
+      "amount": 12
+    },
+    {
+      "aspect": "thaumaturge:praecantatio",
+      "amount": 12
+    }
+  ],
+  "instability": 5,
+  "research": {
+    "entry": "ars_thaumaturgia:loom_arms"
+  },
+  "result": {
+    "id": "ars_thaumaturgia:threadbinder",
+    "count": 1
+  }
+}

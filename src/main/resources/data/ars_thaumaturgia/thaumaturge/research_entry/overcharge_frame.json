@@ -56,7 +56,9 @@
     {
       "text": "research.ars_thaumaturgia.overcharge_frame.stage_1",
       "recipes": [
-        "ars_thaumaturgia:infusion/revolver_frame_overcharge"
+        "ars_thaumaturgia:infusion/revolver_frame_overcharge",
+        "ars_thaumaturgia:smithing/revolver_frame_overcharge",
+        "ars_thaumaturgia:smithing/musket_frame_overcharge"
       ]
     }
   ],

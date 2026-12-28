@@ -2,6 +2,7 @@ package com.arsthaumaturgia.critter;
 
 import com.arsthaumaturgia.ArsThaumaturgia;
 import com.arsthaumaturgia.compat.ATResearchGate;
+import com.arsthaumaturgia.config.ATFeatures;
 import com.arsthaumaturgia.data.ATCritterTables;
 import com.hollingsworth.arsnouveau.common.block.tile.MobJarTile;
 import net.minecraft.core.BlockPos;
@@ -25,7 +26,7 @@ public final class JarResearch {
 
     /** Redstone and golems start rituals with no player, so those catch no creature the chapter covers. */
     public static boolean allowed(Level level, @Nullable Player player) {
-        if (!ATResearchGate.isEnabled()) return true;
+        if (!ATFeatures.CRITTERS.on() || !ATResearchGate.isEnabled()) return true;
         return player == null ? !ATResearchGate.exists(level, RESEARCH) : ATResearchGate.hasCompletedResearch(player, RESEARCH);
     }
 

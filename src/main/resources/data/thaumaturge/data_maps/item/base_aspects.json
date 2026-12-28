@@ -1270,54 +1270,86 @@
         }
       ]
     },
-    "ars_thaumaturgia:seal_ritual": [
-      {
-        "aspect": "thaumaturge:praecantatio",
-        "amount": 5
-      },
-      {
-        "aspect": "thaumaturge:ignis",
-        "amount": 5
-      }
-    ],
-    "ars_thaumaturgia:seal_source_ferry": [
-      {
-        "aspect": "thaumaturge:praecantatio",
-        "amount": 5
-      },
-      {
-        "aspect": "thaumaturge:permutatio",
-        "amount": 5
-      },
-      {
-        "aspect": "thaumaturge:cognitio",
-        "amount": 2
-      }
-    ],
-    "ars_thaumaturgia:golem_mage_hat": [
-      {
-        "aspect": "thaumaturge:praecantatio",
-        "amount": 3
-      },
-      {
-        "aspect": "thaumaturge:praemunio",
-        "amount": 2
-      }
-    ],
-    "ars_thaumaturgia:golem_drygmy_mask": [
-      {
-        "aspect": "thaumaturge:herba",
-        "amount": 3
-      },
-      {
-        "aspect": "thaumaturge:bestia",
-        "amount": 2
-      },
-      {
-        "aspect": "thaumaturge:sensus",
-        "amount": 2
-      }
-    ],
+    "ars_thaumaturgia:seal_ritual": {
+      "neoforge:conditions": [
+        {
+          "type": "ars_thaumaturgia:feature",
+          "feature": "golem_seals"
+        }
+      ],
+      "neoforge:value": [
+        {
+          "aspect": "thaumaturge:praecantatio",
+          "amount": 5
+        },
+        {
+          "aspect": "thaumaturge:ignis",
+          "amount": 5
+        }
+      ]
+    },
+    "ars_thaumaturgia:seal_source_ferry": {
+      "neoforge:conditions": [
+        {
+          "type": "ars_thaumaturgia:feature",
+          "feature": "golem_seals"
+        }
+      ],
+      "neoforge:value": [
+        {
+          "aspect": "thaumaturge:praecantatio",
+          "amount": 5
+        },
+        {
+          "aspect": "thaumaturge:permutatio",
+          "amount": 5
+        },
+        {
+          "aspect": "thaumaturge:cognitio",
+          "amount": 2
+        }
+      ]
+    },
+    "ars_thaumaturgia:golem_mage_hat": {
+      "neoforge:conditions": [
+        {
+          "type": "ars_thaumaturgia:feature",
+          "feature": "golems"
+        }
+      ],
+      "neoforge:value": [
+        {
+          "aspect": "thaumaturge:praecantatio",
+          "amount": 3
+        },
+        {
+          "aspect": "thaumaturge:praemunio",
+          "amount": 2
+        }
+      ]
+    },
+    "ars_thaumaturgia:golem_drygmy_mask": {
+      "neoforge:conditions": [
+        {
+          "type": "ars_thaumaturgia:feature",
+          "feature": "golems"
+        }
+      ],
+      "neoforge:value": [
+        {
+          "aspect": "thaumaturge:herba",
+          "amount": 3
+        },
+        {
+          "aspect": "thaumaturge:bestia",
+          "amount": 2
+        },
+        {
+          "aspect": "thaumaturge:sensus",
+          "amount": 2
+        }
+      ]
+    },
     "ars_thaumaturgia:familiar_wisp": {
       "neoforge:conditions": [
         {
@@ -1542,62 +1574,94 @@
         }
       ]
     },
-    "ars_thaumaturgia:thread_aura_siphoning": [
-      {
-        "aspect": "thaumaturge:fabrico",
-        "amount": 4
-      },
-      {
-        "aspect": "thaumaturge:praecantatio",
-        "amount": 6
-      },
-      {
-        "aspect": "thaumaturge:auram",
-        "amount": 6
-      }
-    ],
-    "ars_thaumaturgia:thread_revealing": [
-      {
-        "aspect": "thaumaturge:fabrico",
-        "amount": 4
-      },
-      {
-        "aspect": "thaumaturge:praecantatio",
-        "amount": 6
-      },
-      {
-        "aspect": "thaumaturge:sensus",
-        "amount": 6
-      }
-    ],
-    "ars_thaumaturgia:thread_runic_warding": [
-      {
-        "aspect": "thaumaturge:fabrico",
-        "amount": 4
-      },
-      {
-        "aspect": "thaumaturge:praecantatio",
-        "amount": 6
-      },
-      {
-        "aspect": "thaumaturge:praemunio",
-        "amount": 6
-      }
-    ],
-    "ars_thaumaturgia:thread_warp_warding": [
-      {
-        "aspect": "thaumaturge:fabrico",
-        "amount": 4
-      },
-      {
-        "aspect": "thaumaturge:praecantatio",
-        "amount": 6
-      },
-      {
-        "aspect": "thaumaturge:ordo",
-        "amount": 6
-      }
-    ],
+    "ars_thaumaturgia:thread_aura_siphoning": {
+      "neoforge:conditions": [
+        {
+          "type": "ars_thaumaturgia:feature",
+          "feature": "threads"
+        }
+      ],
+      "neoforge:value": [
+        {
+          "aspect": "thaumaturge:fabrico",
+          "amount": 4
+        },
+        {
+          "aspect": "thaumaturge:praecantatio",
+          "amount": 6
+        },
+        {
+          "aspect": "thaumaturge:auram",
+          "amount": 6
+        }
+      ]
+    },
+    "ars_thaumaturgia:thread_revealing": {
+      "neoforge:conditions": [
+        {
+          "type": "ars_thaumaturgia:feature",
+          "feature": "threads"
+        }
+      ],
+      "neoforge:value": [
+        {
+          "aspect": "thaumaturge:fabrico",
+          "amount": 4
+        },
+        {
+          "aspect": "thaumaturge:praecantatio",
+          "amount": 6
+        },
+        {
+          "aspect": "thaumaturge:sensus",
+          "amount": 6
+        }
+      ]
+    },
+    "ars_thaumaturgia:thread_runic_warding": {
+      "neoforge:conditions": [
+        {
+          "type": "ars_thaumaturgia:feature",
+          "feature": "threads"
+        }
+      ],
+      "neoforge:value": [
+        {
+          "aspect": "thaumaturge:fabrico",
+          "amount": 4
+        },
+        {
+          "aspect": "thaumaturge:praecantatio",
+          "amount": 6
+        },
+        {
+          "aspect": "thaumaturge:praemunio",
+          "amount": 6
+        }
+      ]
+    },
+    "ars_thaumaturgia:thread_warp_warding": {
+      "neoforge:conditions": [
+        {
+          "type": "ars_thaumaturgia:feature",
+          "feature": "threads"
+        }
+      ],
+      "neoforge:value": [
+        {
+          "aspect": "thaumaturge:fabrico",
+          "amount": 4
+        },
+        {
+          "aspect": "thaumaturge:praecantatio",
+          "amount": 6
+        },
+        {
+          "aspect": "thaumaturge:ordo",
+          "amount": 6
+        }
+      ]
+    },
     "ars_thaumaturgia:wand_cap_source_gem": {
       "neoforge:conditions": [
         {
@@ -1936,32 +2000,6 @@
         }
       ]
     },
-    "ars_thaumaturgia:void_chakram": {
-      "neoforge:conditions": [
-        {
-          "type": "ars_thaumaturgia:feature",
-          "feature": "weapons"
-        }
-      ],
-      "neoforge:value": [
-        {
-          "aspect": "thaumaturge:vacuos",
-          "amount": 12
-        },
-        {
-          "aspect": "thaumaturge:aversio",
-          "amount": 10
-        },
-        {
-          "aspect": "thaumaturge:alienis",
-          "amount": 6
-        },
-        {
-          "aspect": "thaumaturge:metallum",
-          "amount": 6
-        }
-      ]
-    },
     "#ars_thaumaturgia:aspects/shadowmetal_spell_katana": {
       "value": [
         {
@@ -2087,6 +2125,882 @@
         {
           "aspect": "thaumaturge:bestia",
           "amount": 2
+        }
+      ]
+    },
+    "ars_thaumaturgia:wildroot_bow": {
+      "neoforge:conditions": [
+        {
+          "type": "ars_thaumaturgia:feature",
+          "feature": "bosses"
+        },
+        {
+          "type": "ars_thaumaturgia:feature",
+          "feature": "weapons"
+        }
+      ],
+      "neoforge:value": [
+        {
+          "aspect": "thaumaturge:aversio",
+          "amount": 14
+        },
+        {
+          "aspect": "thaumaturge:volatus",
+          "amount": 10
+        },
+        {
+          "aspect": "thaumaturge:herba",
+          "amount": 8
+        },
+        {
+          "aspect": "thaumaturge:praecantatio",
+          "amount": 12
+        }
+      ]
+    },
+    "ars_thaumaturgia:prism_flail": {
+      "neoforge:conditions": [
+        {
+          "type": "ars_thaumaturgia:feature",
+          "feature": "bosses"
+        },
+        {
+          "type": "ars_thaumaturgia:feature",
+          "feature": "weapons"
+        }
+      ],
+      "neoforge:value": [
+        {
+          "aspect": "thaumaturge:aversio",
+          "amount": 16
+        },
+        {
+          "aspect": "thaumaturge:motus",
+          "amount": 12
+        },
+        {
+          "aspect": "thaumaturge:vitreus",
+          "amount": 10
+        },
+        {
+          "aspect": "thaumaturge:praecantatio",
+          "amount": 10
+        }
+      ]
+    },
+    "ars_thaumaturgia:threadbinder": {
+      "neoforge:conditions": [
+        {
+          "type": "ars_thaumaturgia:feature",
+          "feature": "bosses"
+        },
+        {
+          "type": "ars_thaumaturgia:feature",
+          "feature": "weapons"
+        }
+      ],
+      "neoforge:value": [
+        {
+          "aspect": "thaumaturge:vinculum",
+          "amount": 14
+        },
+        {
+          "aspect": "thaumaturge:fabrico",
+          "amount": 10
+        },
+        {
+          "aspect": "thaumaturge:aversio",
+          "amount": 10
+        },
+        {
+          "aspect": "thaumaturge:praecantatio",
+          "amount": 12
+        }
+      ]
+    },
+    "ars_thaumaturgia:weavers_shuttle": {
+      "neoforge:conditions": [
+        {
+          "type": "ars_thaumaturgia:feature",
+          "feature": "bosses"
+        },
+        {
+          "type": "ars_thaumaturgia:feature",
+          "feature": "weapons"
+        }
+      ],
+      "neoforge:value": [
+        {
+          "aspect": "thaumaturge:motus",
+          "amount": 12
+        },
+        {
+          "aspect": "thaumaturge:aversio",
+          "amount": 12
+        },
+        {
+          "aspect": "thaumaturge:fabrico",
+          "amount": 8
+        },
+        {
+          "aspect": "thaumaturge:praecantatio",
+          "amount": 12
+        }
+      ]
+    },
+    "ars_thaumaturgia:golem_lance": {
+      "neoforge:conditions": [
+        {
+          "type": "ars_thaumaturgia:feature",
+          "feature": "bosses"
+        },
+        {
+          "type": "ars_thaumaturgia:feature",
+          "feature": "weapons"
+        }
+      ],
+      "neoforge:value": [
+        {
+          "aspect": "thaumaturge:aversio",
+          "amount": 16
+        },
+        {
+          "aspect": "thaumaturge:potentia",
+          "amount": 10
+        },
+        {
+          "aspect": "thaumaturge:terra",
+          "amount": 10
+        },
+        {
+          "aspect": "thaumaturge:praecantatio",
+          "amount": 12
+        }
+      ]
+    },
+    "ars_thaumaturgia:source_maul": {
+      "neoforge:conditions": [
+        {
+          "type": "ars_thaumaturgia:feature",
+          "feature": "bosses"
+        },
+        {
+          "type": "ars_thaumaturgia:feature",
+          "feature": "weapons"
+        }
+      ],
+      "neoforge:value": [
+        {
+          "aspect": "thaumaturge:aversio",
+          "amount": 16
+        },
+        {
+          "aspect": "thaumaturge:terra",
+          "amount": 14
+        },
+        {
+          "aspect": "thaumaturge:potentia",
+          "amount": 10
+        },
+        {
+          "aspect": "thaumaturge:praecantatio",
+          "amount": 10
+        }
+      ]
+    },
+    "ars_thaumaturgia:fourfold_glaive": {
+      "neoforge:conditions": [
+        {
+          "type": "ars_thaumaturgia:feature",
+          "feature": "bosses"
+        },
+        {
+          "type": "ars_thaumaturgia:feature",
+          "feature": "weapons"
+        }
+      ],
+      "neoforge:value": [
+        {
+          "aspect": "thaumaturge:aversio",
+          "amount": 16
+        },
+        {
+          "aspect": "thaumaturge:ordo",
+          "amount": 10
+        },
+        {
+          "aspect": "thaumaturge:praecantatio",
+          "amount": 14
+        },
+        {
+          "aspect": "thaumaturge:motus",
+          "amount": 8
+        }
+      ]
+    },
+    "ars_thaumaturgia:spellguard_blade": {
+      "neoforge:conditions": [
+        {
+          "type": "ars_thaumaturgia:feature",
+          "feature": "weapons"
+        }
+      ],
+      "neoforge:value": [
+        {
+          "aspect": "thaumaturge:aversio",
+          "amount": 14
+        },
+        {
+          "aspect": "thaumaturge:praecantatio",
+          "amount": 14
+        },
+        {
+          "aspect": "thaumaturge:ordo",
+          "amount": 8
+        },
+        {
+          "aspect": "thaumaturge:praemunio",
+          "amount": 8
+        }
+      ]
+    },
+    "ars_thaumaturgia:hierophants_quill": {
+      "neoforge:conditions": [
+        {
+          "type": "ars_thaumaturgia:feature",
+          "feature": "bosses"
+        },
+        {
+          "type": "ars_thaumaturgia:feature",
+          "feature": "weapons"
+        }
+      ],
+      "neoforge:value": [
+        {
+          "aspect": "thaumaturge:cognitio",
+          "amount": 16
+        },
+        {
+          "aspect": "thaumaturge:volatus",
+          "amount": 10
+        },
+        {
+          "aspect": "thaumaturge:praecantatio",
+          "amount": 16
+        },
+        {
+          "aspect": "thaumaturge:tenebrae",
+          "amount": 6
+        }
+      ]
+    },
+    "ars_thaumaturgia:manuscript_fan": {
+      "neoforge:conditions": [
+        {
+          "type": "ars_thaumaturgia:feature",
+          "feature": "bosses"
+        },
+        {
+          "type": "ars_thaumaturgia:feature",
+          "feature": "weapons"
+        }
+      ],
+      "neoforge:value": [
+        {
+          "aspect": "thaumaturge:cognitio",
+          "amount": 14
+        },
+        {
+          "aspect": "thaumaturge:volatus",
+          "amount": 12
+        },
+        {
+          "aspect": "thaumaturge:praecantatio",
+          "amount": 14
+        },
+        {
+          "aspect": "thaumaturge:motus",
+          "amount": 8
+        }
+      ]
+    },
+    "ars_thaumaturgia:inkwell_blade": {
+      "neoforge:conditions": [
+        {
+          "type": "ars_thaumaturgia:feature",
+          "feature": "bosses"
+        },
+        {
+          "type": "ars_thaumaturgia:feature",
+          "feature": "weapons"
+        }
+      ],
+      "neoforge:value": [
+        {
+          "aspect": "thaumaturge:tenebrae",
+          "amount": 14
+        },
+        {
+          "aspect": "thaumaturge:aversio",
+          "amount": 16
+        },
+        {
+          "aspect": "thaumaturge:aqua",
+          "amount": 10
+        },
+        {
+          "aspect": "thaumaturge:praecantatio",
+          "amount": 12
+        }
+      ]
+    },
+    "ars_thaumaturgia:archwood_heart": {
+      "neoforge:conditions": [
+        {
+          "type": "ars_thaumaturgia:feature",
+          "feature": "bosses"
+        }
+      ],
+      "neoforge:value": [
+        {
+          "aspect": "thaumaturge:herba",
+          "amount": 16
+        },
+        {
+          "aspect": "thaumaturge:bestia",
+          "amount": 16
+        },
+        {
+          "aspect": "thaumaturge:victus",
+          "amount": 12
+        },
+        {
+          "aspect": "thaumaturge:praecantatio",
+          "amount": 12
+        }
+      ]
+    },
+    "ars_thaumaturgia:loom_eye": {
+      "neoforge:conditions": [
+        {
+          "type": "ars_thaumaturgia:feature",
+          "feature": "bosses"
+        }
+      ],
+      "neoforge:value": [
+        {
+          "aspect": "thaumaturge:fabrico",
+          "amount": 16
+        },
+        {
+          "aspect": "thaumaturge:sensus",
+          "amount": 14
+        },
+        {
+          "aspect": "thaumaturge:vinculum",
+          "amount": 12
+        },
+        {
+          "aspect": "thaumaturge:praecantatio",
+          "amount": 12
+        }
+      ]
+    },
+    "ars_thaumaturgia:golem_fist": {
+      "neoforge:conditions": [
+        {
+          "type": "ars_thaumaturgia:feature",
+          "feature": "bosses"
+        }
+      ],
+      "neoforge:value": [
+        {
+          "aspect": "thaumaturge:machina",
+          "amount": 16
+        },
+        {
+          "aspect": "thaumaturge:terra",
+          "amount": 14
+        },
+        {
+          "aspect": "thaumaturge:motus",
+          "amount": 12
+        },
+        {
+          "aspect": "thaumaturge:praecantatio",
+          "amount": 12
+        }
+      ]
+    },
+    "ars_thaumaturgia:blank_page": {
+      "neoforge:conditions": [
+        {
+          "type": "ars_thaumaturgia:feature",
+          "feature": "bosses"
+        }
+      ],
+      "neoforge:value": [
+        {
+          "aspect": "thaumaturge:cognitio",
+          "amount": 20
+        },
+        {
+          "aspect": "thaumaturge:vacuos",
+          "amount": 14
+        },
+        {
+          "aspect": "thaumaturge:praecantatio",
+          "amount": 16
+        },
+        {
+          "aspect": "thaumaturge:tenebrae",
+          "amount": 8
+        }
+      ]
+    },
+    "ars_thaumaturgia:loom_frame": {
+      "neoforge:conditions": [
+        {
+          "type": "ars_thaumaturgia:feature",
+          "feature": "bosses"
+        }
+      ],
+      "neoforge:value": [
+        {
+          "aspect": "thaumaturge:fabrico",
+          "amount": 16
+        },
+        {
+          "aspect": "thaumaturge:vinculum",
+          "amount": 10
+        },
+        {
+          "aspect": "thaumaturge:praecantatio",
+          "amount": 8
+        },
+        {
+          "aspect": "thaumaturge:herba",
+          "amount": 8
+        }
+      ]
+    },
+    "ars_thaumaturgia:empty_golem_body": {
+      "neoforge:conditions": [
+        {
+          "type": "ars_thaumaturgia:feature",
+          "feature": "bosses"
+        }
+      ],
+      "neoforge:value": [
+        {
+          "aspect": "thaumaturge:machina",
+          "amount": 16
+        },
+        {
+          "aspect": "thaumaturge:terra",
+          "amount": 16
+        },
+        {
+          "aspect": "thaumaturge:motus",
+          "amount": 10
+        },
+        {
+          "aspect": "thaumaturge:praecantatio",
+          "amount": 8
+        }
+      ]
+    },
+    "ars_thaumaturgia:familiar_archwood_stag": {
+      "neoforge:conditions": [
+        {
+          "type": "ars_thaumaturgia:feature",
+          "feature": "bosses"
+        },
+        {
+          "type": "ars_thaumaturgia:feature",
+          "feature": "summons"
+        }
+      ],
+      "neoforge:value": [
+        {
+          "aspect": "thaumaturge:bestia",
+          "amount": 10
+        },
+        {
+          "aspect": "thaumaturge:motus",
+          "amount": 8
+        },
+        {
+          "aspect": "thaumaturge:praecantatio",
+          "amount": 10
+        }
+      ]
+    },
+    "ars_thaumaturgia:infusion_rings": {
+      "neoforge:conditions": [
+        {
+          "type": "ars_thaumaturgia:feature",
+          "feature": "bosses"
+        },
+        {
+          "type": "ars_thaumaturgia:feature",
+          "feature": "summons"
+        }
+      ],
+      "neoforge:value": [
+        {
+          "aspect": "thaumaturge:auram",
+          "amount": 8
+        },
+        {
+          "aspect": "thaumaturge:potentia",
+          "amount": 6
+        },
+        {
+          "aspect": "thaumaturge:praecantatio",
+          "amount": 10
+        }
+      ]
+    },
+    "ars_thaumaturgia:glyph_summon_tortoise": {
+      "neoforge:conditions": [
+        {
+          "type": "ars_thaumaturgia:feature",
+          "feature": "bosses"
+        },
+        {
+          "type": "ars_thaumaturgia:feature",
+          "feature": "summons"
+        },
+        {
+          "type": "ars_thaumaturgia:feature",
+          "feature": "glyphs"
+        }
+      ],
+      "neoforge:value": [
+        {
+          "aspect": "thaumaturge:praecantatio",
+          "amount": 10
+        },
+        {
+          "aspect": "thaumaturge:praemunio",
+          "amount": 8
+        },
+        {
+          "aspect": "thaumaturge:terra",
+          "amount": 6
+        }
+      ]
+    },
+    "ars_thaumaturgia:glyph_summon_scholar": {
+      "neoforge:conditions": [
+        {
+          "type": "ars_thaumaturgia:feature",
+          "feature": "bosses"
+        },
+        {
+          "type": "ars_thaumaturgia:feature",
+          "feature": "summons"
+        },
+        {
+          "type": "ars_thaumaturgia:feature",
+          "feature": "glyphs"
+        }
+      ],
+      "neoforge:value": [
+        {
+          "aspect": "thaumaturge:praecantatio",
+          "amount": 12
+        },
+        {
+          "aspect": "thaumaturge:cognitio",
+          "amount": 10
+        }
+      ]
+    },
+    "ars_thaumaturgia:familiar_manuscript_moth": {
+      "neoforge:conditions": [
+        {
+          "type": "ars_thaumaturgia:feature",
+          "feature": "bosses"
+        },
+        {
+          "type": "ars_thaumaturgia:feature",
+          "feature": "summons"
+        }
+      ],
+      "neoforge:value": [
+        {
+          "aspect": "thaumaturge:volatus",
+          "amount": 10
+        },
+        {
+          "aspect": "thaumaturge:cognitio",
+          "amount": 6
+        },
+        {
+          "aspect": "thaumaturge:praecantatio",
+          "amount": 10
+        }
+      ]
+    },
+    "ars_thaumaturgia:lance_b": {
+      "neoforge:conditions": [
+        {
+          "type": "ars_thaumaturgia:feature",
+          "feature": "bosses"
+        },
+        {
+          "type": "ars_thaumaturgia:feature",
+          "feature": "weapons"
+        }
+      ],
+      "neoforge:value": [
+        {
+          "aspect": "thaumaturge:aversio",
+          "amount": 14
+        },
+        {
+          "aspect": "thaumaturge:herba",
+          "amount": 12
+        },
+        {
+          "aspect": "thaumaturge:terra",
+          "amount": 8
+        },
+        {
+          "aspect": "thaumaturge:praecantatio",
+          "amount": 12
+        }
+      ]
+    },
+    "ars_thaumaturgia:oathbound_spear": {
+      "neoforge:conditions": [
+        {
+          "type": "ars_thaumaturgia:feature",
+          "feature": "weapons"
+        }
+      ],
+      "neoforge:value": [
+        {
+          "aspect": "thaumaturge:aversio",
+          "amount": 14
+        },
+        {
+          "aspect": "thaumaturge:motus",
+          "amount": 10
+        },
+        {
+          "aspect": "thaumaturge:volatus",
+          "amount": 8
+        },
+        {
+          "aspect": "thaumaturge:praecantatio",
+          "amount": 12
+        }
+      ]
+    },
+    "ars_thaumaturgia:chakram_a": {
+      "neoforge:conditions": [
+        {
+          "type": "ars_thaumaturgia:feature",
+          "feature": "weapons"
+        }
+      ],
+      "neoforge:value": [
+        {
+          "aspect": "thaumaturge:aversio",
+          "amount": 12
+        },
+        {
+          "aspect": "thaumaturge:motus",
+          "amount": 10
+        },
+        {
+          "aspect": "thaumaturge:potentia",
+          "amount": 8
+        },
+        {
+          "aspect": "thaumaturge:praecantatio",
+          "amount": 12
+        }
+      ]
+    },
+    "ars_thaumaturgia:sourcestone_bulwark": {
+      "neoforge:conditions": [
+        {
+          "type": "ars_thaumaturgia:feature",
+          "feature": "bulwark"
+        }
+      ],
+      "neoforge:value": [
+        {
+          "aspect": "thaumaturge:praemunio",
+          "amount": 14
+        },
+        {
+          "aspect": "thaumaturge:terra",
+          "amount": 10
+        },
+        {
+          "aspect": "thaumaturge:praecantatio",
+          "amount": 8
+        },
+        {
+          "aspect": "thaumaturge:machina",
+          "amount": 4
+        }
+      ]
+    },
+    "#ars_thaumaturgia:aspects/umbral_sourcelink": {
+      "value": [
+        {
+          "aspect": "thaumaturge:praecantatio",
+          "amount": 10
+        },
+        {
+          "aspect": "thaumaturge:tenebrae",
+          "amount": 8
+        },
+        {
+          "aspect": "thaumaturge:potentia",
+          "amount": 8
+        },
+        {
+          "aspect": "thaumaturge:vitium",
+          "amount": 4
+        }
+      ]
+    },
+    "#ars_thaumaturgia:aspects/source_gem_casting_bracelet": {
+      "value": [
+        {
+          "aspect": "thaumaturge:praecantatio",
+          "amount": 12
+        },
+        {
+          "aspect": "thaumaturge:instrumentum",
+          "amount": 8
+        },
+        {
+          "aspect": "thaumaturge:vitreus",
+          "amount": 6
+        }
+      ]
+    },
+    "#ars_thaumaturgia:aspects/thauminite_source_jar": {
+      "value": [
+        {
+          "aspect": "thaumaturge:praecantatio",
+          "amount": 10
+        },
+        {
+          "aspect": "thaumaturge:vitreus",
+          "amount": 8
+        },
+        {
+          "aspect": "thaumaturge:metallum",
+          "amount": 6
+        },
+        {
+          "aspect": "thaumaturge:vacuos",
+          "amount": 4
+        }
+      ]
+    },
+    "#ars_thaumaturgia:aspects/thauminite_relay": {
+      "value": [
+        {
+          "aspect": "thaumaturge:praecantatio",
+          "amount": 8
+        },
+        {
+          "aspect": "thaumaturge:motus",
+          "amount": 8
+        },
+        {
+          "aspect": "thaumaturge:metallum",
+          "amount": 6
+        }
+      ]
+    },
+    "#ars_thaumaturgia:aspects/thauminite_spell_turret": {
+      "value": [
+        {
+          "aspect": "thaumaturge:praecantatio",
+          "amount": 12
+        },
+        {
+          "aspect": "thaumaturge:machina",
+          "amount": 8
+        },
+        {
+          "aspect": "thaumaturge:metallum",
+          "amount": 6
+        },
+        {
+          "aspect": "thaumaturge:aversio",
+          "amount": 4
+        }
+      ]
+    },
+    "#ars_thaumaturgia:aspects/revolver_frame_sigil": {
+      "value": [
+        {
+          "aspect": "thaumaturge:metallum",
+          "amount": 6
+        },
+        {
+          "aspect": "thaumaturge:praecantatio",
+          "amount": 8
+        },
+        {
+          "aspect": "thaumaturge:aversio",
+          "amount": 6
+        },
+        {
+          "aspect": "thaumaturge:sensus",
+          "amount": 4
+        }
+      ]
+    },
+    "#ars_thaumaturgia:aspects/revolver_frame_glyph": {
+      "value": [
+        {
+          "aspect": "thaumaturge:metallum",
+          "amount": 6
+        },
+        {
+          "aspect": "thaumaturge:praecantatio",
+          "amount": 10
+        },
+        {
+          "aspect": "thaumaturge:aversio",
+          "amount": 6
+        },
+        {
+          "aspect": "thaumaturge:permutatio",
+          "amount": 4
+        }
+      ]
+    },
+    "#ars_thaumaturgia:aspects/revolver_frame_overcharge": {
+      "value": [
+        {
+          "aspect": "thaumaturge:metallum",
+          "amount": 6
+        },
+        {
+          "aspect": "thaumaturge:praecantatio",
+          "amount": 8
+        },
+        {
+          "aspect": "thaumaturge:aversio",
+          "amount": 8
+        },
+        {
+          "aspect": "thaumaturge:potentia",
+          "amount": 8
         }
       ]
     }

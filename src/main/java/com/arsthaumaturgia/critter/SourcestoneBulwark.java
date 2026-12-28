@@ -152,7 +152,11 @@ public class SourcestoneBulwark extends PathfinderMob {
     @Override
     protected void dropCustomDeathLoot(ServerLevel level, DamageSource source, boolean recentlyHit) {
         super.dropCustomDeathLoot(level, source, recentlyHit);
-        spawnAtLocation(ATCritters.SOURCESTONE_BULWARK_ITEM.get());
+        // It has to be mended again, the same as one picked up hurt.
+        ItemStack item = new ItemStack(ATCritters.SOURCESTONE_BULWARK_ITEM.get());
+        item.set(ATRegistry.BULWARK_HEALTH.get(), 1.0F);
+        if (hasCustomName()) item.set(DataComponents.CUSTOM_NAME, getCustomName());
+        spawnAtLocation(item);
     }
 
     @Override

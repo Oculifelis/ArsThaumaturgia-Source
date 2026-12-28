@@ -1,0 +1,62 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "ars_thaumaturgia:feature",
+      "feature": "bosses"
+    },
+    {
+      "type": "ars_thaumaturgia:feature",
+      "feature": "summons"
+    },
+    {
+      "type": "ars_thaumaturgia:feature",
+      "feature": "glyphs"
+    }
+  ],
+  "type": "thaumaturge:infusion",
+  "catalyst": {
+    "item": "ars_nouveau:blank_parchment"
+  },
+  "components": [
+    {
+      "item": "ars_thaumaturgia:golem_fist"
+    },
+    {
+      "item": "ars_nouveau:sourcestone"
+    },
+    {
+      "item": "ars_nouveau:sourcestone"
+    },
+    {
+      "item": "ars_nouveau:green_archwood_sapling"
+    },
+    {
+      "item": "ars_nouveau:conjuration_essence"
+    },
+    {
+      "item": "ars_nouveau:earth_essence"
+    }
+  ],
+  "aspects": [
+    {
+      "aspect": "thaumaturge:praemunio",
+      "amount": 24
+    },
+    {
+      "aspect": "thaumaturge:terra",
+      "amount": 24
+    },
+    {
+      "aspect": "thaumaturge:praecantatio",
+      "amount": 12
+    }
+  ],
+  "instability": 5,
+  "research": {
+    "entry": "ars_thaumaturgia:tortoise_summon"
+  },
+  "result": {
+    "id": "ars_thaumaturgia:glyph_summon_tortoise",
+    "count": 1
+  }
+}

@@ -41,6 +41,7 @@ import java.util.concurrent.atomic.AtomicBoolean;
  * small Vis Crystal of that item's main aspect instead. Only plain items from a stack are ever kept. Perditio Thaumaturge spells cost its owner a little less Vis.
  */
 public class FamiliarPech extends FamiliarEntity {
+    /** Not a file in the jar: the client recolors Thaumaturge's mage Pech under this name. */
     public static final ResourceLocation TEXTURE = ArsThaumaturgia.id("textures/entity/familiar_pech.png");
     public static final double GATHER_RANGE = 6.0;
     public static final double OWNER_RANGE = 10.0;

@@ -2,6 +2,7 @@ package com.arsthaumaturgia.mixin;
 
 import com.arsthaumaturgia.infusion.InfusionPoints;
 import com.arsthaumaturgia.infusion.InfusionSource;
+import com.arsthaumaturgia.summon.rings.InfusionRingsTile;
 import com.leclowndu93150.thaumaturge.content.infusion.BlockEntityInfusionMatrix;
 import com.leclowndu93150.thaumaturge.content.infusion.InfusionCraftJob;
 import com.leclowndu93150.thaumaturge.content.infusion.InfusionInput;
@@ -47,6 +48,7 @@ abstract class InfusionSourceMixin implements InfusionPoints {
     @Unique private ResourceLocation arsThaumaturgia$pendingRecipe;
     @Unique private int arsThaumaturgia$pendingPoints;
     @Unique private int arsThaumaturgia$points;
+    @Unique private boolean arsThaumaturgia$failed;
 
     @Unique
     private BlockEntityInfusionMatrix arsThaumaturgia$self() {
@@ -91,6 +93,7 @@ abstract class InfusionSourceMixin implements InfusionPoints {
         arsThaumaturgia$sourceShort = false;
         // the job holds what the altar really charges, less than the recipe asks when the pillars make it cheaper
         arsThaumaturgia$points = arsThaumaturgia$pendingPoints + (job == null ? 0 : job.essentia().totalAmount());
+        if (job != null) InfusionRingsTile.started(level, arsThaumaturgia$self().getBlockPos(), player, job.essentia(), cost);
     }
 
     /** Draws this cycle's Source. False when the craft must stall this cycle. */
@@ -133,7 +136,9 @@ abstract class InfusionSourceMixin implements InfusionPoints {
             "Lcom/leclowndu93150/thaumaturge/content/infusion/BlockEntityInfusionMatrix;finishCraft(Lnet/minecraft/server/level/ServerLevel;)V"))
     private void arsThaumaturgia$sourceBeforeFinish(BlockEntityInfusionMatrix self, ServerLevel level, Operation<Void> original) {
         if (arsThaumaturgia$paySource(level) && arsThaumaturgia$sourceOwed <= 0) {
+            arsThaumaturgia$failed = false;
             original.call(self, level);
+            if (!arsThaumaturgia$failed) InfusionRingsTile.finished(level, self.getBlockPos());
         }
     }
 
@@ -142,6 +147,8 @@ abstract class InfusionSourceMixin implements InfusionPoints {
         arsThaumaturgia$sourceOwed = 0;
         arsThaumaturgia$sourceTotal = 0;
         arsThaumaturgia$sourceShort = false;
+        arsThaumaturgia$failed = true;
+        InfusionRingsTile.failed(level, arsThaumaturgia$self().getBlockPos());
     }
 
     @Inject(method = "readout", at = @At("RETURN"), cancellable = true)

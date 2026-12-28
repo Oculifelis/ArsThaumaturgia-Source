@@ -47,6 +47,7 @@ final class AddonGearSelfTest extends StageSelfTest {
         scene("source gem cap", this::gemCap);
         if (ModList.get().isLoaded("thaumaturgicbases")) {
             scene("source gem casting bracelet", () -> Bases.bracelet(this));
+            scene("framed muskets", () -> Bases.muskets(this));
             // Bases lets each player fire with either mouse button.
             for (boolean left : new boolean[] {false, true}) {
                 String button = left ? ", left button" : ", right button";
@@ -306,26 +307,44 @@ final class AddonGearSelfTest extends StageSelfTest {
             return lost(target);
         }
 
-        /** An empty gun with no jars loads from 60 Mana, and does nothing with less. */
-        private static void reload(AddonGearSelfTest t, ServerPlayer player, Mob target, int want) {
+        /** An empty gun with no jars stays empty, and takes no Mana however full the bar is. */
+        private static void emptyGun(AddonGearSelfTest t, ServerPlayer player, Mob target) {
             t.advance(40);
             load(player.getMainHandItem(), 0);
-            mana(player).setMana(30);
-            float dry = shoot(t, player, target);
-            t.check(dry == 0 && shots(player.getMainHandItem()) == 0, "an empty gun with 30 mana did " + dry + " damage and holds " + shots(player.getMainHandItem()));
-            t.advance(40);
-            mana(player).setMana(200);
+            mana(player).setMana(mana(player).getMaxMana());
             double before = mana(player).getCurrentMana();
             pull(t, player);
             double paid = before - mana(player).getCurrentMana();
-            spam(t, player);
-            t.saw("the Mana reload took {} and loaded {}", paid, shots(player.getMainHandItem()));
-            t.check(near(paid, 60, 0.1), "the reload took " + paid + " mana, wanted 60");
-            t.check(shots(player.getMainHandItem()) == want, "the reload loaded " + shots(player.getMainHandItem()) + " shots, wanted " + want);
+            t.check(shots(player.getMainHandItem()) == 0, "an empty gun with no jars loaded " + shots(player.getMainHandItem()) + " shots");
+            t.check(near(paid, 0, 0.01), "an empty gun with no jars took " + paid + " mana");
+            t.advance(40);
+            float dry = shoot(t, player, target);
+            t.check(dry == 0 && shots(player.getMainHandItem()) == 0, "an empty gun did " + dry + " damage and holds " + shots(player.getMainHandItem()));
+            t.saw("the empty gun took {} Mana and loaded {}", paid, shots(player.getMainHandItem()));
+            load(player.getMainHandItem(), 1);
             wrongButton(t, player);
             load(player.getMainHandItem(), 0);
             wrongButton(t, player);
             t.advance(40);
+        }
+
+        /** Each frame fits a musket, the book shows how, and an empty one takes no Mana either. */
+        static void muskets(AddonGearSelfTest t) {
+            var player = t.login("ATMusket");
+            t.bigMana(player);
+            var cow = target(t);
+            var musket = com.thaumaturgicbases.revolver.TBRevolver.MUSKET.get();
+            var chapters = t.level.registryAccess().registryOrThrow(com.leclowndu93150.thaumaturge.api.research.IResearchEntry.REGISTRY_KEY);
+            for (String frame : List.of("sigil", "glyph", "overcharge")) {
+                ItemStack gun = fit(t, player, new ItemStack(musket), frame);
+                ItemStack fitted = com.thaumaturgicbases.revolver.RevolverItem.frameItem(gun, t.level.registryAccess());
+                t.check(gun.is(musket) && fitted.is(item("ars_thaumaturgia:revolver_frame_" + frame)), "the table made " + gun + " with " + fitted + " for the " + frame + " frame");
+                var chapter = chapters.get(ArsThaumaturgia.id(frame.equals("overcharge") ? "overcharge_frame" : "glyph_frames"));
+                t.check(chapter != null && chapter.stages().stream().anyMatch(s -> s.recipes().contains(ArsThaumaturgia.id("smithing/musket_frame_" + frame))),
+                        "no chapter shows the " + frame + " frame on a musket");
+                player.setItemInHand(InteractionHand.MAIN_HAND, gun);
+                emptyGun(t, player, cow);
+            }
         }
 
         static void sigil(AddonGearSelfTest t, boolean left) {
@@ -351,7 +370,7 @@ final class AddonGearSelfTest extends StageSelfTest {
             t.check(near(second, 22.5, 0.05) && cleared, "the marked shot did " + second + ", wanted 22.5 and the mark gone");
             t.check(near(third, 15, 0.05), "the shot after it did " + third + ", wanted 15");
             t.check(near(late, 15, 0.05), "a mark older than 10 seconds still gave " + late);
-            reload(t, player, cow, 1);
+            emptyGun(t, player, cow);
             ItemStack swapped = fit(t, player, player.getMainHandItem().copy(), "glyph");
             t.check(held(player, s -> s.is(item("ars_thaumaturgia:revolver_frame_sigil"))) == 1, "the replaced Sigil frame was not handed back");
             cow.removeAllEffects();
@@ -377,6 +396,8 @@ final class AddonGearSelfTest extends StageSelfTest {
                 // Freeze and burning can leave a hurt cooldown that subtracts the previous hit.
                 cow.invulnerableTime = 0;
                 float damage = shoot(t, player, cow);
+                var slow = cow.getEffect(MobEffects.MOVEMENT_SLOWDOWN);
+                t.check(slow == null || cow.getTicksFrozen() > 0, "shot " + i + " slowed the cow without Freeze, where Snare gives its own effect");
                 boolean pushed = cow.getDeltaMovement().horizontalDistance() > 0.8;
                 boolean worked = damage > 13.5 || !cow.getActiveEffects().isEmpty() || cow.getRemainingFireTicks() > 0 || cow.getTicksFrozen() > 0 || pushed;
                 seen.append(i).append(':').append(damage).append(damage > 13.5 ? " harm" : pushed ? " push" : cow.getRemainingFireTicks() > 0 ? " fire"
@@ -391,7 +412,7 @@ final class AddonGearSelfTest extends StageSelfTest {
             t.saw("{}", seen);
             t.check(even == 8, even + " of 8 second shots carried a glyph");
             t.check(odd == 0, odd + " of 8 first shots carried a glyph");
-            reload(t, player, cow, 2);
+            emptyGun(t, player, cow);
         }
 
         static void overcharge(AddonGearSelfTest t, boolean leftButton) {
@@ -418,7 +439,38 @@ final class AddonGearSelfTest extends StageSelfTest {
             t.check(near(hit, 22, 0.05), "a shot did " + hit + ", wanted 22");
             t.check(near(paid, 40, 0.1), "a shot took " + paid + " mana, wanted 40");
             t.check(low == 0 && shots(player.getMainHandItem()) == left && left == 1, "below half a bar it did " + low + " damage and kept " + shots(player.getMainHandItem()) + " of " + left);
-            reload(t, player, cow, 1);
+            emptyGun(t, player, cow);
+            sourceReload(t, player);
+        }
+
+        /** Source Jars pay half the Aversio of a reload, so two reloads use up one point, and none without Source. */
+        private static void sourceReload(AddonGearSelfTest t, ServerPlayer player) {
+            var at = t.base.west(2);
+            t.put(at, com.hollingsworth.arsnouveau.setup.registry.BlockRegistry.SOURCE_JAR.get().defaultBlockState());
+            var source = (com.hollingsworth.arsnouveau.common.block.tile.SourceJarTile) t.level.getBlockEntity(at);
+            var aversio = com.leclowndu93150.thaumaturge.api.aspect.TTAspects.AVERSIO;
+            var held = com.leclowndu93150.thaumaturge.api.aspect.AspectList.EMPTY.add(
+                    com.leclowndu93150.thaumaturge.api.aspect.Aspects.resolve(t.level, aversio), 10);
+            var jar = new ItemStack(item("thaumaturge:jar_normal"));
+            jar.set(com.leclowndu93150.thaumaturge.registry.TTDataComponents.ESSENTIA_CONTENTS.get(),
+                    new com.leclowndu93150.thaumaturge.api.essentia.EssentiaList(held));
+            var gun = player.getMainHandItem();
+            gun.set(com.thaumaturgicbases.revolver.TBRevolver.JAR_CONTENTS.get(),
+                    net.minecraft.world.item.component.ItemContainerContents.fromItems(List.of(jar)));
+            source.setSource(1000);
+            int[] left = new int[3];
+            for (int i = 0; i < 3; i++) {
+                if (i == 2) source.setSource(50);
+                t.advance(40);
+                load(gun, 0);
+                pull(t, player);
+                t.check(shots(gun) > 0, "reload " + i + " with a filled jar loaded nothing");
+                left[i] = com.thaumaturgicbases.revolver.RevolverItem.aversio(com.thaumaturgicbases.revolver.RevolverItem.jars(gun).getFirst(), t.level.registryAccess());
+                if (i == 1) t.check(source.getSource() == 800, "two reloads left " + source.getSource() + " Source of 1000, wanted 800");
+            }
+            t.saw("Aversio after each reload: {} {} {}", left[0], left[1], left[2]);
+            t.check(left[0] == left[1] && left[1] < 10, "two reloads with Source left " + left[0] + " and " + left[1] + " Aversio of 10");
+            t.check(left[2] == left[1] - (10 - left[1]) && source.getSource() == 50, "a reload short on Source left " + left[2] + " Aversio and " + source.getSource() + " Source");
         }
     }
 }

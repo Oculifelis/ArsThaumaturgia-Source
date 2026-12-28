@@ -6,6 +6,7 @@ import com.arsthaumaturgia.critter.SourceFerrySealBehavior;
 import com.arsthaumaturgia.critter.SpilledSource;
 import com.arsthaumaturgia.critter.WixieCrucibleCapBlockEntity;
 import com.arsthaumaturgia.registry.ATCritters;
+import com.arsthaumaturgia.registry.ATRegistry;
 import com.hollingsworth.arsnouveau.api.registry.FamiliarRegistry;
 import com.hollingsworth.arsnouveau.api.registry.RitualRegistry;
 import com.hollingsworth.arsnouveau.api.registry.SpellCasterRegistry;
@@ -149,6 +150,7 @@ final class CritterFaultsSelfTest {
         scene("ritual golem reloaded, lever left on", this::ritualReload);
         scene("wisp binding with no player", this::bindingAlone);
         scene("golem and a binding for nobody", this::bindingGolem);
+        scene("golem and a ritual with a chapter", this::chapterGolem);
         scene("ferry seal gone, jars full", () -> ferryStranded(true));
         scene("ferry seal gone, jars gone", () -> ferryStranded(false));
         scene("ferry golem killed", this::ferryKilled);
@@ -293,6 +295,9 @@ final class CritterFaultsSelfTest {
 
     private void ritualLost(boolean kill) {
         ritualSetup(2);
+        for (int i = 0; i < 2; i++) {
+            ((Container) level.getBlockEntity(chest)).getItem(i).set(net.minecraft.core.component.DataComponents.CUSTOM_NAME, net.minecraft.network.chat.Component.literal("Marked"));
+        }
         EntityThaumaturgeGolem golem = golem(at.offset(-4, 0, 2), "sourcewood", null);
         use(lever, ItemStack.EMPTY);
         if (!check(until(1200, () -> RitualSealBehavior.carried(golem) != null), "The golem never fetched the tablet")) return;
@@ -308,6 +313,8 @@ final class CritterFaultsSelfTest {
         check(golem.isRemoved(), "The golem is still there");
         int found = lying(s -> s.is(tablet().getItem())) + held(s -> s.is(tablet().getItem()));
         check(found == 1, "The golem was lost with its tablet, " + found + " came back");
+        Predicate<ItemStack> marked = s -> s.is(tablet().getItem()) && s.has(net.minecraft.core.component.DataComponents.CUSTOM_NAME);
+        check(lying(marked) + held(marked) == 1, "the tablet came back without its name");
         golem(at.offset(-4, 0, 2), "sourcewood", null);
         check(until(2400, this::ritualRuns), "A second golem never finished the ritual");
     }
@@ -368,6 +375,25 @@ final class CritterFaultsSelfTest {
         ticks(20);
         use(lever, ItemStack.EMPTY);
         check(until(2400, this::ritualRuns), "with the Wisp gone the golem did not start the ritual");
+    }
+
+    /** The golem lights a ritual with a chapter only for a brazier whose last user has finished it. */
+    private void chapterGolem() {
+        ResourceLocation chapter = ArsThaumaturgia.id("flux_cleansing");
+        ritualSetup(1, ArsThaumaturgia.id("ritual_flux_cleansing"));
+        use(brazier, ItemStack.EMPTY);
+        com.leclowndu93150.thaumaturge.api.capability.PlayerResearchAccess.of(player).forget(chapter);
+        golem(at.offset(-4, 0, 2), "sourcewood", null);
+        use(lever, ItemStack.EMPTY);
+        until(2400, () -> level.getBlockEntity(brazier) instanceof RitualBrazierTile t && t.ritual != null);
+        ticks(100);
+        var tile = (RitualBrazierTile) level.getBlockEntity(brazier);
+        check(tile.ritual != null && !tile.ritual.isRunning(), "without the chapter the golem left " + (tile.ritual == null ? "no tablet" : "a ritual that runs"));
+        com.leclowndu93150.thaumaturge.content.research.ResearchManager.complete(player, chapter);
+        use(lever, ItemStack.EMPTY);
+        ticks(20);
+        use(lever, ItemStack.EMPTY);
+        check(until(2400, this::ritualRuns), "with the chapter the golem did not start the ritual");
     }
 
     private static void fill(ISourceCap jar) {
@@ -718,6 +744,8 @@ final class CritterFaultsSelfTest {
         ticks(40);
         check(lying(s -> s.is(ATCritters.SOURCESTONE_BULWARK_ITEM.get())) == 1, "The dead Bulwark gave its item back "
                 + lying(s -> s.is(ATCritters.SOURCESTONE_BULWARK_ITEM.get())) + " times");
+        check(lying(s -> s.is(ATCritters.SOURCESTONE_BULWARK_ITEM.get()) && s.has(ATRegistry.BULWARK_HEALTH.get())) == 1,
+                "the dead Bulwark's item is as good as new");
     }
 
     // --- jars, courier, wisp, wixie ---
@@ -949,6 +977,13 @@ final class CritterFaultsSelfTest {
         } else {
             check(crafted, "The cap did not craft " + recipe.rawResult() + " with 60 Source in each of two jars, heat " + crucible.getHeat()
                     + ", essentia " + storage(jar).contents().entries() + ", chest " + store.getItem(0) + ", wixie alive " + wixie.isAlive());
+            check(crucible.getTank().getFluidAmount() == 950, "The craft left " + crucible.getTank().getFluidAmount() + " water, wanted 950");
+            for (var each : recipes) {
+                ItemStack named = each.rawResult().copy();
+                named.set(net.minecraft.core.component.DataComponents.CUSTOM_NAME, net.minecraft.network.chat.Component.literal("Mine"));
+                var found = WixieCrucibleCapBlockEntity.findRecipe(level, named);
+                check(found != null && ItemStack.isSameItemSameComponents(found.rawResult(), each.rawResult()), "A renamed " + each.rawResult() + " is not known to the cap");
+            }
             check(s1.getSource() + s2.getSource() == 20, "The craft left " + (s1.getSource() + s2.getSource()) + " Source, wanted 20");
         }
         wixie.discard();

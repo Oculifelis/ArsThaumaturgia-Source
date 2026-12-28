@@ -1,0 +1,61 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "ars_thaumaturgia:feature",
+      "feature": "weapons"
+    }
+  ],
+  "category": "ars_thaumaturgia:ars_thaumaturgia",
+  "name": "research.ars_thaumaturgia.returning_arms.title",
+  "parents": [
+    "ars_thaumaturgia:source_armaments"
+  ],
+  "column": 7,
+  "row": 4,
+  "icons": [
+    "ars_thaumaturgia:oathbound_spear",
+    "ars_thaumaturgia:chakram_a"
+  ],
+  "stages": [
+    {
+      "text": "research.ars_thaumaturgia.returning_arms.stage_0",
+      "required_knowledge": [
+        {
+          "type": "theory",
+          "category": "thaumaturge:infusion",
+          "amount": 1
+        },
+        {
+          "type": "theory",
+          "category": "thaumaturge:artifice",
+          "amount": 1
+        }
+      ],
+      "required_research": [
+        "ars_thaumaturgia:milestone_wilden_tribute"
+      ]
+    },
+    {
+      "text": "research.ars_thaumaturgia.returning_arms.stage_1",
+      "recipes": [
+        "ars_thaumaturgia:infusion/oathbound_spear",
+        "ars_thaumaturgia:infusion/chakram_a"
+      ]
+    }
+  ],
+  "note_aspects": [
+    {
+      "aspect": "thaumaturge:aversio",
+      "amount": 4
+    },
+    {
+      "aspect": "thaumaturge:motus",
+      "amount": 4
+    },
+    {
+      "aspect": "thaumaturge:volatus",
+      "amount": 3
+    }
+  ],
+  "complexity": 3
+}

@@ -9,7 +9,7 @@
   "exp": 55,
   "inputs": [
     {
-      "item": "thaumaturge:ingot_thaumium"
+      "tag": "c:plates/thaumium"
     },
     {
       "type": "neoforge:components",

@@ -1,0 +1,16 @@
+{
+  "replace": false,
+  "values": [
+    "#c:chests",
+    "#c:barrels",
+    "#minecraft:shulker_boxes",
+    {
+      "id": "ars_nouveau:repository",
+      "required": false
+    },
+    {
+      "id": "thaumaturge:hungry_chest",
+      "required": false
+    }
+  ]
+}

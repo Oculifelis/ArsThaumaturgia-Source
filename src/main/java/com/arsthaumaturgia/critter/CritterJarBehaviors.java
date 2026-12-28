@@ -230,7 +230,7 @@ public final class CritterJarBehaviors {
             for (Direction dir : Direction.values()) {
                 if (dir == Direction.UP) continue;
                 BlockEntity be = level.getBlockEntity(pos.relative(dir));
-                if (be instanceof BlockEntityCrucible crucible) {
+                if (be instanceof BlockEntityCrucible crucible && !crucible.getTank().isEmpty()) {
                     warmCrucible(level, crucible, cfg.heat(), cfg.heatCap());
                 }
             }

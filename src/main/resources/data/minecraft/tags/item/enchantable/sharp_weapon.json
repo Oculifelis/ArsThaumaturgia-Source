@@ -1,0 +1,28 @@
+{
+  "values": [
+    {
+      "id": "ars_thaumaturgia:source_maul",
+      "required": false
+    },
+    {
+      "id": "ars_thaumaturgia:fourfold_glaive",
+      "required": false
+    },
+    {
+      "id": "ars_thaumaturgia:hierophants_quill",
+      "required": false
+    },
+    {
+      "id": "ars_thaumaturgia:manuscript_fan",
+      "required": false
+    },
+    {
+      "id": "ars_thaumaturgia:inkwell_blade",
+      "required": false
+    },
+    {
+      "id": "ars_thaumaturgia:spellguard_blade",
+      "required": false
+    }
+  ]
+}

@@ -40,7 +40,7 @@
       "item": "ars_nouveau:source_gem"
     },
     {
-      "item": "thaumaturge:ingot_void"
+      "tag": "c:plates/void_metal"
     },
     {
       "item": "thaumaturge:salis_mundus"
@@ -49,7 +49,7 @@
       "item": "ars_nouveau:source_gem"
     },
     {
-      "item": "thaumaturge:ingot_void"
+      "tag": "c:plates/void_metal"
     },
     {
       "item": "thaumaturge:salis_mundus"

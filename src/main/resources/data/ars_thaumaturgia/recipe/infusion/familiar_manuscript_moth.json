@@ -1,0 +1,68 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "ars_thaumaturgia:feature",
+      "feature": "bosses"
+    },
+    {
+      "type": "ars_thaumaturgia:feature",
+      "feature": "summons"
+    }
+  ],
+  "type": "thaumaturge:infusion",
+  "catalyst": {
+    "item": "minecraft:saddle"
+  },
+  "components": [
+    {
+      "item": "ars_thaumaturgia:blank_page"
+    },
+    {
+      "item": "minecraft:paper"
+    },
+    {
+      "item": "minecraft:paper"
+    },
+    {
+      "item": "ars_nouveau:wilden_wing"
+    },
+    {
+      "item": "ars_nouveau:wilden_wing"
+    },
+    {
+      "item": "ars_nouveau:source_jar"
+    },
+    {
+      "item": "ars_nouveau:air_essence"
+    },
+    {
+      "item": "ars_nouveau:conjuration_essence"
+    }
+  ],
+  "aspects": [
+    {
+      "aspect": "thaumaturge:volatus",
+      "amount": 48
+    },
+    {
+      "aspect": "thaumaturge:praecantatio",
+      "amount": 32
+    },
+    {
+      "aspect": "thaumaturge:motus",
+      "amount": 24
+    },
+    {
+      "aspect": "thaumaturge:bestia",
+      "amount": 16
+    }
+  ],
+  "instability": 7,
+  "research": {
+    "entry": "ars_thaumaturgia:manuscript_moth"
+  },
+  "result": {
+    "id": "ars_thaumaturgia:familiar_manuscript_moth",
+    "count": 1
+  }
+}

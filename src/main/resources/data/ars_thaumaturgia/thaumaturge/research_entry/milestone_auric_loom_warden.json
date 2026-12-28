@@ -1,0 +1,22 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "ars_thaumaturgia:feature",
+      "feature": "bosses"
+    }
+  ],
+  "category": "ars_thaumaturgia:milestones",
+  "name": "research.ars_thaumaturgia.milestone_auric_loom_warden.title",
+  "parents": [],
+  "column": 2,
+  "row": 6,
+  "icons": [
+    "ars_thaumaturgia:loom_eye"
+  ],
+  "stages": [
+    {
+      "text": "research.ars_thaumaturgia.milestone_auric_loom_warden.stage_0"
+    }
+  ],
+  "complexity": 1
+}

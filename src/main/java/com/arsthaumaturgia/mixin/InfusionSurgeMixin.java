@@ -1,6 +1,7 @@
 package com.arsthaumaturgia.mixin;
 
 import com.arsthaumaturgia.block.SourceStabilizerPylonBlockEntity;
+import com.arsthaumaturgia.config.ATFeatures;
 import com.leclowndu93150.thaumaturge.content.infusion.BlockEntityInfusionMatrix;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
@@ -19,7 +20,7 @@ abstract class InfusionSurgeMixin {
                     + "trigger(Lnet/minecraft/server/level/ServerLevel;Lnet/minecraft/core/BlockPos;Ljava/util/List;F)V"))
     private void arsThaumaturgia$absorbSurge(ServerLevel level, BlockPos matrix, List<BlockPos> pedestals, float stability,
             Operation<Void> original, @Local boolean catalystPresent) {
-        if (!catalystPresent || !SourceStabilizerPylonBlockEntity.absorbSurge(level, matrix)) {
+        if (!ATFeatures.MACHINES.on() || !catalystPresent || !SourceStabilizerPylonBlockEntity.absorbSurge(level, matrix)) {
             original.call(level, matrix, pedestals, stability);
         }
     }

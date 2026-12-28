@@ -4,6 +4,7 @@ import com.arsthaumaturgia.ArsThaumaturgia;
 import com.arsthaumaturgia.data.ATCrossoverTables;
 import com.arsthaumaturgia.fx.ATFx;
 import com.arsthaumaturgia.mixin.LastHurtAccessor;
+import com.arsthaumaturgia.piece.PieceData;
 import com.arsthaumaturgia.registry.ATRegistry;
 import com.arsthaumaturgia.spell.VisBackedSpellResolver;
 import com.google.gson.JsonElement;
@@ -12,6 +13,7 @@ import com.hollingsworth.arsnouveau.api.registry.SpellCasterRegistry;
 import com.hollingsworth.arsnouveau.api.spell.AbstractCaster;
 import com.hollingsworth.arsnouveau.api.spell.Spell;
 import com.hollingsworth.arsnouveau.api.spell.SpellContext;
+import com.hollingsworth.arsnouveau.api.util.SourceUtil;
 import com.hollingsworth.arsnouveau.common.spell.method.MethodSelf;
 import com.hollingsworth.arsnouveau.common.block.ScribesBlock;
 import com.hollingsworth.arsnouveau.common.block.tile.ScribesTile;
@@ -50,9 +52,12 @@ import java.math.BigDecimal;
  * Gear in {@code ars_thaumaturgia:spellbound_gear} takes an Ars spell at the Scribe's Table, like a Source Focus.
  * What sets the spell off is data: {@code ars_thaumaturgia/crossover/spellbound_gear.json} maps an item id to a
  * trigger ({@code land}, {@code smash_land}, {@code full_sprint}). The spell is paid in Vis from the aura.
+ * A weapon casts from its own move, so for a weapon the trigger only picks the tooltip line.
  */
 public final class SpellboundGear {
     public static final TagKey<Item> TAG = TagKey.create(Registries.ITEM, ArsThaumaturgia.id("spellbound_gear"));
+    /** Gear that takes Source from nearby jars each time a spell is written on it. */
+    public static final TagKey<Item> COSTS_SOURCE = TagKey.create(Registries.ITEM, ArsThaumaturgia.id("spell_writing_costs_source"));
     static final String F = "spellbound_gear";
 
     private SpellboundGear() {}
@@ -86,6 +91,8 @@ public final class SpellboundGear {
     }
 
     static void onScribe(PlayerInteractEvent.RightClickBlock event) {
+        // The event also comes for a spectator, and for a table that a claim keeps shut.
+        if (event.getEntity().isSpectator() || event.getUseBlock().isFalse()) return;
         if (!(event.getLevel().getBlockState(event.getPos()).getBlock() instanceof ScribesBlock)) return;
         if (!(event.getLevel().getBlockEntity(event.getPos()) instanceof ScribesTile tile)) return;
         ScribesTile logic = tile.getLogicTile();
@@ -96,7 +103,7 @@ public final class SpellboundGear {
         if (caster == null) return;
         Spell spell = caster.getSpell();
         if (spell == null || spell.isEmpty()) return;
-        if (!event.getLevel().isClientSide) {
+        if (event.getLevel() instanceof ServerLevel level && payForWriting(level, event.getPos(), event.getEntity(), onTable, spell)) {
             ItemStack bound = onTable.copy();
             bound.set(ATRegistry.BOUND_ARS_SPELL.get(), spell);
             logic.setStack(bound);
@@ -108,6 +115,21 @@ public final class SpellboundGear {
         event.setCancellationResult(InteractionResult.SUCCESS);
     }
 
+    /** Source it takes to write a spell on this item. */
+    public static int writingCost(ItemStack stack) {
+        return stack.is(COSTS_SOURCE) ? PieceData.whole("spell_writing.source") : 0;
+    }
+
+    /** Takes the Source for a new spell from jars near the table. The spell already on the gear is free. */
+    private static boolean payForWriting(ServerLevel level, BlockPos table, Player player, ItemStack gear, Spell spell) {
+        int cost = writingCost(gear);
+        if (cost <= 0 || player.getAbilities().instabuild || spell.equals(gear.get(ATRegistry.BOUND_ARS_SPELL.get()))) return true;
+        int range = PieceData.whole("spell_writing.source_range");
+        if (SourceUtil.takeSourceMultipleWithParticles(table, level, range, cost) != null) return true;
+        player.displayClientMessage(Component.translatable("message.ars_thaumaturgia.gear_needs_source", cost, range), true);
+        return false;
+    }
+
     static void onTooltip(ItemTooltipEvent event) {
         String trigger = event.getItemStack().is(TAG) ? trigger(event.getItemStack()) : "";
         Spell s = spell(event.getItemStack());
@@ -117,13 +139,16 @@ public final class SpellboundGear {
                 case "land" -> Component.translatable("tooltip.ars_thaumaturgia.spellbound.land",
                         BigDecimal.valueOf(ATCrossoverTables.f(F, "land_min_fall", 4.0F)).stripTrailingZeros().toPlainString())
                         .withStyle(ChatFormatting.GRAY);
-                case "smash_land" -> hint("smash_land");
-                case "full_sprint" -> hint("full_sprint");
-                case "hit" -> hint("hit");
+                case "smash_land", "full_sprint", "hit", "circle", "crack", "fourth_arrow", "fourth_swing", "slam", "line", "fan_close",
+                        "exit_pool", "throw", "thorns" -> hint(trigger);
                 default -> null;
             };
             if (when != null) event.getToolTip().add(when);
             event.getToolTip().add(hint("cost"));
+            int writing = writingCost(event.getItemStack());
+            if (writing > 0) {
+                event.getToolTip().add(Component.translatable("tooltip.ars_thaumaturgia.spellbound.writing", writing).withStyle(ChatFormatting.GRAY));
+            }
         }
         if (s == null) return;
         event.getToolTip().add(Component.translatable("tooltip.ars_thaumaturgia.gear_inscribed", s.getDisplayString())
@@ -205,7 +230,8 @@ public final class SpellboundGear {
     public record HurtWindow(LivingEntity target, int ticks, float swallows) {
         /** Notes the cooldown and ends it, so that the next damage counts in full. */
         public static HurtWindow lift(LivingEntity target) {
-            HurtWindow window = new HurtWindow(target, target.invulnerableTime, ((LastHurtAccessor) target).arsThaumaturgia$getLastHurt());
+            HurtWindow window = new HurtWindow(target, target.invulnerableTime,
+                    target instanceof LastHurtAccessor last ? last.arsThaumaturgia$getLastHurt() : 0.0F);
             target.invulnerableTime = 0;
             return window;
         }
@@ -213,8 +239,7 @@ public final class SpellboundGear {
         /** Puts the cooldown back, with the larger of the two hits as what it swallows. */
         public void restore() {
             // Only the first half of the cooldown swallows damage.
-            if (ticks > 10) {
-                LastHurtAccessor last = (LastHurtAccessor) target;
+            if (ticks > 10 && target instanceof LastHurtAccessor last) {
                 last.arsThaumaturgia$setLastHurt(Math.max(swallows, last.arsThaumaturgia$getLastHurt()));
             }
             target.invulnerableTime = Math.max(ticks, target.invulnerableTime);

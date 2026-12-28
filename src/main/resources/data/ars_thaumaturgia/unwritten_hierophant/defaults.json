@@ -1,0 +1,54 @@
+{
+  "call": {
+    "item": "ars_nouveau:archmage_spell_book",
+    "research": "ars_thaumaturgia:unwritten_hierophant",
+    "distance": 4
+  },
+  "quill": {
+    "reach": 5,
+    "stab_damage": 1,
+    "sweep_damage": 0.7,
+    "windup": 12,
+    "cooldown": 30
+  },
+  "pool": {
+    "radius": 2.5,
+    "duration": 160,
+    "slowness": 1,
+    "slow_ticks": 40,
+    "cooldown": 120
+  },
+  "copy": {
+    "casts": 2,
+    "range": 32,
+    "write_ticks": 40,
+    "cooldown": 160,
+    "damage": 0.5,
+    "speed": 1,
+    "max_effects": 3,
+    "effects": [
+      "ars_nouveau:glyph_harm",
+      "ars_nouveau:glyph_flare",
+      "ars_nouveau:glyph_cold_snap",
+      "ars_nouveau:glyph_lightning",
+      "ars_nouveau:glyph_wind_shear",
+      "ars_nouveau:glyph_fangs",
+      "ars_nouveau:glyph_ignite",
+      "ars_nouveau:glyph_wither",
+      "ars_nouveau:glyph_hex",
+      "ars_nouveau:glyph_snare",
+      "ars_nouveau:glyph_gust",
+      "ars_nouveau:glyph_launch",
+      "ars_nouveau:glyph_pull",
+      "ars_nouveau:glyph_gravity"
+    ]
+  },
+  "pages": {
+    "count": 4,
+    "cooldown": 80,
+    "life": 100,
+    "damage": 4,
+    "flux": 1,
+    "flux_limit": 30
+  }
+}

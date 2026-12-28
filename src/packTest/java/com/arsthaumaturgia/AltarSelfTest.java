@@ -2,8 +2,10 @@ package com.arsthaumaturgia;
 
 import com.arsthaumaturgia.block.AurelianSourcelinkBlockEntity;
 import com.arsthaumaturgia.block.SourceStabilizerPylonBlockEntity;
+import com.arsthaumaturgia.config.ATConfig;
 import com.arsthaumaturgia.data.ATDataTables;
 import com.arsthaumaturgia.registry.ATRegistry;
+import com.arsthaumaturgia.summon.rings.InfusionRingsTile;
 import com.hollingsworth.arsnouveau.api.spell.Spell;
 import com.hollingsworth.arsnouveau.common.block.tile.SourceJarTile;
 import com.hollingsworth.arsnouveau.common.spell.effect.EffectHarm;
@@ -23,6 +25,7 @@ import com.leclowndu93150.thaumaturge.registry.TTRecipeTypes;
 import com.leclowndu93150.thaumaturge.registry.TTWandParts;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.network.chat.contents.TranslatableContents;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.item.ItemStack;
@@ -32,6 +35,9 @@ import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.fml.ModList;
+import net.neoforged.neoforge.capabilities.Capabilities;
+import net.neoforged.neoforge.items.IItemHandler;
+import net.neoforged.neoforge.items.ItemHandlerHelper;
 
 import java.lang.reflect.Field;
 import java.util.ArrayList;
@@ -64,6 +70,9 @@ final class AltarSelfTest extends WorkshopStage {
         scene("every infusion that takes Source", this::everyInfusion);
         scene("an infusion short of Source, then reloaded", this::shortOfSource);
         scene("a matrix broken in the middle of an infusion", this::brokenMatrix);
+        scene("an infusion with the Infusion Rings on the matrix", this::underRings);
+        scene("the Infusion Rings repeat an infusion from a chest", this::ringsRepeat);
+        scene("what holds the Infusion Rings back", this::ringsWait);
         scene("infusion bursts", this::bursts);
         scene("Stabilizer Pylons on a wild infusion", this::pylons);
         scene("the Archmage Source Focus keeps its spell", this::archmageSpell);
@@ -183,7 +192,7 @@ final class AltarSelfTest extends WorkshopStage {
             }
             done++;
         }
-        int wanted = ModList.get().isLoaded("thaumaturgicbases") ? 18 : 14;
+        int wanted = ModList.get().isLoaded("thaumaturgicbases") ? 37 : 33;
         check(done == wanted, done + " infusions take Source, wanted " + wanted);
     }
 
@@ -244,6 +253,167 @@ final class AltarSelfTest extends WorkshopStage {
         jar.setSource(10000);
         start(recipe);
         check(finish(600) && jar.getSource() == 7500, "the second try took " + (10000 - jar.getSource()) + " Source, wanted 2,500");
+    }
+
+    /** The rings hang round the matrix and leave its work alone. */
+    private void underRings() {
+        build();
+        use(matrix.getBlockPos(), id("ars_thaumaturgia:infusion_rings").stack());
+        check(level.getBlockState(at.above(3)).is(id("ars_thaumaturgia:infusion_rings").block()), "no rings on the matrix");
+        check(matrix.isActive(), "the rings put the matrix to sleep");
+        SourceJarTile jar = sourceJar(at.offset(7, 0, 0), 10000);
+        InfusionRecipe recipe = recipe("wand_rod_sourcewood");
+        start(recipe);
+        check(finish(600), "the infusion never finished under the rings");
+        check(ItemStack.matches(this.<BlockEntityPedestal>be(at).getItem(), recipe.resultItem()), "it made " + this.<BlockEntityPedestal>be(at).getItem());
+        check(jar.getSource() == 7500, "the infusion took " + (10000 - jar.getSource()) + " Source under the rings, wanted 2,500");
+        check(level.getBlockState(at.above(3)).is(id("ars_thaumaturgia:infusion_rings").block()), "the infusion knocked the rings off");
+    }
+
+    private static final int EACH = ATConfig.INFUSION_RINGS_SOURCE.get();
+    private static final int ROUND = 2500;
+
+    private BlockPos ringsAndChest() {
+        build();
+        use(matrix.getBlockPos(), id("ars_thaumaturgia:infusion_rings").stack());
+        BlockPos chest = at.offset(6, 0, -4);
+        put(chest, Blocks.CHEST);
+        return chest;
+    }
+
+    private IItemHandler inside(BlockPos chest) {
+        return level.getCapability(Capabilities.ItemHandler.BLOCK, chest, null);
+    }
+
+    private void fill(BlockPos chest, InfusionRecipe recipe, int rounds) {
+        for (int i = 0; i < rounds; i++) {
+            ItemHandlerHelper.insertItemStacked(inside(chest), one(recipe.catalyst()), false);
+            for (Ingredient c : recipe.components()) ItemHandlerHelper.insertItemStacked(inside(chest), one(c), false);
+        }
+    }
+
+    private int count(BlockPos chest, ItemStack wanted) {
+        int sum = 0;
+        for (int i = 0; i < inside(chest).getSlots(); i++) {
+            ItemStack stack = inside(chest).getStackInSlot(i);
+            if (wanted.isEmpty() || ItemStack.isSameItemSameComponents(stack, wanted)) sum += stack.getCount();
+        }
+        return sum;
+    }
+
+    private int onPedestals() {
+        int sum = this.<BlockEntityPedestal>be(at).getItem().getCount();
+        for (int[] spot : PEDESTALS) sum += pedestal(spot).getItem().getCount();
+        return sum;
+    }
+
+    private String ringsSay() {
+        return this.<InfusionRingsTile>be(at.above(3)).status().getContents() instanceof TranslatableContents t ? t.getKey().substring(t.getKey().lastIndexOf('.') + 1) : "";
+    }
+
+    private void ringsRepeat() {
+        BlockPos chest = ringsAndChest();
+        SourceJarTile first = sourceJar(at.offset(7, 0, -2), 10000), second = sourceJar(at.offset(7, 0, 2), 10000);
+        InfusionRecipe recipe = recipe("wand_rod_sourcewood");
+        int items = recipe.components().size() + 1;
+        ItemStack made = recipe.resultItem();
+        check(ringsSay().equals("empty"), "new rings say " + ringsSay());
+        fill(chest, recipe, 2);
+        check(count(chest, ItemStack.EMPTY) == 2 * items, "the chest holds " + count(chest, ItemStack.EMPTY) + " of " + 2 * items);
+        start(recipe);
+        check(ringsSay().equals("running"), "over a running infusion the rings say " + ringsSay());
+        reload(at.above(3));
+        check(finish(600), "the first infusion never finished");
+        // The rings keep what they remember through a reload, here halfway through setting out.
+        check(until(400, () -> count(chest, ItemStack.EMPTY) < 2 * items - 3), "the rings took nothing from the chest and say " + ringsSay());
+        reload(at.above(3));
+        check(until(3000, () -> {
+            calm(25);
+            return !matrix.isCrafting() && count(chest, ItemStack.EMPTY) == 3 && ringsSay().equals("item");
+        }), "two more rounds never came: the chest holds " + count(chest, ItemStack.EMPTY) + " items, the rings say " + ringsSay());
+        check(count(chest, made) == 3, "the chest got " + count(chest, made) + " results, wanted 3");
+        check(onPedestals() == 0, onPedestals() + " items stayed on the pedestals");
+        int took = 20000 - first.getSource() - second.getSource(), wanted = 3 * ROUND + 2 * items * EACH;
+        check(took == wanted, "three rounds took " + took + " Source, wanted " + wanted);
+    }
+
+    /** Lets the rings look around, and checks that they took nothing. */
+    private void held(String why, BlockPos chest, SourceJarTile jar) {
+        int items = count(chest, ItemStack.EMPTY), out = onPedestals(), source = jar.getSource();
+        until(100, () -> {
+            calm(25);
+            return false;
+        });
+        check(ringsSay().equals(why), "the rings say " + ringsSay() + ", wanted " + why);
+        check(count(chest, ItemStack.EMPTY) == items && onPedestals() == out && jar.getSource() == source && !matrix.isCrafting(), "the rings went on although: " + why);
+    }
+
+    private void fillUp(BlockPos chest) {
+        for (int slot = 0; slot < inside(chest).getSlots(); slot++) inside(chest).insertItem(slot, new ItemStack(Blocks.DIRT, 64), false);
+    }
+
+    private void ringsWait() {
+        BlockPos chest = ringsAndChest();
+        SourceJarTile jar = sourceJar(at.offset(7, 0, 0), 10000);
+        InfusionRecipe recipe = recipe("wand_rod_sourcewood");
+        int items = recipe.components().size() + 1;
+        fillUp(chest);
+        start(recipe);
+        check(finish(600), "the first infusion never finished");
+        held("room", chest, jar);
+        for (int slot = 0; slot < inside(chest).getSlots(); slot++) inside(chest).extractItem(slot, 64, false);
+        // The finished item goes away even with nothing there for another round.
+        check(until(200, () -> count(chest, recipe.resultItem()) == 1) && onPedestals() == 0, "the finished item stayed on its pedestal, the rings say " + ringsSay());
+
+        for (Ingredient c : recipe.components()) ItemHandlerHelper.insertItemStacked(inside(chest), one(c), false);
+        held("item", chest, jar);
+        // A claim that keeps the player out of the chest keeps the rings out too.
+        java.util.function.Consumer<net.neoforged.neoforge.event.entity.player.PlayerInteractEvent.RightClickBlock> claim = e -> {
+            if (e.getPos().equals(chest)) e.setUseBlock(net.neoforged.neoforge.common.util.TriState.FALSE);
+        };
+        net.neoforged.neoforge.common.NeoForge.EVENT_BUS.addListener(net.neoforged.neoforge.event.entity.player.PlayerInteractEvent.RightClickBlock.class, claim);
+        try {
+            // What the claim said before counts for a few seconds.
+            until(110, () -> {
+                calm(25);
+                return false;
+            });
+            ItemHandlerHelper.insertItemStacked(inside(chest), one(recipe.catalyst()), false);
+            held("item", chest, jar);
+        } finally {
+            net.neoforged.neoforge.common.NeoForge.EVENT_BUS.unregister(claim);
+        }
+        jar.setSource(ROUND + items * EACH - 1);
+        held("source", chest, jar);
+        jar.setSource(10000);
+        put(at.above(4), Blocks.REDSTONE_BLOCK);
+        held("redstone", chest, jar);
+        BlockEntityPedestal spare = pedestal(PEDESTALS[PEDESTALS.length - 1]);
+        spare.setItem(new ItemStack(Blocks.DIRT));
+        put(at.above(4), Blocks.AIR);
+        held("busy", chest, jar);
+        spare.setItem(ItemStack.EMPTY);
+        List<IAspectContainer> full = List.copyOf(jars);
+        for (int i = 0; i < full.size(); i++) put(at.offset(-5 + i * 2, 0, -7), Blocks.AIR);
+        // Every question is a click other mods can see, so the rings keep the answer for a while.
+        int[] asked = {0};
+        java.util.function.Consumer<net.neoforged.neoforge.event.entity.player.PlayerInteractEvent.RightClickBlock> count = e -> {
+            if (e.getPos().equals(chest)) asked[0]++;
+        };
+        net.neoforged.neoforge.common.NeoForge.EVENT_BUS.addListener(net.neoforged.neoforge.event.entity.player.PlayerInteractEvent.RightClickBlock.class, count);
+        held("essentia", chest, jar);
+        int i = 0;
+        for (AspectInstance need : recipe.aspects().entries()) essentiaJar(at.offset(-5 + i++ * 2, 0, -7), need.aspect().getKey().location().getPath(), 200);
+
+        // With the matrix gone halfway, every item is on a pedestal or still in the chest.
+        int before = count(chest, ItemStack.EMPTY) + onPedestals();
+        check(until(400, () -> onPedestals() >= 4), "the rings set out nothing and say " + ringsSay());
+        net.neoforged.neoforge.common.NeoForge.EVENT_BUS.unregister(count);
+        check(asked[0] >= 1 && asked[0] <= 5, "the rings clicked the chest " + asked[0] + " times");
+        mine(matrix.getBlockPos(), id("minecraft:iron_pickaxe").stack());
+        tick(60);
+        check(level.getBlockState(at.above(3)).isAir(), "the rings stayed with no matrix");
+        check(count(chest, ItemStack.EMPTY) + onPedestals() == before, "items went from " + before + " to " + (count(chest, ItemStack.EMPTY) + onPedestals()) + " when the matrix broke");
     }
 
     // --- bursts ---

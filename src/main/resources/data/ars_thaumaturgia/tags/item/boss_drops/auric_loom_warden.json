@@ -1,0 +1,16 @@
+{
+  "values": [
+    {
+      "id": "ars_thaumaturgia:prism_flail",
+      "required": false
+    },
+    {
+      "id": "ars_thaumaturgia:threadbinder",
+      "required": false
+    },
+    {
+      "id": "ars_thaumaturgia:weavers_shuttle",
+      "required": false
+    }
+  ]
+}

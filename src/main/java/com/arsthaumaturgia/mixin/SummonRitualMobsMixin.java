@@ -1,8 +1,10 @@
 package com.arsthaumaturgia.mixin;
 
+import com.arsthaumaturgia.ArsThaumaturgia;
 import com.hollingsworth.arsnouveau.api.ritual.AbstractRitual;
 import com.hollingsworth.arsnouveau.common.crafting.recipes.SummonRitualRecipe;
 import com.hollingsworth.arsnouveau.common.ritual.RitualAnimalSummoning;
+import com.hollingsworth.arsnouveau.setup.registry.RecipeRegistry;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
@@ -15,6 +17,7 @@ import net.minecraft.world.entity.MobSpawnType;
 import net.minecraft.world.entity.SpawnGroupData;
 import net.minecraft.world.entity.monster.Zombie;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.RecipeHolder;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.AABB;
@@ -25,7 +28,9 @@ import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
+import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 
@@ -41,6 +46,21 @@ abstract class SummonRitualMobsMixin extends AbstractRitual {
     @Shadow
     private Optional<RecipeHolder<SummonRitualRecipe>> getRecipe() {
         throw new AssertionError();
+    }
+
+    /**
+     * The ritual takes every offering that any recipe knows, but one of ours starts on a single one. A second would leave
+     * the brazier with a pile that fits nothing.
+     */
+    @Inject(method = "canConsumeItem", at = @At("HEAD"), cancellable = true)
+    private void arsThaumaturgia$oneOffering(ItemStack stack, CallbackInfoReturnable<Boolean> cir) {
+        if (getConsumedItems().isEmpty()) return;
+        Optional<RecipeHolder<SummonRitualRecipe>> ready = getRecipe();
+        if (ready.isEmpty() || !ready.get().id().getNamespace().equals(ArsThaumaturgia.MODID)) return;
+        List<ItemStack> more = new ArrayList<>(getConsumedItems());
+        more.add(stack.copyWithCount(1));
+        if (getWorld().getRecipeManager().getAllRecipesFor(RecipeRegistry.SUMMON_RITUAL_TYPE.get()).stream()
+                .noneMatch(holder -> holder.value().matches(more))) cir.setReturnValue(false);
     }
 
     @Inject(method = "tick", at = @At("HEAD"), cancellable = true)

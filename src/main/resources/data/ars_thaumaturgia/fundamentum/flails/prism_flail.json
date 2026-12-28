@@ -1,0 +1,7 @@
+{
+  "item": "ars_thaumaturgia:prism_flail",
+  "kind": "fundamentum:single",
+  "material": "fundamentum:magic",
+  "damage": 9,
+  "spin_up": 20
+}

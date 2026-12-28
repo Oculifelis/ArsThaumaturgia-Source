@@ -211,10 +211,12 @@ final class RitualWandSelfTest {
 
     private void cultists() {
         var player = login("ATCultist", base.south(2));
+        com.leclowndu93150.thaumaturge.content.research.ResearchManager.complete(player, ArsThaumaturgia.id("dark_summoning"));
         int seen = 0;
         for (int round = 0; round < 5; round++) {
             var tile = brazier(player, ArsNouveau.prefix(RitualLib.ANIMAL_SUMMON));
             click(player, base, new ItemStack(item("thaumaturge:curio_rites")));
+            check(!tile.ritual.canConsumeItem(new ItemStack(item("thaumaturge:curio_rites"))), "the brazier takes a second offering that fits no summoning");
             click(player, base, ItemStack.EMPTY);
             check(tile.ritual != null && tile.ritual.isRunning(), "the cultist summoning did not start");
             for (int i = 0; i < 400 && tile.ritual != null; i++) advance(1);

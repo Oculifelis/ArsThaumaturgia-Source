@@ -1,0 +1,68 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "ars_thaumaturgia:feature",
+      "feature": "bosses"
+    },
+    {
+      "type": "ars_thaumaturgia:feature",
+      "feature": "weapons"
+    }
+  ],
+  "category": "ars_thaumaturgia:ars_thaumaturgia",
+  "name": "research.ars_thaumaturgia.loom_arms.title",
+  "parents": [
+    "ars_thaumaturgia:auric_loom_warden",
+    "thaumaturge:elemental_tools"
+  ],
+  "column": -1,
+  "row": 10,
+  "icons": [
+    "ars_thaumaturgia:prism_flail",
+    "ars_thaumaturgia:threadbinder",
+    "ars_thaumaturgia:weavers_shuttle"
+  ],
+  "stages": [
+    {
+      "text": "research.ars_thaumaturgia.loom_arms.stage_0",
+      "required_knowledge": [
+        {
+          "type": "theory",
+          "category": "thaumaturge:infusion",
+          "amount": 1
+        },
+        {
+          "type": "theory",
+          "category": "thaumaturge:artifice",
+          "amount": 1
+        }
+      ],
+      "required_research": [
+        "ars_thaumaturgia:milestone_auric_loom_warden"
+      ]
+    },
+    {
+      "text": "research.ars_thaumaturgia.loom_arms.stage_1",
+      "recipes": [
+        "ars_thaumaturgia:infusion/prism_flail",
+        "ars_thaumaturgia:infusion/threadbinder",
+        "ars_thaumaturgia:infusion/weavers_shuttle"
+      ]
+    }
+  ],
+  "note_aspects": [
+    {
+      "aspect": "thaumaturge:fabrico",
+      "amount": 4
+    },
+    {
+      "aspect": "thaumaturge:vinculum",
+      "amount": 3
+    },
+    {
+      "aspect": "thaumaturge:praecantatio",
+      "amount": 3
+    }
+  ],
+  "complexity": 3
+}

@@ -1,6 +1,7 @@
 package com.arsthaumaturgia.critter;
 
 import com.arsthaumaturgia.ArsThaumaturgia;
+import com.arsthaumaturgia.config.ATFeatures;
 import com.arsthaumaturgia.data.ATGolemTables;
 import com.arsthaumaturgia.data.ATGolemTables.BulwarkConfig;
 import com.arsthaumaturgia.data.ATGolemTables.ElementConfig;
@@ -78,9 +79,14 @@ public final class ArchwoodGolemEvents {
     private ArchwoodGolemEvents() {}
 
     public static void register(IEventBus bus) {
-        bus.addListener(ArchwoodGolemEvents::onTick);
-        Elements.registerClassifier(ArchwoodGolemEvents::strikesWithEarth);
-        bus.addListener(ArchwoodGolemEvents::onDamage);
+        boolean golems = ATFeatures.GOLEMS.on();
+        if (golems) {
+            bus.addListener(ArchwoodGolemEvents::onTick);
+            Elements.registerClassifier(ArchwoodGolemEvents::strikesWithEarth);
+            bus.addListener(ArchwoodGolemEvents::onDamage);
+        }
+        // Sourcestone golems and the Sourcestone Bulwark both keep wards.
+        if (!golems && !ATFeatures.BULWARK.on()) return;
         bus.addListener(ArchwoodGolemEvents::onFinalizeSpawn);
         bus.addListener(ArchwoodGolemEvents::onJoin);
         bus.addListener((net.neoforged.neoforge.event.server.ServerStoppedEvent e) -> WARDS.clear());
@@ -95,7 +101,7 @@ public final class ArchwoodGolemEvents {
 
     static boolean has(IGolemAPI golem, net.neoforged.neoforge.registries.DeferredHolder<GolemTrait, GolemTrait> trait) {
         IGolemProperties p = golem.properties();
-        return p != null && p.hasTrait(trait.get());
+        return p != null && trait.isBound() && p.hasTrait(trait.get());
     }
 
     public static ResourceLocation materialId(Level level, IGolemAPI golem) {
@@ -121,7 +127,8 @@ public final class ArchwoodGolemEvents {
         if (has(golem, ATCritters.GUSTING) && body.tickCount % 10 == 0) gustPickup(level, golem, work);
 
         int phase = (int) (Math.abs(body.getUUID().getLeastSignificantBits()) % Math.max(1, work.pulseTicks()));
-        if (work.pulseTicks() > 0 && body.tickCount % work.pulseTicks() == phase) {
+        if (work.pulseTicks() > 0 && body.tickCount % work.pulseTicks() == phase
+                && net.neoforged.neoforge.event.EventHooks.canEntityGrief(level, body)) {
             if (has(golem, ATCritters.TIDEBOUND)) tidebound(level, golem, work);
             if (has(golem, ATCritters.VERDANT)) verdant(level, golem, work);
         }

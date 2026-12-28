@@ -1,0 +1,12 @@
+{
+  "values": [
+    {
+      "id": "ars_thaumaturgia:inkwell_blade",
+      "required": false
+    },
+    {
+      "id": "ars_thaumaturgia:spellguard_blade",
+      "required": false
+    }
+  ]
+}

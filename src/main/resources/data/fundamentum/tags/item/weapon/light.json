@@ -1,0 +1,12 @@
+{
+  "values": [
+    {
+      "id": "ars_thaumaturgia:hierophants_quill",
+      "required": false
+    },
+    {
+      "id": "ars_thaumaturgia:manuscript_fan",
+      "required": false
+    }
+  ]
+}

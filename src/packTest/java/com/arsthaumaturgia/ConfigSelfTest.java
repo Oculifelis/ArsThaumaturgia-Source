@@ -227,8 +227,11 @@ public final class ConfigSelfTest {
         }
         var first = research.get(ArsThaumaturgia.id("unlock_ars_thaumaturgia"));
         if (first == null || first.stages().getFirst().recipes().isEmpty() == ATFeatures.MACHINES.on()
-                || first.stages().getFirst().textKey().endsWith("_no_machines") == ATFeatures.MACHINES.on()) {
+                || first.stages().getFirst().textKey().contains("_no_machines") == ATFeatures.MACHINES.on()) {
             failures.add("the first chapter shows the wrong page about the Source Scribing Prism");
+        }
+        if (first != null && first.stages().getFirst().textKey().endsWith("_no_glyphs") == ATFeatures.GLYPHS.on()) {
+            failures.add("the first chapter shows the wrong page about Crossover Glyphs");
         }
         var prism = research.get(ArsThaumaturgia.id("thaumic_spell_prism"));
         if ((prism != null) != ATFeatures.MACHINES.on()) failures.add("the Thaumic Spell Prism chapter does not follow the machines switch");
@@ -257,5 +260,39 @@ public final class ConfigSelfTest {
         if (ATFeatures.MACHINES.on() != BuiltInRegistries.ITEM.containsKey(ArsThaumaturgia.id("aurelian_sourcelink"))) failures.add("the machines switch did not hold");
         if (ATFeatures.WEAPONS.on() != BuiltInRegistries.ITEM.containsKey(ArsThaumaturgia.id("sourcewood_lance"))) failures.add("the weapons switch did not hold");
         if (ATFeatures.GLYPHS.on() != BuiltInRegistries.ITEM.containsKey(ArsThaumaturgia.id("glyph_aspectize"))) failures.add("the glyphs switch did not hold");
+        held(ATFeatures.GOLEMS, BuiltInRegistries.ITEM.containsKey(ArsThaumaturgia.id("golem_mage_hat")));
+        held(ATFeatures.GOLEMS, server.registryAccess().registryOrThrow(com.leclowndu93150.thaumaturge.api.golems.parts.GolemMaterial.REGISTRY_KEY).containsKey(ArsThaumaturgia.id("sourcewood")));
+        held(ATFeatures.GOLEM_SEALS, BuiltInRegistries.ITEM.containsKey(ArsThaumaturgia.id("seal_ritual")));
+        held(ATFeatures.THREADS, BuiltInRegistries.ITEM.containsKey(ArsThaumaturgia.id("thread_revealing")));
+        held(ATFeatures.BULWARK, BuiltInRegistries.ITEM.containsKey(ArsThaumaturgia.id("sourcestone_bulwark")));
+        held(ATFeatures.BULWARK, BuiltInRegistries.ENTITY_TYPE.containsKey(ArsThaumaturgia.id("sourcestone_bulwark")));
+        held(ATFeatures.BOSSES, BuiltInRegistries.ENTITY_TYPE.containsKey(ArsThaumaturgia.id("archwood_serpent")));
+        for (String weapon : List.of("golem_lance", "source_maul", "fourfold_glaive", "hierophants_quill", "manuscript_fan", "inkwell_blade", "prism_flail", "threadbinder", "weavers_shuttle", "wildroot_bow")) {
+            if (com.arsthaumaturgia.piece.Pieces.bossWeapons() != BuiltInRegistries.ITEM.containsKey(ArsThaumaturgia.id(weapon))) failures.add(weapon + " did not follow the bosses and weapons switches");
+        }
+        for (String own : List.of("spellguard_blade", "oathbound_spear", "chakram_a")) {
+            if (ATFeatures.WEAPONS.on() != BuiltInRegistries.ITEM.containsKey(ArsThaumaturgia.id(own))) failures.add(own + " did not follow the weapons switch");
+        }
+        if (com.arsthaumaturgia.piece.Pieces.summons() != BuiltInRegistries.ENTITY_TYPE.containsKey(ArsThaumaturgia.id("familiar_archwood_stag"))) failures.add("the summons did not follow the bosses and summons switches");
+        chapter(research, "source_golem_seals", ATFeatures.GOLEM_SEALS.on(), "");
+        chapter(research, "sourcewood_golems", ATFeatures.GOLEMS.on(), "");
+        chapter(research, "warding_threads", ATFeatures.THREADS.on(), "");
+        chapter(research, "archwood_golems", ATFeatures.GOLEMS.on() || ATFeatures.BULWARK.on(),
+                !ATFeatures.GOLEMS.on() ? "_no_golems" : !ATFeatures.BULWARK.on() ? "_no_bulwark" : "");
+        chapter(research, "thaumic_threads", ATFeatures.THREADS.on() || ATFeatures.WAND_PARTS.on(),
+                !ATFeatures.THREADS.on() ? "_no_threads" : !ATFeatures.WAND_PARTS.on() ? "_no_wand_parts" : "");
+    }
+
+    private static void held(ATFeatures feature, boolean there) {
+        if (feature.on() != there) failures.add("the " + feature.key() + " switch did not hold");
+    }
+
+    /** A chapter has to be there only with its switch, and with the last page that fits what is on. */
+    private static void chapter(net.minecraft.core.Registry<IResearchEntry> research, String id, boolean wanted, String ending) {
+        var entry = research.get(ArsThaumaturgia.id(id));
+        if ((entry != null) != wanted) failures.add("the " + id + " chapter does not follow its switch");
+        else if (entry != null && !entry.stages().getLast().textKey().endsWith("stage_1" + ending)) {
+            failures.add("the " + id + " chapter ends with " + entry.stages().getLast().textKey());
+        }
     }
 }

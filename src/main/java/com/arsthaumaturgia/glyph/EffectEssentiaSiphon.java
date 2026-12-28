@@ -20,6 +20,8 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.properties.BlockStateProperties;
+import net.minecraft.world.level.block.state.properties.DoubleBlockHalf;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.EntityHitResult;
 
@@ -41,7 +43,7 @@ public class EffectEssentiaSiphon extends AbstractEffect {
     @Override
     public void onResolveBlock(BlockHitResult hit, Level world, LivingEntity shooter, SpellStats stats, SpellContext ctx, SpellResolver resolver) {
         if (!(world instanceof ServerLevel sl)) return;
-        BlockPos pos = hit.getBlockPos();
+        BlockPos pos = wholeBlock(sl, hit.getBlockPos());
         if (!canBlockBeHarvested(stats, sl, pos)) return;
 
         BlockState state = sl.getBlockState(pos);
@@ -64,6 +66,14 @@ public class EffectEssentiaSiphon extends AbstractEffect {
         AuraHelper.drainVis(sl, pos, 1.0f, false);
         Containers.dropItemStack(sl, pos.getX() + 0.5, pos.getY() + 0.5, pos.getZ() + 0.5, EssentiaCrystalAccess.create(dominant, count));
         ATFx.spawnEssentiaBubbles(sl, pos, dominant.value().color(), 8);
+    }
+
+    /** The lower half of a door or a tall plant. The item belongs to it, and it drops when the upper half goes first. */
+    private static BlockPos wholeBlock(ServerLevel level, BlockPos pos) {
+        BlockState state = level.getBlockState(pos);
+        if (state.getOptionalValue(BlockStateProperties.DOUBLE_BLOCK_HALF).orElse(null) != DoubleBlockHalf.UPPER) return pos;
+        BlockState below = level.getBlockState(pos.below());
+        return below.is(state.getBlock()) && below.getValue(BlockStateProperties.DOUBLE_BLOCK_HALF) == DoubleBlockHalf.LOWER ? pos.below() : pos;
     }
 
     @Override

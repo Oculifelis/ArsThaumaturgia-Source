@@ -12,10 +12,10 @@
   },
   "pedestalItems": [
     {
-      "tag": "c:ingots/brass"
+      "tag": "c:plates/brass"
     },
     {
-      "tag": "c:ingots/brass"
+      "tag": "c:plates/brass"
     },
     {
       "item": "thaumaturge:salis_mundus"

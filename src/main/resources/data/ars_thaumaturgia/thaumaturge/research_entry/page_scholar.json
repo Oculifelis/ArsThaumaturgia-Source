@@ -1,0 +1,69 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "ars_thaumaturgia:feature",
+      "feature": "bosses"
+    },
+    {
+      "type": "ars_thaumaturgia:feature",
+      "feature": "summons"
+    },
+    {
+      "type": "ars_thaumaturgia:feature",
+      "feature": "glyphs"
+    }
+  ],
+  "category": "ars_thaumaturgia:ars_thaumaturgia",
+  "name": "research.ars_thaumaturgia.page_scholar.title",
+  "parents": [
+    "ars_thaumaturgia:unwritten_hierophant",
+    "thaumaturge:focus_greater"
+  ],
+  "column": 5,
+  "row": 10,
+  "icons": [
+    "ars_thaumaturgia:glyph_summon_scholar"
+  ],
+  "stages": [
+    {
+      "text": "research.ars_thaumaturgia.page_scholar.stage_0",
+      "required_knowledge": [
+        {
+          "type": "theory",
+          "category": "thaumaturge:infusion",
+          "amount": 1
+        },
+        {
+          "type": "theory",
+          "category": "thaumaturge:auromancy",
+          "amount": 1
+        }
+      ],
+      "required_research": [
+        "ars_thaumaturgia:milestone_unwritten_hierophant",
+        "ars_thaumaturgia:milestone_mage_spell_book"
+      ]
+    },
+    {
+      "text": "research.ars_thaumaturgia.page_scholar.stage_1",
+      "recipes": [
+        "ars_thaumaturgia:infusion/glyph_summon_scholar"
+      ]
+    }
+  ],
+  "note_aspects": [
+    {
+      "aspect": "thaumaturge:cognitio",
+      "amount": 4
+    },
+    {
+      "aspect": "thaumaturge:praecantatio",
+      "amount": 3
+    },
+    {
+      "aspect": "thaumaturge:humanus",
+      "amount": 2
+    }
+  ],
+  "complexity": 3
+}

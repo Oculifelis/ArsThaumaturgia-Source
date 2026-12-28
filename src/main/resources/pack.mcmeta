@@ -10,6 +10,22 @@
             "type": "neoforge:not",
             "value": {
               "type": "ars_thaumaturgia:feature",
+              "feature": "glyphs"
+            }
+          }
+        ],
+        "formats": [
+          0,
+          1000
+        ],
+        "directory": "glyphs_off"
+      },
+      {
+        "neoforge:conditions": [
+          {
+            "type": "neoforge:not",
+            "value": {
+              "type": "ars_thaumaturgia:feature",
               "feature": "machines"
             }
           }
@@ -26,6 +42,29 @@
             "type": "neoforge:not",
             "value": {
               "type": "ars_thaumaturgia:feature",
+              "feature": "machines"
+            }
+          },
+          {
+            "type": "neoforge:not",
+            "value": {
+              "type": "ars_thaumaturgia:feature",
+              "feature": "glyphs"
+            }
+          }
+        ],
+        "formats": [
+          0,
+          1000
+        ],
+        "directory": "machines_glyphs_off"
+      },
+      {
+        "neoforge:conditions": [
+          {
+            "type": "neoforge:not",
+            "value": {
+              "type": "ars_thaumaturgia:feature",
               "feature": "foci"
             }
           }
@@ -35,6 +74,70 @@
           1000
         ],
         "directory": "foci_off"
+      },
+      {
+        "neoforge:conditions": [
+          {
+            "type": "neoforge:not",
+            "value": {
+              "type": "ars_thaumaturgia:feature",
+              "feature": "golems"
+            }
+          }
+        ],
+        "formats": [
+          0,
+          1000
+        ],
+        "directory": "golems_off"
+      },
+      {
+        "neoforge:conditions": [
+          {
+            "type": "neoforge:not",
+            "value": {
+              "type": "ars_thaumaturgia:feature",
+              "feature": "bulwark"
+            }
+          }
+        ],
+        "formats": [
+          0,
+          1000
+        ],
+        "directory": "bulwark_off"
+      },
+      {
+        "neoforge:conditions": [
+          {
+            "type": "neoforge:not",
+            "value": {
+              "type": "ars_thaumaturgia:feature",
+              "feature": "threads"
+            }
+          }
+        ],
+        "formats": [
+          0,
+          1000
+        ],
+        "directory": "threads_off"
+      },
+      {
+        "neoforge:conditions": [
+          {
+            "type": "neoforge:not",
+            "value": {
+              "type": "ars_thaumaturgia:feature",
+              "feature": "wand_parts"
+            }
+          }
+        ],
+        "formats": [
+          0,
+          1000
+        ],
+        "directory": "wand_parts_off"
       }
     ]
   }

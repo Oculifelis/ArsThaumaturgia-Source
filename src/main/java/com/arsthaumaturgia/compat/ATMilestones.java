@@ -7,6 +7,7 @@ import com.arsthaumaturgia.ArsThaumaturgia;
 import com.arsthaumaturgia.data.ATProgression;
 import com.leclowndu93150.thaumaturge.api.capability.PlayerResearchAccess;
 import com.leclowndu93150.thaumaturge.api.capability.ResearchFlag;
+import com.leclowndu93150.thaumaturge.api.research.IResearchEntry;
 import com.leclowndu93150.thaumaturge.content.research.ResearchManager;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
@@ -31,7 +32,7 @@ public final class ATMilestones {
         if (!(event.getEntity() instanceof ServerPlayer player)) return;
         ResourceLocation id = event.getAdvancement().id();
         for (var milestone : ATProgression.MILESTONES.entries().values()) {
-            if (milestone.advancements().contains(id)) grant(player, milestone.research());
+            if (milestone.advancements().contains(id) && exists(player, milestone.research())) grant(player, milestone.research());
         }
     }
 
@@ -54,8 +55,14 @@ public final class ATMilestones {
     /** Grants every milestone this player has reached. Milestones are never taken back. */
     public static void check(ServerPlayer player) {
         for (var entry : ATProgression.MILESTONES.entries().entrySet()) {
+            if (!exists(player, entry.getValue().research())) continue;
             if (reached(player, entry.getKey(), entry.getValue())) grant(player, entry.getValue().research());
         }
+    }
+
+    /** Thaumaturge would complete an id that has no entry, and a milestone is never taken back. */
+    private static boolean exists(ServerPlayer player, ResourceLocation research) {
+        return player.registryAccess().registry(IResearchEntry.REGISTRY_KEY).map(r -> r.containsKey(research)).orElse(false);
     }
 
     private static boolean reached(ServerPlayer player, ResourceLocation id, ATProgression.Milestone milestone) {

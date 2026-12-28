@@ -10,6 +10,7 @@ import com.hollingsworth.arsnouveau.api.spell.AbstractSpellPart;
 import com.hollingsworth.arsnouveau.api.spell.Spell;
 import com.hollingsworth.arsnouveau.api.spell.SpellCaster;
 import com.hollingsworth.arsnouveau.common.block.tile.EnchantingApparatusTile;
+import com.hollingsworth.arsnouveau.common.event.ManaCapEvents;
 import com.hollingsworth.arsnouveau.common.items.data.ArmorPerkHolder;
 import com.hollingsworth.arsnouveau.common.spell.augment.AugmentAmplify;
 import com.hollingsworth.arsnouveau.common.spell.effect.EffectBreak;
@@ -85,6 +86,8 @@ final class WornGearSelfTest extends StageSelfTest {
         for (int i = 0; i < 100; i++) {
             if (aura >= 0 && i % 10 == 0) aura(player.blockPosition(), aura);
             double before = mana(player).getCurrentMana();
+            // Ars Nouveau gives more mana a tick when the server runs slow, so a busy PC would change the sums.
+            ManaCapEvents.MEAN_TPS = 20;
             tick();
             sum += mana(player).getCurrentMana() - before;
         }

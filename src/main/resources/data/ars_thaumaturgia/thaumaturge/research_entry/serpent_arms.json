@@ -1,0 +1,66 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "ars_thaumaturgia:feature",
+      "feature": "bosses"
+    },
+    {
+      "type": "ars_thaumaturgia:feature",
+      "feature": "weapons"
+    }
+  ],
+  "category": "ars_thaumaturgia:ars_thaumaturgia",
+  "name": "research.ars_thaumaturgia.serpent_arms.title",
+  "parents": [
+    "ars_thaumaturgia:archwood_serpent",
+    "thaumaturge:elemental_tools"
+  ],
+  "column": -5,
+  "row": 10,
+  "icons": [
+    "ars_thaumaturgia:wildroot_bow",
+    "ars_thaumaturgia:lance_b"
+  ],
+  "stages": [
+    {
+      "text": "research.ars_thaumaturgia.serpent_arms.stage_0",
+      "required_knowledge": [
+        {
+          "type": "theory",
+          "category": "thaumaturge:infusion",
+          "amount": 1
+        },
+        {
+          "type": "theory",
+          "category": "thaumaturge:auromancy",
+          "amount": 1
+        }
+      ],
+      "required_research": [
+        "ars_thaumaturgia:milestone_archwood_serpent"
+      ]
+    },
+    {
+      "text": "research.ars_thaumaturgia.serpent_arms.stage_1",
+      "recipes": [
+        "ars_thaumaturgia:infusion/wildroot_bow",
+        "ars_thaumaturgia:infusion/lance_b"
+      ]
+    }
+  ],
+  "note_aspects": [
+    {
+      "aspect": "thaumaturge:herba",
+      "amount": 4
+    },
+    {
+      "aspect": "thaumaturge:bestia",
+      "amount": 3
+    },
+    {
+      "aspect": "thaumaturge:praecantatio",
+      "amount": 3
+    }
+  ],
+  "complexity": 3
+}

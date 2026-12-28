@@ -409,6 +409,10 @@ final class MachineSelfTest extends WorkshopStage {
         check(prism.getStoredAmount() == 16 && jar.amountOf(aspect("lux")) == 4, "a full prism holds " + prism.getStoredAmount() + " and left " + jar.amountOf(aspect("lux")));
         prism = reload(pos.above());
         check(prism.getStoredAmount() == 16 && aspect("lux").equals(prism.getStoredAspect()), "a reload left " + prism.getStoredAmount() + " of " + prism.getStoredAspect());
+        var mined = net.minecraft.world.level.block.Block.getDrops(level.getBlockState(pos.above()), level, pos.above(), prism).getFirst();
+        ThaumicSpellPrismBlockEntity placed = new ThaumicSpellPrismBlockEntity(pos.above(), level.getBlockState(pos.above()));
+        placed.applyComponentsFromItemStack(mined);
+        check(placed.getStoredAmount() == 16 && aspect("lux").equals(placed.getStoredAspect()), "a mined prism came back with " + placed.getStoredAmount() + " of " + placed.getStoredAspect());
         essentiaJar(pos.offset(4, 0, 0), "herba", 5);
         put(pos.offset(4, 1, 0), ATRegistry.THAUMIC_SPELL_PRISM.get());
         tick(35);

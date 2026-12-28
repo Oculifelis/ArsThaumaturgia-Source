@@ -4,12 +4,15 @@ import com.arsthaumaturgia.hooks.FeatureHooks;
 import com.arsthaumaturgia.ArsThaumaturgia;
 import com.arsthaumaturgia.data.ATCrossoverTables;
 import com.hollingsworth.arsnouveau.api.mana.IManaCap;
+import com.hollingsworth.arsnouveau.api.util.SourceUtil;
 import com.hollingsworth.arsnouveau.setup.registry.CapabilityRegistry;
+import com.hollingsworth.arsnouveau.setup.registry.ModPotions;
 import com.thaumaturgicbases.revolver.GunCooldown;
 import com.thaumaturgicbases.revolver.RevolverBullet;
 import com.thaumaturgicbases.revolver.RevolverFrameItem;
 import com.thaumaturgicbases.revolver.RevolverItem;
 import com.thaumaturgicbases.revolver.TBRevolver;
+import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.nbt.CompoundTag;
@@ -101,17 +104,60 @@ public final class BasesGuns {
         return true;
     }
 
-    /** An empty gun whose jars are dry loads half a reload from Mana. True when it did. */
-    public static boolean reloadFromMana(ServerLevel level, Player player, ItemStack gun) {
-        if (!active || frameOf(gun) == null) return false;
-        if (!player.hasInfiniteMaterials()) {
-            IManaCap mana = CapabilityRegistry.getMana(player);
-            double cost = ATCrossoverTables.f(T, "mana_reload_cost", 60f);
-            if (mana == null || mana.getCurrentMana() < cost) return false;
-            mana.removeMana(cost);
+    /** The reload under way on the server thread, or null. {@code source} is what Source Jars owe for it. */
+    private static Reload reload;
+
+    private static final class Reload {
+        private final ServerLevel level;
+        private final BlockPos pos;
+        private final ItemStack gun;
+        private final int shots;
+        private int source;
+
+        private Reload(ServerLevel level, BlockPos pos, ItemStack gun) {
+            this.level = level;
+            this.pos = pos;
+            this.gun = gun;
+            this.shots = gun.getOrDefault(TBRevolver.SHOTS.get(), 0);
         }
-        gun.set(TBRevolver.SHOTS.get(), Math.max(1, RevolverItem.reload(gun, level.registryAccess()).shots() / 2));
-        return true;
+    }
+
+    /** Notes who is about to reload, so that Source Jars near them can pay part of it. */
+    public static void startReload(ServerLevel level, Player player, ItemStack gun) {
+        reload = active && frameOf(gun) != null ? new Reload(level, player.blockPosition(), gun) : null;
+    }
+
+    /**
+     * Lets Source stand in for part of a reload's Aversio when Source Jars near the player hold enough. What a whole
+     * point overpays stays on the gun as credit, the way the battery frame of Thaumic Bases keeps it.
+     */
+    public static RevolverItem.Paid shareWithSource(ItemStack gun, int need, RevolverItem.Paid paid) {
+        Reload now = reload;
+        if (now == null || now.gun != gun || need <= 0) return paid;
+        float share = need * ATCrossoverTables.f(T, "source_reload_share", 0.5f);
+        int source = (int) Math.ceil(share * ATCrossoverTables.f(T, "source_per_aversio", 200f));
+        if (share <= 0 || source <= 0) return paid;
+        long held = 0;
+        for (var jar : SourceUtil.canTakeSource(now.pos, now.level, ATCrossoverTables.i(T, "source_reload_range", 6))) held += jar.getSource().getSource();
+        if (held < source) return paid;
+        now.source = source;
+        float rest = need - share;
+        float credit = gun.getOrDefault(TBRevolver.AVERSIO_CREDIT.get(), 0.0f);
+        int take = Math.max(0, (int) Math.ceil(rest - credit - 1.0E-4f));
+        return new RevolverItem.Paid(take, paid.rf(), Math.max(0.0f, credit + take - rest));
+    }
+
+    /** Takes the Source for a reload that Aversio finished. */
+    public static void endReload() {
+        Reload now = reload;
+        reload = null;
+        if (now == null || now.source <= 0 || now.gun.getOrDefault(TBRevolver.SHOTS.get(), 0) <= now.shots) return;
+        SourceUtil.takeSourceMultipleWithParticles(now.pos, now.level, ATCrossoverTables.i(T, "source_reload_range", 6), now.source);
+    }
+
+    /** The jars could not load the gun, so no Source is owed. */
+    public static void dropReload() {
+        reload = null;
     }
 
     /** A bullet carries the frame it was fired from, and its place in the count, so changing hands in the meantime changes nothing. */
@@ -167,7 +213,7 @@ public final class BasesGuns {
                 target.setTicksFrozen(Math.max(target.getTicksFrozen(), target.getTicksRequiredToFreeze() + ticks));
                 target.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, ticks, 2));
             }
-            case "snare" -> target.addEffect(new MobEffectInstance(arsEffect("snare", MobEffects.MOVEMENT_SLOWDOWN), ticks, 4));
+            case "snare" -> target.addEffect(new MobEffectInstance(ModPotions.SNARE_EFFECT, ticks));
             case "knockback" -> {
                 Vec3 push = target.position().subtract(player.position()).normalize();
                 target.knockback(ATCrossoverTables.f(T, "glyph_knockback", 1.2f), -push.x, -push.z);

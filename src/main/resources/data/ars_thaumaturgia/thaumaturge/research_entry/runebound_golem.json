@@ -1,0 +1,64 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "ars_thaumaturgia:feature",
+      "feature": "bosses"
+    }
+  ],
+  "category": "ars_thaumaturgia:ars_thaumaturgia",
+  "name": "research.ars_thaumaturgia.runebound_golem.title",
+  "parents": [
+    "ars_thaumaturgia:auric_loom_warden",
+    "thaumaturge:golem_combat_adv"
+  ],
+  "column": 2,
+  "row": 8,
+  "icons": [
+    "ars_thaumaturgia:empty_golem_body"
+  ],
+  "meta": [
+    "spiky"
+  ],
+  "stages": [
+    {
+      "text": "research.ars_thaumaturgia.runebound_golem.stage_0",
+      "required_knowledge": [
+        {
+          "type": "theory",
+          "category": "thaumaturge:infusion",
+          "amount": 1
+        },
+        {
+          "type": "theory",
+          "category": "thaumaturge:golemancy",
+          "amount": 1
+        }
+      ],
+      "required_research": [
+        "ars_thaumaturgia:milestone_auric_loom_warden",
+        "ars_thaumaturgia:milestone_ritual_brazier"
+      ]
+    },
+    {
+      "text": "research.ars_thaumaturgia.runebound_golem.stage_1",
+      "recipes": [
+        "ars_thaumaturgia:infusion/empty_golem_body"
+      ]
+    }
+  ],
+  "note_aspects": [
+    {
+      "aspect": "thaumaturge:machina",
+      "amount": 4
+    },
+    {
+      "aspect": "thaumaturge:terra",
+      "amount": 3
+    },
+    {
+      "aspect": "thaumaturge:praecantatio",
+      "amount": 3
+    }
+  ],
+  "complexity": 3
+}

@@ -1,0 +1,46 @@
+{
+  "category": "ars_thaumaturgia:ars_thaumaturgia",
+  "name": "research.ars_thaumaturgia.crystal_essences.title",
+  "parents": [
+    "ars_thaumaturgia:unlock_ars_thaumaturgia",
+    "thaumaturge:base_alchemy"
+  ],
+  "column": -11,
+  "row": 3,
+  "icons": [
+    "ars_nouveau:air_essence"
+  ],
+  "stages": [
+    {
+      "text": "research.ars_thaumaturgia.crystal_essences.stage_0",
+      "required_knowledge": [
+        {
+          "type": "theory",
+          "category": "thaumaturge:alchemy",
+          "amount": 1
+        }
+      ],
+      "required_research": [
+        "ars_thaumaturgia:milestone_novice_spell_book"
+      ]
+    },
+    {
+      "text": "research.ars_thaumaturgia.crystal_essences.stage_1"
+    }
+  ],
+  "note_aspects": [
+    {
+      "aspect": "thaumaturge:vitreus",
+      "amount": 3
+    },
+    {
+      "aspect": "thaumaturge:praecantatio",
+      "amount": 2
+    },
+    {
+      "aspect": "thaumaturge:permutatio",
+      "amount": 2
+    }
+  ],
+  "complexity": 1
+}

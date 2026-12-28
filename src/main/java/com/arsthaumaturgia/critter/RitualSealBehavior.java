@@ -37,6 +37,8 @@ import java.util.Optional;
  */
 public class RitualSealBehavior implements ISealBehavior {
     public static final String CARRIED_KEY = "ars_thaumaturgia_ritual_tablet";
+    /** The tablet itself, so that one with a name of its own comes back as it was. */
+    private static final String STACK_KEY = CARRIED_KEY + "_stack";
     private static final String SEAL_KEY = "ars_thaumaturgia_ritual_seal";
     public static final int STAGE_FETCH = 0;
     public static final int STAGE_SET = 1;
@@ -144,8 +146,8 @@ public class RitualSealBehavior implements ISealBehavior {
             if (held == null || wanted != null && !wanted.equals(held)) {
                 dropCarried(level, golem);
                 BlockPos target = findBrazier(level, seal, cfg);
-                ResourceLocation took = target == null ? null : takeTablet(level, task.pos(), usable(level, target, wanted));
-                if (took == null) {
+                ItemStack took = target == null ? ItemStack.EMPTY : takeTablet(level, task.pos(), usable(level, target, wanted));
+                if (took.isEmpty()) {
                     disarm(level, seal);
                     return true;
                 }
@@ -167,13 +169,13 @@ public class RitualSealBehavior implements ISealBehavior {
             ResourceLocation id = carried(golem);
             ResourceLocation wanted = wantedRitual(seal);
             if (brazier == null || id == null || (wanted != null && !wanted.equals(id)) || !brazier.canTakeAnotherRitual()
-                    || WispBinding.wasted(level, task.pos(), id, null)) {
+                    || FamiliarBinding.wasted(level, task.pos(), id, null).isPresent()) {
                 dropCarried(level, golem);
                 disarm(level, seal);
                 return true;
             }
             brazier.setRitual(id);
-            setCarried(golem, null);
+            clearCarried(golem);
         }
         ResourceLocation wanted = wantedRitual(seal);
         if (brazier != null && brazier.ritual != null && !brazier.ritual.isRunning() && !brazier.ritual.isDone()
@@ -241,7 +243,7 @@ public class RitualSealBehavior implements ISealBehavior {
 
     /** The tablets worth fetching: what the filter names, or any, but never one this brazier would burn for nothing. */
     private static Predicate<ResourceLocation> usable(Level level, BlockPos brazier, @Nullable ResourceLocation wanted) {
-        return id -> (wanted == null || wanted.equals(id)) && !WispBinding.wasted(level, brazier, id, null);
+        return id -> (wanted == null || wanted.equals(id)) && FamiliarBinding.wasted(level, brazier, id, null).isEmpty();
     }
 
     /** A container holding a matching tablet: the seal area first, then storeRange around the brazier. */
@@ -274,18 +276,17 @@ public class RitualSealBehavior implements ISealBehavior {
         return -1;
     }
 
-    @Nullable
-    static ResourceLocation takeTablet(ServerLevel level, BlockPos pos, Predicate<ResourceLocation> wanted) {
-        if (!level.isLoaded(pos)) return null;
+    static ItemStack takeTablet(ServerLevel level, BlockPos pos, Predicate<ResourceLocation> wanted) {
+        if (!level.isLoaded(pos)) return ItemStack.EMPTY;
         IItemHandler inv = level.getCapability(Capabilities.ItemHandler.BLOCK, pos, null);
-        if (inv == null) return null;
+        if (inv == null) return ItemStack.EMPTY;
         int slot = slotWith(inv, wanted);
-        if (slot < 0) return null;
+        if (slot < 0) return ItemStack.EMPTY;
         ItemStack took = inv.extractItem(slot, 1, false);
         ResourceLocation id = ritualOf(took);
-        if (id != null && wanted.test(id)) return id;
+        if (id != null && wanted.test(id)) return took;
         if (!took.isEmpty()) KilnKeeperWork.returnItem(level, pos, inv, slot, took);
-        return null;
+        return ItemStack.EMPTY;
     }
 
     @Nullable
@@ -299,20 +300,26 @@ public class RitualSealBehavior implements ISealBehavior {
         return data.contains(CARRIED_KEY) ? ResourceLocation.tryParse(data.getString(CARRIED_KEY)) : null;
     }
 
-    public static void setCarried(IGolemAPI golem, @Nullable ResourceLocation ritual) {
+    private static void setCarried(IGolemAPI golem, ItemStack tablet) {
         CompoundTag data = golem.asEntity().getPersistentData();
-        if (ritual == null) {
-            data.remove(CARRIED_KEY);
-            GolemCargo.assign(golem, SEAL_KEY, null);
-        } else data.putString(CARRIED_KEY, ritual.toString());
+        data.putString(CARRIED_KEY, ritualOf(tablet).toString());
+        data.put(STACK_KEY, tablet.save(golem.asEntity().registryAccess()));
+    }
+
+    private static void clearCarried(IGolemAPI golem) {
+        CompoundTag data = golem.asEntity().getPersistentData();
+        data.remove(CARRIED_KEY);
+        data.remove(STACK_KEY);
+        GolemCargo.assign(golem, SEAL_KEY, null);
     }
 
     /** Puts a carried tablet back into the world so it is never lost. */
     static void dropCarried(ServerLevel level, IGolemAPI golem) {
         ResourceLocation id = carried(golem);
-        setCarried(golem, null);
+        ItemStack tablet = ItemStack.parseOptional(level.registryAccess(), golem.asEntity().getPersistentData().getCompound(STACK_KEY));
+        clearCarried(golem);
         if (id == null) return;
-        ItemStack tablet = tabletFor(id);
+        if (tablet.isEmpty()) tablet = tabletFor(id);
         if (tablet.isEmpty()) return;
         var body = golem.asEntity();
         level.addFreshEntity(new ItemEntity(level, body.getX(), body.getY() + 0.5, body.getZ(), tablet));

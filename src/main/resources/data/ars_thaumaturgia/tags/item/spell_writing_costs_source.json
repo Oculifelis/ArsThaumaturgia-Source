@@ -1,0 +1,64 @@
+{
+  "values": [
+    {
+      "id": "ars_thaumaturgia:prism_flail",
+      "required": false
+    },
+    {
+      "id": "ars_thaumaturgia:threadbinder",
+      "required": false
+    },
+    {
+      "id": "ars_thaumaturgia:weavers_shuttle",
+      "required": false
+    },
+    {
+      "id": "ars_thaumaturgia:golem_lance",
+      "required": false
+    },
+    {
+      "id": "ars_thaumaturgia:source_maul",
+      "required": false
+    },
+    {
+      "id": "ars_thaumaturgia:fourfold_glaive",
+      "required": false
+    },
+    {
+      "id": "ars_thaumaturgia:spellguard_blade",
+      "required": false
+    },
+    {
+      "id": "ars_thaumaturgia:hierophants_quill",
+      "required": false
+    },
+    {
+      "id": "ars_thaumaturgia:manuscript_fan",
+      "required": false
+    },
+    {
+      "id": "ars_thaumaturgia:inkwell_blade",
+      "required": false
+    },
+    {
+      "id": "ars_thaumaturgia:wildroot_bow",
+      "required": false
+    },
+    {
+      "id": "ars_thaumaturgia:spell_whip",
+      "required": false
+    },
+    {
+      "id": "ars_thaumaturgia:oathbound_spear",
+      "required": false
+    },
+    {
+      "id": "ars_thaumaturgia:chakram_a",
+      "required": false
+    },
+    {
+      "id": "ars_thaumaturgia:lance_b",
+      "required": false
+    }
+  ]
+}

@@ -43,8 +43,9 @@ public final class CritterEvents {
 
     public static void register(IEventBus bus) {
         if (ATFeatures.CRITTERS.on()) bus.addListener(EventPriority.HIGH, CritterEvents::onEntityInteract);
-        bus.addListener(CritterEvents::onEntityTick);
-        bus.addListener(JarResearch::onSpawnEgg);
+        if (ATFeatures.GOLEMS.on()) bus.addListener(CritterEvents::onEntityTick);
+        if (ATFeatures.CRITTERS.on()) bus.addListener(JarResearch::onSpawnEgg);
+        // Stays on with the seals off, so a golem lost while carrying something still hands it back, and Source that waits for a jar still gets one.
         bus.addListener(GolemCargo::onLeaveLevel);
         bus.addListener(SpilledSource::onLevelTick);
         if (!ATFeatures.FAMILIARS.on()) return;
@@ -61,7 +62,7 @@ public final class CritterEvents {
 
     /** A Phial on a tamed Starbuncle toggles the Essentia Courier behavior. */
     public static void onEntityInteract(PlayerInteractEvent.EntityInteract event) {
-        if (!(event.getTarget() instanceof Starbuncle starby)) return;
+        if (event.getEntity().isSpectator() || !(event.getTarget() instanceof Starbuncle starby)) return;
         ItemStack held = event.getItemStack();
         if (!held.is(TTItems.PHIAL.get()) || !starby.isTamed()) return;
         event.setCanceled(true);
@@ -104,7 +105,8 @@ public final class CritterEvents {
     public static boolean feed(ServerLevel level, IGolemAPI golem, SourceFedConfig cfg) {
         LivingEntity body = golem.asEntity();
         if (cfg.heal() <= 0 || !body.isAlive() || body.getHealth() >= body.getMaxHealth()) return false;
-        if (golem.properties() == null || !golem.properties().hasTrait(ATCritters.SOURCE_FED.get())) return false;
+        // Unbound while the golems are switched off.
+        if (!ATCritters.SOURCE_FED.isBound() || golem.properties() == null || !golem.properties().hasTrait(ATCritters.SOURCE_FED.get())) return false;
         if (cfg.sourcePerPulse() > 0 && SourceUtil.takeSourceMultipleWithParticles(body.blockPosition(), level, cfg.range(), cfg.sourcePerPulse()) == null) return false;
         body.heal(cfg.heal());
         return true;

@@ -1,0 +1,20 @@
+{
+  "values": [
+    {
+      "id": "ars_thaumaturgia:archwood_serpent",
+      "required": false
+    },
+    {
+      "id": "ars_thaumaturgia:auric_loom_warden",
+      "required": false
+    },
+    {
+      "id": "ars_thaumaturgia:runebound_golem",
+      "required": false
+    },
+    {
+      "id": "ars_thaumaturgia:unwritten_hierophant",
+      "required": false
+    }
+  ]
+}

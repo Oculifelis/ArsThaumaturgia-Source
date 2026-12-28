@@ -1,0 +1,18 @@
+{
+  "loader": "neoforge:separate_transforms",
+  "gui_light": "front",
+  "base": {
+    "parent": "ars_thaumaturgia:item/source_maul_held"
+  },
+  "perspectives": {
+    "gui": {
+      "parent": "ars_thaumaturgia:item/source_maul_icon"
+    },
+    "ground": {
+      "parent": "ars_thaumaturgia:item/source_maul_icon"
+    },
+    "fixed": {
+      "parent": "ars_thaumaturgia:item/source_maul_icon"
+    }
+  }
+}

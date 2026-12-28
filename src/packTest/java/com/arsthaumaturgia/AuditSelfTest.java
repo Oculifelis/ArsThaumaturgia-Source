@@ -190,11 +190,12 @@ final class AuditSelfTest {
         level.removeBlock(support.above(), false);
         level.removeBlock(support, false);
 
-        var wisp = ArsThaumaturgia.id("familiar_wisp");
-        var script = new ItemStack(BuiltInRegistries.ITEM.get(wisp));
-        player.setItemInHand(hand, script);
-        if (script.getItem().use(level, player, hand).getResult().consumesAction() || script.getCount() != 1) {
-            failures.add("Wisp script bypassed its Thaumonomicon research");
+        for (String familiar : List.of("familiar_wisp", "familiar_pech")) {
+            var script = new ItemStack(BuiltInRegistries.ITEM.get(ArsThaumaturgia.id(familiar)));
+            player.setItemInHand(hand, script);
+            if (script.getItem().use(level, player, hand).getResult().consumesAction() || script.getCount() != 1) {
+                failures.add("The script of " + familiar + " bypassed its Thaumonomicon research");
+            }
         }
 
         var state = BlockRegistry.ENCHANTING_APP_BLOCK.get().defaultBlockState();

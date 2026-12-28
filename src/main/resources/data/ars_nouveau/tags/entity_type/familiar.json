@@ -7,6 +7,14 @@
     {
       "id": "ars_thaumaturgia:familiar_pech",
       "required": false
+    },
+    {
+      "id": "ars_thaumaturgia:familiar_archwood_stag",
+      "required": false
+    },
+    {
+      "id": "ars_thaumaturgia:familiar_manuscript_moth",
+      "required": false
     }
   ]
 }

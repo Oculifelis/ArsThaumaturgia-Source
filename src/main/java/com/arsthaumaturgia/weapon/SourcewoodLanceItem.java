@@ -11,7 +11,6 @@ import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResultHolder;
 import net.minecraft.world.entity.Entity;
-import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
@@ -61,11 +60,11 @@ public class SourcewoodLanceItem extends Item {
         if (held < DRAW_TICKS || !(level instanceof ServerLevel server) || !(user instanceof Player player)) {
             return;
         }
-        thrust(server, player, stack);
+        thrust(server, player, player.getUsedItemHand(), stack);
     }
 
     /** Fires the Prism Ray thrust from the player's eyes; returns the creature it hurt, or null. */
-    public static Entity thrust(ServerLevel level, Player player, ItemStack stack) {
+    public static Entity thrust(ServerLevel level, Player player, InteractionHand hand, ItemStack stack) {
         if (player.getCooldowns().isOnCooldown(stack.getItem())) {
             return null;
         }
@@ -81,7 +80,7 @@ public class SourcewoodLanceItem extends Item {
             }
         }
         if (!player.getAbilities().instabuild) {
-            stack.hurtAndBreak(1, player, EquipmentSlot.MAINHAND);
+            stack.hurtAndBreak(1, player, LivingEntity.getSlotForHand(hand));
         }
         return struck;
     }

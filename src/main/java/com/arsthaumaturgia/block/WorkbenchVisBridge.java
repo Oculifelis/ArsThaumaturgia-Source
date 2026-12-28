@@ -26,7 +26,7 @@ public final class WorkbenchVisBridge implements IWorkbenchVisSource {
             if (!(player.containerMenu instanceof MenuArcaneWorkbench menu) || menu.getSlot(0).hasItem()) continue;
             BlockPos at = player.blockPosition();
             if (Math.abs(at.getX() - pos.getX()) > reach || Math.abs(at.getZ() - pos.getZ()) > reach
-                    || Math.abs(at.getY() - pos.getY()) > 13) continue;
+                    || Math.abs(at.getY() - pos.getY()) > reach) continue;
             var grid = menu.getCraftingInventory();
             if (!grid.isEmpty()) menu.slotsChanged(grid);
         }
@@ -45,7 +45,7 @@ public final class WorkbenchVisBridge implements IWorkbenchVisSource {
         int range = ATDataTables.condenserConfig().workbenchRange();
 
         int remaining = need;
-        for (BlockPos pos : BlockPos.betweenClosed(center.offset(-range, -4, -range), center.offset(range, 4, range))) {
+        for (BlockPos pos : BlockPos.betweenClosed(center.offset(-range, -range, -range), center.offset(range, range, range))) {
             if (!level.isLoaded(pos)) continue;
             if (level.getBlockEntity(pos) instanceof PrismaticVisCondenserBlockEntity condenser) {
                 if (!condenser.canSupply() || !condenser.hasPrimalLens(aspectKey)) continue;

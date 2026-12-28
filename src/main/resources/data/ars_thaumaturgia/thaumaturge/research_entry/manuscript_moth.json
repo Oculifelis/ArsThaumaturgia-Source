@@ -1,0 +1,66 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "ars_thaumaturgia:feature",
+      "feature": "bosses"
+    },
+    {
+      "type": "ars_thaumaturgia:feature",
+      "feature": "summons"
+    }
+  ],
+  "category": "ars_thaumaturgia:ars_thaumaturgia",
+  "name": "research.ars_thaumaturgia.manuscript_moth.title",
+  "parents": [
+    "ars_thaumaturgia:unwritten_hierophant",
+    "thaumaturge:levitator"
+  ],
+  "column": 7,
+  "row": 10,
+  "icons": [
+    "ars_thaumaturgia:blank_page"
+  ],
+  "stages": [
+    {
+      "text": "research.ars_thaumaturgia.manuscript_moth.stage_0",
+      "required_knowledge": [
+        {
+          "type": "theory",
+          "category": "thaumaturge:infusion",
+          "amount": 1
+        },
+        {
+          "type": "theory",
+          "category": "thaumaturge:artifice",
+          "amount": 1
+        }
+      ],
+      "required_research": [
+        "ars_thaumaturgia:milestone_unwritten_hierophant",
+        "ars_thaumaturgia:milestone_familiar",
+        "ars_thaumaturgia:milestone_source_jar"
+      ]
+    },
+    {
+      "text": "research.ars_thaumaturgia.manuscript_moth.stage_1",
+      "recipes": [
+        "ars_thaumaturgia:infusion/familiar_manuscript_moth"
+      ]
+    }
+  ],
+  "note_aspects": [
+    {
+      "aspect": "thaumaturge:volatus",
+      "amount": 4
+    },
+    {
+      "aspect": "thaumaturge:cognitio",
+      "amount": 3
+    },
+    {
+      "aspect": "thaumaturge:bestia",
+      "amount": 2
+    }
+  ],
+  "complexity": 3
+}

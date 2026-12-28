@@ -144,8 +144,27 @@ public final class ATDataTables {
         putInfusionSource(map, "revolver_frame_glyph", 3000);
         putInfusionSource(map, "revolver_frame_overcharge", 3000);
         putInfusionSource(map, "revolver_frame_sigil", 3000);
-        putInfusionSource(map, "void_chakram", 4000);
         putInfusionSource(map, "staff_rod_sourcewood", 16000);
+        putInfusionSource(map, "wildroot_bow", 5000);
+        putInfusionSource(map, "lance_b", 5000);
+        putInfusionSource(map, "oathbound_spear", 4000);
+        putInfusionSource(map, "chakram_a", 4000);
+        putInfusionSource(map, "fourfold_glaive", 6500);
+        putInfusionSource(map, "empty_golem_body", 5000);
+        putInfusionSource(map, "familiar_manuscript_moth", 10000);
+        putInfusionSource(map, "infusion_rings", 5000);
+        putInfusionSource(map, "familiar_archwood_stag", 8000);
+        putInfusionSource(map, "hierophants_quill", 7500);
+        putInfusionSource(map, "glyph_summon_scholar", 6000);
+        putInfusionSource(map, "glyph_summon_tortoise", 4000);
+        putInfusionSource(map, "golem_lance", 6000);
+        putInfusionSource(map, "inkwell_blade", 7000);
+        putInfusionSource(map, "source_maul", 6000);
+        putInfusionSource(map, "loom_frame", 4000);
+        putInfusionSource(map, "threadbinder", 5000);
+        putInfusionSource(map, "manuscript_fan", 7000);
+        putInfusionSource(map, "prism_flail", 5500);
+        putInfusionSource(map, "weavers_shuttle", 5000);
         return map;
     }
 

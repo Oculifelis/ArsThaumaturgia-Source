@@ -2,7 +2,13 @@
 - Added five new wand focus parts and ten new Ars Nouveau glyphs
 - Added Archwood and Sourcewood wand cores, a Sourcewood staff core and Source Gem wand caps
 - Added the Brass Mage Robes, four armor threads and the Ring of Dual Resonance
-- Added a spell whip, a beam lance and a chakram that flies back after a throw
+- Added a spell whip, a beam lance, a sword with a spell circle for a guard, and a spear and a chakram that fly back after a throw
+- Added Ars spells on weapons, written on the weapon at a Scribe's Table
+- Added four bosses to call and fight
+- Added eleven rare weapons from the four bosses
+- Added an Archwood Stag to ride and a Manuscript Moth to fly on
+- Added an Archwood Tortoise that guards its caster and a Page Scholar that repeats spells
+- Added Infusion Rings that repeat an infusion with items from nearby chests
 - Added spell casting on hard landings with the Boots of the Traveller
 - Added Sourcelinks that make Source from aura and essentia, plus condensers that turn Source back into Vis
 - Added Stabilizer Pylons for safer infusion
@@ -21,5 +27,4 @@
 - Added extras for Thaumaturgic Bases, Tainted Thaumaturgy and Thaumaturgic Tinkerer
 - Added extras for Thaumaturgic Exploration and Thaumaturgic Concilium
 - Added Jade and JEI support
-- Added config switches for machines, glyphs, rituals, weapons and robes
-- Added config switches for foci, critters, familiars, wand parts and several mod crossovers
+- Added config switches for each kind of content and for most mod crossovers

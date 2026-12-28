@@ -27,14 +27,22 @@ public final class InfusionSource {
         return ATConfig.INFUSION_SOURCE_ENABLED.get() && FeatureHooks.ok("InfusionSourceMixin");
     }
 
+    /** What a recipe normally costs with this server's settings, before any mod's event. The books show this number. */
+    public static int usualCost(ResourceLocation recipeId) {
+        return enabled() ? scaled(ATDataTables.infusionSourceCost(recipeId)) : 0;
+    }
+
+    private static int scaled(int base) {
+        return Math.clamp(Math.round(base * ATConfig.INFUSION_SOURCE_MULTIPLIER.get()), 0, Integer.MAX_VALUE);
+    }
+
     /** Cost for a craft starting now: data table value times the config multiplier, then the API event. */
     public static int costFor(ServerLevel level, BlockPos matrix, @Nullable Player player, ResourceLocation recipeId) {
         if (!enabled()) {
             return 0;
         }
         int base = ATDataTables.infusionSourceCost(recipeId);
-        int scaled = Math.clamp(Math.round(base * ATConfig.INFUSION_SOURCE_MULTIPLIER.get()), 0, Integer.MAX_VALUE);
-        InfusionSourceCostEvent event = NeoForge.EVENT_BUS.post(new InfusionSourceCostEvent(level, matrix, player, recipeId, base, scaled));
+        InfusionSourceCostEvent event = NeoForge.EVENT_BUS.post(new InfusionSourceCostEvent(level, matrix, player, recipeId, base, scaled(base)));
         return Math.max(0, event.getCost());
     }
 

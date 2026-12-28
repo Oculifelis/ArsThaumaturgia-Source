@@ -393,6 +393,7 @@ final class RealPathSelfTest {
         shoot(player, centre, golem);
         check(prism.getStoredAmount() == left - 1, "a spell did not pass the prism toward a teammate");
         check(golem.getHealth() == golem.getMaxHealth(), "the prism hurt a teammate");
+        check(!golem.hasEffect(MobEffects.MOVEMENT_SLOWDOWN), "the prism slowed a teammate");
         level.getScoreboard().removePlayerTeam(team);
         golem.discard();
 
@@ -405,6 +406,7 @@ final class RealPathSelfTest {
         shoot(player, centre, victim);
         check(prism.getStoredAmount() == left - 1, "a spell did not pass the prism toward a player");
         check(victim.getHealth() == victim.getMaxHealth(), "the prism hurt a player with PvP off");
+        check(!victim.hasEffect(MobEffects.MOVEMENT_SLOWDOWN), "the prism slowed a player with PvP off");
         server.setPvpAllowed(true);
         check(shoot(player, centre, victim) > 0, "a spell did not hurt a player with PvP on");
         server.setPvpAllowed(pvp);
@@ -515,9 +517,9 @@ final class RealPathSelfTest {
         player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(ATRegistry.SPELL_WHIP.get()));
         AuraHelper.addVis(level, player.blockPosition(), 200);
         float bare = lash(player, golem);
-        player.setItemInHand(InteractionHand.OFF_HAND, harmFocus());
+        player.getMainHandItem().set(ATRegistry.BOUND_ARS_SPELL.get(), new Spell(MethodTouch.INSTANCE, EffectHarm.INSTANCE));
         float bound = lash(player, golem);
-        ArsThaumaturgia.LOGGER.info("SELFTEST whip: best swing {} bare, {} with Harm bound", bare, bound);
+        ArsThaumaturgia.LOGGER.info("SELFTEST whip: best swing {} bare, {} with Harm written on it", bare, bound);
         check(bare > 0, "the Spell Whip did not hit");
         check(bound >= bare + 3, "Harm on the Spell Whip added " + (bound - bare) + " damage");
     }

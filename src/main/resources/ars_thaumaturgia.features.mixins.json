@@ -8,14 +8,19 @@
     "AnnotatedCodexMixin",
     "ApparatusResearchMixin",
     "ArmorUpgradeMixin",
+    "ArsSpellPaymentMixin",
     "BindingRitualResearchMixin",
+    "CastRunAccessor",
+    "EnchanterResearchMixin",
     "FamiliarScriptResearchMixin",
     "GlyphMixin",
     "GolemPickupMixin",
+    "ImbuementResearchMixin",
     "InfusedGrainMixin",
     "InfusionSourceMixin",
     "InfusionSurgeMixin",
     "JarCaptureResearchMixin",
+    "LastHurtAccessor",
     "MobJarResearchMixin",
     "NodeManipulatorMixin",
     "RevealingThreadMixin",
@@ -25,12 +30,21 @@
     "SaplingBoostMixin",
     "ScribesTileMixin",
     "SoulSiphonMixin",
+    "SourceFocusSpellMixin",
+    "SourceFocusValidationMixin",
     "SpellCrossbowMixin",
     "SummonRitualMobsMixin",
-    "VolcanicFeederMixin"
+    "ThaumaturgeSpellEngineMixin",
+    "ThaumaturgeSpellPricingMixin",
+    "VolcanicFeederMixin",
+    "serpent.SerpentCallMixin"
   ],
   "client": [
-    "LanceTurnMixin"
+    "LanceTurnMixin",
+    "ThrownRingBodyMixin",
+    "ThrownRingHandMixin",
+    "flail.FlailChainMixin",
+    "flail.ShownFlailAccessor"
   ],
   "injectors": {
     "defaultRequire": 0

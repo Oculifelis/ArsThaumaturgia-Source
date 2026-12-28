@@ -1,0 +1,15 @@
+modLoader = "javafml"
+loaderVersion = "[1,)"
+license = "LGPL-3.0-or-later"
+
+[[mods]]
+modId = "atplaytest"
+version = "1.0.0"
+displayName = "Ars Thaumaturgia Playtest Commands (test only)"
+
+[[dependencies.atplaytest]]
+modId = "ars_thaumaturgia"
+type = "required"
+versionRange = "[1.0.0,)"
+ordering = "AFTER"
+side = "BOTH"

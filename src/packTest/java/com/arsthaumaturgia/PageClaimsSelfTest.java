@@ -224,8 +224,8 @@ final class PageClaimsSelfTest extends WorkshopStage {
         Item inert = ATRegistry.WAND_CAP_SOURCE_GEM_INERT.get();
         int made = craft(inert, List.of(gem, gem, gem, gem, none, gem, none, none, none), List.of("ordo"));
         check(made == 1, "five Source Gems made " + made + " inert caps");
-        ItemStack brass = id("thaumaturge:ingot_brass").stack();
-        check(brass.is(ItemTags.create(ResourceLocation.parse("c:ingots/brass"))), brass + " is not a brass ingot");
+        ItemStack brass = id("thaumaturge:plate_brass").stack();
+        check(brass.is(ItemTags.create(ResourceLocation.parse("c:plates/brass"))), brass + " is not a brass plate");
         ItemStack cap = apparatus(new ItemStack(inert), List.of(brass, brass.copy(), id("thaumaturge:salis_mundus").stack(), gem.copy()), 1500);
         check(cap.is(ATRegistry.WAND_CAP_SOURCE_GEM.get()), "the apparatus made " + cap + ", wanted a Source Gem Wand Cap");
     }
@@ -234,7 +234,7 @@ final class PageClaimsSelfTest extends WorkshopStage {
         Spell spell = new Spell(MethodTouch.INSTANCE, EffectHarm.INSTANCE);
         ItemStack novice = new ItemStack(ATRegistry.SOURCE_FOCUS_NOVICE.get());
         novice.set(ATRegistry.BOUND_ARS_SPELL.get(), spell);
-        ItemStack made = apparatus(novice, List.of(id("thaumaturge:ingot_thaumium").stack(), id("thaumaturge:ingot_thaumium").stack(),
+        ItemStack made = apparatus(novice, List.of(id("thaumaturge:plate_thaumium").stack(), id("thaumaturge:plate_thaumium").stack(),
                 id("ars_nouveau:source_gem").stack(), id("ars_nouveau:manipulation_essence").stack(),
                 crystal("aer"), crystal("ignis"), crystal("aqua"), crystal("terra")), 2500);
         check(made.is(ATRegistry.SOURCE_FOCUS_ADEPT.get()), "the apparatus made " + made + ", wanted an Adept Source Focus");

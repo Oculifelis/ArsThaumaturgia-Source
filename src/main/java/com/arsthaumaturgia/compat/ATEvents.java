@@ -2,8 +2,10 @@ package com.arsthaumaturgia.compat;
 
 import com.hollingsworth.arsnouveau.common.entity.EntityProjectileSpell;
 import com.arsthaumaturgia.ArsThaumaturgia;
+import com.arsthaumaturgia.hooks.FeatureHooks;
 import com.arsthaumaturgia.block.AurelianSourcelinkBlockEntity;
 import com.arsthaumaturgia.block.ThaumicSpellPrismBlockEntity;
+import com.arsthaumaturgia.config.ATFeatures;
 import com.arsthaumaturgia.critter.FamiliarWisp;
 import com.arsthaumaturgia.data.ATDataTables;
 import com.arsthaumaturgia.fx.ATFx;
@@ -50,6 +52,7 @@ import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.item.ItemEntity;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.RecipeHolder;
@@ -86,6 +89,7 @@ public final class ATEvents {
         if (event.getCatalyst().getItem() instanceof SourceFocusItem && event.getResult().getItem() instanceof SourceFocusItem) {
             event.getResult().applyComponents(event.getCatalyst().getComponentsPatch());
         }
+        if (!ATFeatures.MACHINES.on()) return;
         ServerLevel level = event.getLevel();
         BlockPos matrixPos = event.getMatrixPos();
         if (!(level.getBlockEntity(matrixPos) instanceof InfusionPoints matrix)) return;
@@ -94,7 +98,7 @@ public final class ATEvents {
     }
 
     public static void onCrucibleCrafted(CrucibleEvent.Crafted event) {
-        if (!(event.getLevel() instanceof ServerLevel level)) return;
+        if (!ATFeatures.MACHINES.on() || !(event.getLevel() instanceof ServerLevel level)) return;
         int used = event.getConsumed().totalAmount();
         for (RecipeHolder<CrucibleRecipe> holder : level.getRecipeManager().getAllRecipesFor(TTRecipeTypes.CRUCIBLE.get())) {
             if (holder.value().aspects() != event.getConsumed()) continue;
@@ -133,8 +137,15 @@ public final class ATEvents {
         float visCost = event.visCost();
         boolean bridged = false;
 
+        // Without the engine hook nobody would pay for the discounts or run the bound spell, so neither is given.
+        boolean engine = FeatureHooks.ok("ThaumaturgeSpellEngineMixin") && FeatureHooks.ok("CastRunAccessor");
+
         // A focus can be traded after inscription, so enforce research when it is cast as well.
         if (!focus.isEmpty() && focus.has(ATRegistry.BOUND_ARS_SPELL.get())) {
+            if (!engine || hasSiphon(focus) && !FeatureHooks.ok("ThaumaturgeSpellPricingMixin")) {
+                event.setCanceled(true);
+                return;
+            }
             if (caster instanceof Player player) {
                 var chapter = SourceFocusItem.missingChapter(player, focus);
                 if (chapter.isPresent()) {
@@ -171,7 +182,7 @@ public final class ATEvents {
 
         // 2. Mana-Channel modifier: cut Vis cost by 40% using Ars personal Mana
         double manaPayment = 0.0;
-        if (hasManaChannel(event.spell()) && visCost > 0.0f
+        if (engine && hasManaChannel(event.spell()) && visCost > 0.0f
                 && !(caster instanceof Player player && player.getAbilities().instabuild)) {
             IManaCap mana = CapabilityRegistry.getMana(caster);
             double manaCost = visCost * 15.0;
@@ -188,7 +199,7 @@ public final class ATEvents {
         }
 
         // 4. Resonance Weaving bonus from Ring of Dual Resonance
-        boolean resonance = hasResonance(caster, RESONANCE_NEXT_THAUM_UNTIL);
+        boolean resonance = engine && hasResonance(caster, RESONANCE_NEXT_THAUM_UNTIL);
         if (resonance) visCost *= 0.80f;
 
         event.setVisCost(Math.max(0.1f, visCost));
@@ -290,7 +301,8 @@ public final class ATEvents {
     }
 
     private static int applyArsDiscounts(SpellContext context, int cost) {
-        if (context == null || cost <= 0) return cost;
+        // Both discounts are paid for where the Mana is spent, so they stop when that hook is missing.
+        if (context == null || cost <= 0 || !FeatureHooks.ok("ArsSpellPaymentMixin")) return cost;
         int saving = CastTap.saving(context);
         if (saving > 0) cost = Math.max(1, cost - saving);
         if (hasResonance(context.getUnwrappedCaster(), RESONANCE_NEXT_ARS_UNTIL)) {
@@ -343,7 +355,7 @@ public final class ATEvents {
         }
         // Fundamentum's quench reaction puts a target out when another aspect's cold hit lands on the fire one.
         if (burn > 0 && event.getHitResult() instanceof EntityHitResult ehr && ehr.getEntity() instanceof LivingEntity target
-                && target != proj.getOwner()) {
+                && target != proj.getOwner() && !spares(proj, target)) {
             target.igniteForTicks(burn);
         }
     }
@@ -357,6 +369,11 @@ public final class ATEvents {
         if (hit instanceof EntityHitResult ehr && ehr.getEntity() instanceof LivingEntity target) {
             // The spell itself flies through its own caster.
             if (target == proj.getOwner()) return;
+            boolean harmful = switch (effect.effect()) {
+                case "ignite", "chill", "shred", "flux_phage" -> true;
+                default -> false;
+            };
+            if (harmful && spares(proj, target)) return;
             switch (effect.effect()) {
                 case "ignite" -> {
                     target.igniteForTicks(effect.durationTicks());
@@ -396,10 +413,17 @@ public final class ATEvents {
         }
     }
 
+    /** Allies, and players the caster may not fight, take no harm from an aspect. */
+    private static boolean spares(EntityProjectileSpell proj, LivingEntity target) {
+        Entity owner = proj.getOwner();
+        if (owner == null) return false;
+        if (owner.isAlliedTo(target) || target.isAlliedTo(owner)) return true;
+        return owner instanceof Player player && target instanceof Player other && !player.canHarmPlayer(other);
+    }
+
     /** The bonus lands just before the spell, so it must not start the hurt cooldown that would swallow the spell. */
     private static void hurtBesideSpell(LivingEntity target, DamageSource source, float amount) {
-        // Ars Nouveau's own damage spares allies the same way.
-        if (amount <= 0 || source.getEntity() != null && target.isAlliedTo(source.getEntity())) return;
+        if (amount <= 0) return;
         int cooldown = target.invulnerableTime;
         target.hurt(source, amount);
         target.invulnerableTime = cooldown;

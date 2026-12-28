@@ -1,0 +1,16 @@
+{
+  "draw_ticks": 60,
+  "aim_ticks": 20,
+  "rest_ticks": 100,
+  "kneel_ticks": 100,
+  "jar_multiplier": 2.0,
+  "hands_per_circle": 2,
+  "second_circle_below": 0.5,
+  "spell_damage": 8.0,
+  "spell_range": 16.0,
+  "burn_seconds": 4.0,
+  "push": 1.6,
+  "lift": 1.0,
+  "punch_ticks": 25,
+  "punch_reach": 2.2
+}

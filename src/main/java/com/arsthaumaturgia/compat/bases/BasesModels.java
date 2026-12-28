@@ -24,7 +24,7 @@ import java.util.function.Function;
 
 /**
  * Thaumic Bases picks its node focus and revolver models only for its own ids. These wrappers show ours: the
- * Sourcebloom focus, and a revolver fitted with one of our frames.
+ * Sourcebloom focus, and a revolver or musket fitted with one of our frames.
  */
 final class BasesModels {
     private static final List<String> FRAMES = List.of("sigil", "glyph", "overcharge");
@@ -42,7 +42,10 @@ final class BasesModels {
 
     private static void additional(ModelEvent.RegisterAdditional event) {
         event.register(extra("item/node_focus_sourcebloom"));
-        for (String f : FRAMES) event.register(extra("item/revolver/" + f));
+        for (String f : FRAMES) {
+            event.register(extra("item/revolver/" + f));
+            event.register(extra("item/musket/" + f));
+        }
     }
 
     private static void bake(ModelEvent.ModifyBakingResult event) {
@@ -51,12 +54,14 @@ final class BasesModels {
             ResourceLocation id = stack.get(TBComponents.NODE_FOCUS.get());
             return id != null && id.equals(ArsThaumaturgia.id("sourcebloom")) ? models.get(extra("item/node_focus_sourcebloom")) : null;
         });
-        wrap(models, TBRevolver.REVOLVER.get(), stack -> {
-            TBRevolver.Level frame = stack.get(TBRevolver.SLOT_COMPONENTS.get(TBRevolver.FRAME_SLOT).get());
-            if (frame == null || !frame.upgrade().getNamespace().equals(ArsThaumaturgia.MODID)) return null;
-            if (!FRAMES.contains(frame.upgrade().getPath())) return null;
-            return models.get(extra("item/revolver/" + frame.upgrade().getPath()));
-        });
+        wrap(models, TBRevolver.REVOLVER.get(), stack -> framed(models, stack, "item/revolver/"));
+        wrap(models, TBRevolver.MUSKET.get(), stack -> framed(models, stack, "item/musket/"));
+    }
+
+    /** The model in {@code folder} for our frame on this gun, or null when it has none of ours. */
+    private static @Nullable BakedModel framed(Map<ModelResourceLocation, BakedModel> models, ItemStack gun, String folder) {
+        String frame = BasesGuns.frameOf(gun);
+        return frame != null && FRAMES.contains(frame) ? models.get(extra(folder + frame)) : null;
     }
 
     private static void wrap(Map<ModelResourceLocation, BakedModel> models, Item item, Function<ItemStack, @Nullable BakedModel> pick) {

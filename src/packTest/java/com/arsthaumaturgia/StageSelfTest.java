@@ -104,6 +104,8 @@ abstract class StageSelfTest {
         var spawning = level.getGameRules().getRule(GameRules.RULE_DOMOBSPAWNING);
         boolean spawned = spawning.get();
         spawning.set(false, server);
+        // Other tests leave their players standing, and a boss fight goes on while anyone is near.
+        for (ServerPlayer left : List.copyOf(server.getPlayerList().getPlayers())) server.getPlayerList().remove(left);
         try {
             force(true);
             // Entity ticking alone does not guarantee that the block entities under test can run.
@@ -260,6 +262,25 @@ abstract class StageSelfTest {
         ChampionHelper.markRolled(mob);
         level.addFreshEntity(mob);
         return mob;
+    }
+
+    /** Runs one hit on a creature with a Flux mark and names every reaction it set off. */
+    List<String> reactions(LivingEntity target, Runnable hit) {
+        var flux = com.fundamentum.element.ElementRef.parse("#ars_thaumaturgia:element/flux");
+        com.fundamentum.element.ElementAuras.apply(target, flux,
+                new com.fundamentum.element.ElementAuras.AuraDef(java.util.Optional.of(flux), 1, 140, 0, 3, 0), null);
+        List<String> seen = new ArrayList<>();
+        java.util.function.Consumer<com.fundamentum.element.ElementEvents.Reacted> listen = e -> {
+            if (e.getTarget() == target) seen.add(e.getId().toString());
+        };
+        net.neoforged.neoforge.common.NeoForge.EVENT_BUS.addListener(com.fundamentum.element.ElementEvents.Reacted.class, listen);
+        try {
+            hit.run();
+        } finally {
+            net.neoforged.neoforge.common.NeoForge.EVENT_BUS.unregister(listen);
+        }
+        saw("reactions {}", seen);
+        return seen;
     }
 
     static float lost(LivingEntity e) {

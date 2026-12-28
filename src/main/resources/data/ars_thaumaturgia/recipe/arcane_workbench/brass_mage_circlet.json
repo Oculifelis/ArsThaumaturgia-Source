@@ -15,7 +15,7 @@
       "item": "ars_nouveau:magebloom_fiber"
     },
     "B": {
-      "item": "thaumaturge:ingot_brass"
+      "tag": "c:plates/brass"
     },
     "G": {
       "item": "ars_nouveau:source_gem"

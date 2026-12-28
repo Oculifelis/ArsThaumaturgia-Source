@@ -213,11 +213,16 @@ final class CrossoverSelfTest {
             level.setBlock(pos, com.thaumaturgictinkerer.TTKRegistry.ENCHANTER.get().defaultBlockState(), Block.UPDATE_ALL);
             if (level.getBlockEntity(pos) instanceof com.thaumaturgictinkerer.enchant.EnchanterBlockEntity enchanter) {
                 ItemStack hand = book.copy();
-                if (!com.arsthaumaturgia.compat.tinkerer.TinkererCompat.placeOnEnchanter(enchanter, hand) || !enchanter.held().is(book.getItem())) {
+                if (!com.arsthaumaturgia.compat.tinkerer.TinkererCompat.placeOnEnchanter(enchanter, hand, false) || !hand.isEmpty() || !enchanter.held().is(book.getItem())) {
                     failures.add("spell book does not sit on the Osmotic Enchanter");
                 }
                 enchanter.setHeld(ItemStack.EMPTY);
-                if (!enchanter.accepts(robe) && !com.arsthaumaturgia.compat.tinkerer.TinkererCompat.placeOnEnchanter(enchanter, robe.copy())) {
+                hand = book.copy();
+                if (!com.arsthaumaturgia.compat.tinkerer.TinkererCompat.placeOnEnchanter(enchanter, hand, true) || hand.getCount() != 1) {
+                    failures.add("the Osmotic Enchanter took a spell book from a Creative player");
+                }
+                enchanter.setHeld(ItemStack.EMPTY);
+                if (!enchanter.accepts(robe) && !com.arsthaumaturgia.compat.tinkerer.TinkererCompat.placeOnEnchanter(enchanter, robe.copy(), false)) {
                     failures.add("mage armor does not sit on the Osmotic Enchanter");
                 }
                 enchanter.setHeld(ItemStack.EMPTY);

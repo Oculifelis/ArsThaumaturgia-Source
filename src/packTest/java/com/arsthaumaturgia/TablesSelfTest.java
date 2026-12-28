@@ -1,5 +1,6 @@
 package com.arsthaumaturgia;
 
+import com.arsthaumaturgia.boss.golem.GolemFight;
 import com.arsthaumaturgia.data.ATCritterTables;
 import com.arsthaumaturgia.data.ATCrossoverTables;
 import com.arsthaumaturgia.data.ATDataTables;
@@ -70,9 +71,12 @@ final class TablesSelfTest {
     }
 
     private void collect() throws Exception {
-        for (Class<?> owner : List.of(ATDataTables.class, ATCritterTables.class, ATGolemTables.class, ATCrossoverTables.class, ATProgression.class)) {
+        for (Class<?> owner : List.of(ATDataTables.class, ATCritterTables.class, ATGolemTables.class, ATCrossoverTables.class, ATProgression.class, GolemFight.class)) {
             for (Field field : owner.getDeclaredFields()) {
-                if (Modifier.isStatic(field.getModifiers()) && field.getType() == DataTable.class) tables.add((DataTable<?>) field.get(null));
+                if (Modifier.isStatic(field.getModifiers()) && field.getType() == DataTable.class) {
+                    field.setAccessible(true);
+                    tables.add((DataTable<?>) field.get(null));
+                }
             }
         }
         Set<ResourceLocation> known = new HashSet<>();

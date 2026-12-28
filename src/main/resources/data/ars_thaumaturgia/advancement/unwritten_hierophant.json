@@ -1,0 +1,52 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "ars_thaumaturgia:feature",
+      "feature": "bosses"
+    }
+  ],
+  "display": {
+    "icon": {
+      "id": "ars_thaumaturgia:blank_page"
+    },
+    "title": {
+      "translate": "ars_thaumaturgia.advancement.unwritten_hierophant.title"
+    },
+    "description": {
+      "translate": "ars_thaumaturgia.advancement.unwritten_hierophant.desc"
+    },
+    "frame": "challenge"
+  },
+  "criteria": {
+    "killed": {
+      "trigger": "minecraft:player_killed_entity",
+      "conditions": {
+        "entity": [
+          {
+            "condition": "minecraft:entity_properties",
+            "entity": "this",
+            "predicate": {
+              "type": "ars_thaumaturgia:unwritten_hierophant"
+            }
+          }
+        ]
+      }
+    },
+    "has_token": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "ars_thaumaturgia:blank_page"
+          }
+        ]
+      }
+    }
+  },
+  "requirements": [
+    [
+      "killed",
+      "has_token"
+    ]
+  ]
+}

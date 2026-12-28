@@ -20,6 +20,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.Holder;
 import net.minecraft.core.HolderLookup;
+import net.minecraft.core.component.DataComponents;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.Tag;
 import net.minecraft.network.protocol.Packet;
@@ -34,6 +35,7 @@ import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.AABB;
 import net.neoforged.neoforge.capabilities.Capabilities;
+import net.neoforged.neoforge.fluids.capability.IFluidHandler;
 import net.neoforged.neoforge.items.IItemHandler;
 
 import java.util.ArrayList;
@@ -50,6 +52,8 @@ public class WixieCrucibleCapBlockEntity extends BlockEntity implements ITooltip
     public enum CraftResult { CRAFTED, NO_TARGET, NO_CRUCIBLE, NOT_BOILING, NO_WIXIE, NO_RECIPE, NO_CATALYST, NO_ESSENTIA, NO_SOURCE }
 
     public static final int BOILING_HEAT = 151;
+    /** What the crucible itself uses up for one item, in mB. */
+    private static final int WATER = 50;
     private ItemStack target = ItemStack.EMPTY;
     private int timer;
 
@@ -86,15 +90,33 @@ public class WixieCrucibleCapBlockEntity extends BlockEntity implements ITooltip
         return SetResult.SET;
     }
 
+    /**
+     * The recipe that makes this very item. A name or lore of its own does not matter. An item that differs in more only
+     * counts when the recipes leave no doubt about which one is meant.
+     */
     public static CrucibleRecipe findRecipe(Level level, ItemStack stack) {
         if (stack.isEmpty()) return null;
+        ItemStack plain = plain(stack);
+        CrucibleRecipe unnamed = null, sameItem = null;
+        boolean several = false;
         for (RecipeHolder<CrucibleRecipe> holder : level.getRecipeManager().getAllRecipesFor(TTRecipeTypes.CRUCIBLE.get())) {
-            if (ItemStack.isSameItemSameComponents(holder.value().rawResult(), stack)) return holder.value();
+            ItemStack result = holder.value().rawResult();
+            if (ItemStack.isSameItemSameComponents(result, stack)) return holder.value();
+            if (unnamed == null && ItemStack.isSameItem(result, stack) && ItemStack.isSameItemSameComponents(plain(result), plain)) unnamed = holder.value();
+            if (!ItemStack.isSameItem(result, stack)) continue;
+            if (sameItem == null) sameItem = holder.value();
+            else if (!ItemStack.isSameItemSameComponents(sameItem.rawResult(), result)) several = true;
         }
-        for (RecipeHolder<CrucibleRecipe> holder : level.getRecipeManager().getAllRecipesFor(TTRecipeTypes.CRUCIBLE.get())) {
-            if (ItemStack.isSameItem(holder.value().rawResult(), stack)) return holder.value();
-        }
-        return null;
+        if (unnamed != null) return unnamed;
+        return several ? null : sameItem;
+    }
+
+    private static ItemStack plain(ItemStack stack) {
+        ItemStack plain = stack.copy();
+        plain.remove(DataComponents.CUSTOM_NAME);
+        plain.remove(DataComponents.LORE);
+        plain.remove(DataComponents.REPAIR_COST);
+        return plain;
     }
 
     public static void serverTick(Level level, BlockPos pos, BlockState state, WixieCrucibleCapBlockEntity be) {
@@ -108,7 +130,7 @@ public class WixieCrucibleCapBlockEntity extends BlockEntity implements ITooltip
     public CraftResult tryCraft(ServerLevel level, WixieCapConfig cfg) {
         if (target.isEmpty()) return CraftResult.NO_TARGET;
         if (!(level.getBlockEntity(worldPosition.below()) instanceof BlockEntityCrucible crucible)) return CraftResult.NO_CRUCIBLE;
-        if (crucible.getHeat() < BOILING_HEAT) return CraftResult.NOT_BOILING;
+        if (crucible.getHeat() < BOILING_HEAT || crucible.getTank().getFluidAmount() < WATER) return CraftResult.NOT_BOILING;
         if (level.getEntitiesOfClass(EntityWixie.class, new AABB(worldPosition).inflate(cfg.wixieRange()), EntityWixie::isAlive).isEmpty()) return CraftResult.NO_WIXIE;
         CrucibleRecipe recipe = findRecipe(level, target);
         if (recipe == null) return CraftResult.NO_RECIPE;
@@ -175,6 +197,9 @@ public class WixieCrucibleCapBlockEntity extends BlockEntity implements ITooltip
             KilnKeeperWork.returnItem(level, catalystPos, catalystHandler, catalystSlot, paid);
             return CraftResult.NO_SOURCE;
         }
+        crucible.getTank().drain(WATER, IFluidHandler.FluidAction.EXECUTE);
+        crucible.setChanged();
+        level.sendBlockUpdated(crucible.getBlockPos(), crucible.getBlockState(), crucible.getBlockState(), 3);
         crucible.ejectItem(recipe.rawResult().copy());
         return CraftResult.CRAFTED;
     }
@@ -226,7 +251,10 @@ public class WixieCrucibleCapBlockEntity extends BlockEntity implements ITooltip
 
     @Override
     public CompoundTag getUpdateTag(HolderLookup.Provider registries) {
-        return saveWithoutMetadata(registries);
+        // An empty tag would never reach the client, which would go on showing a recipe that was cleared.
+        CompoundTag tag = saveWithoutMetadata(registries);
+        tag.putBoolean("has_target", !target.isEmpty());
+        return tag;
     }
 
     @Override

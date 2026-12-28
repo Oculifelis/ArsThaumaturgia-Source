@@ -46,6 +46,7 @@ public class RitualFluxCleansing extends AbstractRitual {
         cleanse(level);
         incrementProgress();
         if (getProgress() < CYCLES) setNeedsSource(true);
+        else setFinished();
     }
 
     @Override

@@ -1,0 +1,65 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "ars_thaumaturgia:feature",
+      "feature": "bosses"
+    },
+    {
+      "type": "ars_thaumaturgia:feature",
+      "feature": "summons"
+    }
+  ],
+  "category": "ars_thaumaturgia:ars_thaumaturgia",
+  "name": "research.ars_thaumaturgia.floating_rings.title",
+  "parents": [
+    "ars_thaumaturgia:auric_loom_warden",
+    "thaumaturge:vis_battery"
+  ],
+  "column": -3,
+  "row": 10,
+  "icons": [
+    "ars_thaumaturgia:infusion_rings"
+  ],
+  "stages": [
+    {
+      "text": "research.ars_thaumaturgia.floating_rings.stage_0",
+      "required_knowledge": [
+        {
+          "type": "theory",
+          "category": "thaumaturge:infusion",
+          "amount": 1
+        },
+        {
+          "type": "theory",
+          "category": "thaumaturge:auromancy",
+          "amount": 1
+        }
+      ],
+      "required_research": [
+        "ars_thaumaturgia:milestone_auric_loom_warden",
+        "ars_thaumaturgia:milestone_source_jar"
+      ]
+    },
+    {
+      "text": "research.ars_thaumaturgia.floating_rings.stage_1",
+      "recipes": [
+        "ars_thaumaturgia:infusion/infusion_rings"
+      ]
+    }
+  ],
+  "note_aspects": [
+    {
+      "aspect": "thaumaturge:auram",
+      "amount": 4
+    },
+    {
+      "aspect": "thaumaturge:potentia",
+      "amount": 3
+    },
+    {
+      "aspect": "thaumaturge:praecantatio",
+      "amount": 2
+    }
+  ],
+  "complexity": 3
+}

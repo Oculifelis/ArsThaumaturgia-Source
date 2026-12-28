@@ -1,0 +1,9 @@
+{
+  "replace": false,
+  "values": [
+    {
+      "id": "thaumaturgictinkerer:transvector_interface",
+      "required": false
+    }
+  ]
+}

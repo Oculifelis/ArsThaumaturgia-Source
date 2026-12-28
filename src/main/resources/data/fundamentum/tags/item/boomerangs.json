@@ -1,7 +1,11 @@
 {
   "values": [
     {
-      "id": "ars_thaumaturgia:void_chakram",
+      "id": "ars_thaumaturgia:oathbound_spear",
+      "required": false
+    },
+    {
+      "id": "ars_thaumaturgia:chakram_a",
       "required": false
     }
   ]

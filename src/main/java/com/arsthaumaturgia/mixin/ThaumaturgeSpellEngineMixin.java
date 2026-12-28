@@ -34,16 +34,14 @@ abstract class ThaumaturgeSpellEngineMixin {
     private static void arsThaumaturgia$captureCast(@Coerce Object run, SpellNode node, List<SpellTarget> targets,
             SpellState state, Operation<Void> original, @Local(argsOnly = true) LivingEntity caster,
             @Local(argsOnly = true) ItemStack focus, @Local(argsOnly = true) Spell spell) {
-        if (caster.level() instanceof ServerLevel level) {
+        if (caster.level() instanceof ServerLevel level && run instanceof CastRunAccessor cast) {
+            var castId = cast.arsThaumaturgia$getCastId();
             ATEvents.commitThaumCast(caster, focus, spell);
             int paid = ATEvents.takeVisPaid(caster);
             if (SourceBloomBehavior.has(spell) || ATEvents.hasSiphon(focus)) {
-                SourceFocusCasts.fundReturn(level, ((CastRunAccessor) run).arsThaumaturgia$getCastId(), SourceBloomBehavior.sourceFor(paid));
+                SourceFocusCasts.fundReturn(level, castId, SourceBloomBehavior.sourceFor(paid));
             }
-            SourceFocusCasts.capture(level, ((CastRunAccessor) run).arsThaumaturgia$getCastId(), focus, spell);
-            if (com.arsthaumaturgia.spell.GlyphEchoBehavior.has(spell)) {
-                com.arsthaumaturgia.spell.GlyphEchoBehavior.markCast(level, ((CastRunAccessor) run).arsThaumaturgia$getCastId());
-            }
+            SourceFocusCasts.capture(level, castId, focus, spell);
         }
         original.call(run, node, targets, state);
     }

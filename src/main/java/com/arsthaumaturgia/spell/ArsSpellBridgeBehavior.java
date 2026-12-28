@@ -3,6 +3,7 @@ package com.arsthaumaturgia.spell;
 import com.arsthaumaturgia.ArsThaumaturgia;
 import com.arsthaumaturgia.fx.ATFx;
 import com.arsthaumaturgia.glyph.CastTap;
+import com.arsthaumaturgia.item.SpellboundGear;
 import com.arsthaumaturgia.registry.ATRegistry;
 import com.hollingsworth.arsnouveau.api.ArsNouveauAPI;
 import com.hollingsworth.arsnouveau.api.spell.Spell;
@@ -105,12 +106,21 @@ public final class ArsSpellBridgeBehavior implements SpellBehavior {
         }
 
         resolve(ctx.level(), caster, focus, arsSpell, ctx.castId(), landed, hasDeliveredHit, false);
-        if (GlyphEchoBehavior.echoes(ctx.castId())) {
+        if (SourceFocusCasts.echoes(ctx.level(), ctx.castId())) {
             final boolean delivered = hasDeliveredHit;
             final List<SpellTarget> targets = List.copyOf(landed);
-            GlyphEchoBehavior.schedule(ctx.level(), () -> {
+            GlyphEchoBehavior.schedule(ctx.level(), caster, early -> {
                 if (!caster.isAlive() || caster.level() != ctx.level()) return;
-                resolve(ctx.level(), caster, focus, arsSpell, ctx.castId(), targets, delivered, true);
+                // Played early, it meets the hurt cooldown that the first hit left.
+                List<SpellboundGear.HurtWindow> windows = new ArrayList<>();
+                if (early) for (SpellTarget target : targets) {
+                    if (target.entity().orElse(null) instanceof LivingEntity struck) windows.add(SpellboundGear.HurtWindow.lift(struck));
+                }
+                try {
+                    resolve(ctx.level(), caster, focus, arsSpell, ctx.castId(), targets, delivered, true);
+                } finally {
+                    windows.forEach(SpellboundGear.HurtWindow::restore);
+                }
                 ATFx.spawnBurst(ctx.level(), caster.blockPosition().above(), arsSpell.color(), ATFx.BRASS_GOLD, 4);
             });
         }

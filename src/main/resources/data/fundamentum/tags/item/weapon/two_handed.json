@@ -1,0 +1,16 @@
+{
+  "values": [
+    {
+      "id": "ars_thaumaturgia:wildroot_bow",
+      "required": false
+    },
+    {
+      "id": "ars_thaumaturgia:source_maul",
+      "required": false
+    },
+    {
+      "id": "ars_thaumaturgia:fourfold_glaive",
+      "required": false
+    }
+  ]
+}

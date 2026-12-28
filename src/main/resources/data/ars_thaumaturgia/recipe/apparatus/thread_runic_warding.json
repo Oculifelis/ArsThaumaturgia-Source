@@ -1,4 +1,10 @@
 {
+  "neoforge:conditions": [
+    {
+      "type": "ars_thaumaturgia:feature",
+      "feature": "threads"
+    }
+  ],
   "type": "ars_nouveau:enchanting_apparatus",
   "keepNbtOfReagent": false,
   "reagent": {
@@ -6,7 +12,7 @@
   },
   "pedestalItems": [
     {
-      "item": "thaumaturge:ingot_thaumium"
+      "tag": "c:plates/thaumium"
     },
     {
       "item": "ars_nouveau:abjuration_essence"

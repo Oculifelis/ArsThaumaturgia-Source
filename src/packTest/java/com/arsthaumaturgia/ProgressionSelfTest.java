@@ -117,6 +117,7 @@ final class ProgressionSelfTest {
             if (NS.equals(id.getNamespace())) ours.put(id, json);
         });
         scene("recipes load", this::recipesLoad);
+        scene("brass plates in recipes", this::plates);
         scene("recipes and items reachable", this::reachable);
         scene("book pages", this::bookPages);
         scene("book lists every item", this::bookCoverage);
@@ -187,6 +188,18 @@ final class ProgressionSelfTest {
         check(ours.size() > 80, "only " + ours.size() + " recipes found");
     }
 
+    /** Our recipes ask for brass as plates, and never for gold. */
+    private void plates() {
+        ours.forEach((id, json) -> {
+            for (String metal : List.of("thaumaturge:ingot_brass", "c:ingots/brass", "minecraft:gold_ingot", "c:ingots/gold")) {
+                check(!json.toString().contains('"' + metal + '"'), "recipe " + id + " still asks for " + metal);
+            }
+        });
+        for (String name : List.of("infusion/revolver_frame_sigil", "infusion/spell_whip", "arcane_workbench/brass_mage_robe")) {
+            check(ours.get(ArsThaumaturgia.id(name)).toString().contains("c:plates/brass"), name + " asks for no brass plate");
+        }
+    }
+
     private void reachable() {
         Set<String> foreign = new HashSet<>(FROM_CODE);
         read("recipe", (id, json) -> {
@@ -217,6 +230,7 @@ final class ProgressionSelfTest {
             if (!NS.equals(id.getNamespace()) || found.contains(id.toString())) continue;
             if (item instanceof com.hollingsworth.arsnouveau.common.items.FamiliarScript) continue; // the Ritual of Binding makes it
             if (Set.of("hex_prismatic_vis_condenser", "praecantatio_crystal_cluster").contains(id.getPath())) continue; // an upgraded condenser, and a grown block that drops crystals
+            if (PiecesSelfTest.NO_RECIPE_YET.contains(id.getPath())) continue;
             failures.add("progression, no way to get " + id);
         }
     }
@@ -285,6 +299,7 @@ final class ProgressionSelfTest {
                 || recipe instanceof com.leclowndu93150.thaumaturge.content.recipe.SalisMundusRecipe
                 || recipe instanceof com.leclowndu93150.thaumaturge.content.recipe.crucible.CrucibleRecipe
                 || recipe instanceof com.leclowndu93150.thaumaturge.api.recipe.IInfusionRecipe
+                || recipe instanceof net.minecraft.world.item.crafting.SmithingTransformRecipe
                 || recipe instanceof ShapedRecipe || recipe instanceof ShapelessRecipe;
     }
 

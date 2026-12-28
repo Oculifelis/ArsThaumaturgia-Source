@@ -125,7 +125,8 @@ public class EffectSummonWisp extends AbstractEffect {
 
     private static void onTick(EntityTickEvent.Post event) {
         if (!(event.getEntity() instanceof WispEntity wisp) || !(wisp.level() instanceof ServerLevel level)) return;
-        if (wisp.tickCount % 10 != 0) return;
+        // One that was killed has dropped its crystal already, but it still ticks while it falls.
+        if (wisp.tickCount % 10 != 0 || !wisp.isAlive()) return;
         CompoundTag data = data(wisp);
         if (data == null) return;
         if (level.getGameTime() >= data.getLong("until")) {

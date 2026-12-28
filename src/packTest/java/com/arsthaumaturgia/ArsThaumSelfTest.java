@@ -93,6 +93,24 @@ public final class ArsThaumSelfTest {
             AddonGearSelfTest.run(server.overworld(), failures);
             CreatureSelfTest.run(server.overworld(), failures);
             UpkeepSelfTest.run(server.overworld(), failures);
+            PiecesSelfTest.run(failures);
+            BrazierResearchSelfTest.run(server.overworld(), failures);
+            RootSerpentSelfTest.run(server.overworld(), failures);
+            WalkingLoomSelfTest.run(server.overworld(), failures);
+            FourArmedGolemSelfTest.run(server.overworld(), failures);
+            InkGiantSelfTest.run(server.overworld(), failures);
+            StagSelfTest.run(server.overworld(), failures);
+            PageMothSelfTest.run(server.overworld(), failures);
+            TortoiseSelfTest.run(server.overworld(), failures);
+            PageScholarSelfTest.run(server.overworld(), failures);
+            InfusionRingsSelfTest.run(server, failures);
+            AntlerBowSelfTest.run(server.overworld(), failures);
+            LoomFlailAndWhipSelfTest.run(server.overworld(), failures);
+            LoomThrownSelfTest.run(server.overworld(), failures);
+            GolemWeaponSelfTest.run(server.overworld(), failures);
+            GiantWeaponSelfTest.run(server.overworld(), failures);
+            BossLanceSelfTest.run(server.overworld(), failures);
+            PechRecolorSelfTest.run(failures);
         } catch (Throwable t) {
             failures.add("Uncaught exception: " + t.getClass().getSimpleName() + ": " + t.getMessage());
             ArsThaumaturgia.LOGGER.error("SelfTest failed with exception", t);

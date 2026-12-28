@@ -1,5 +1,7 @@
 {
-  "mana_reload_cost": 60,
+  "source_reload_share": 0.5,
+  "source_per_aversio": 200,
+  "source_reload_range": 6,
   "overcharge_full_fraction": 0.5,
   "overcharge_mana_cost": 40,
   "sigil_bonus": 0.5,

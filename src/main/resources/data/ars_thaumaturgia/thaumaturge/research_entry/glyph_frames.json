@@ -51,7 +51,11 @@
       "text": "research.ars_thaumaturgia.glyph_frames.stage_1",
       "recipes": [
         "ars_thaumaturgia:infusion/revolver_frame_sigil",
-        "ars_thaumaturgia:infusion/revolver_frame_glyph"
+        "ars_thaumaturgia:infusion/revolver_frame_glyph",
+        "ars_thaumaturgia:smithing/revolver_frame_sigil",
+        "ars_thaumaturgia:smithing/revolver_frame_glyph",
+        "ars_thaumaturgia:smithing/musket_frame_sigil",
+        "ars_thaumaturgia:smithing/musket_frame_glyph"
       ]
     }
   ],

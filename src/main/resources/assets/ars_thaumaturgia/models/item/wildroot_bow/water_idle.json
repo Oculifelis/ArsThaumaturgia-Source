@@ -1,0 +1,7 @@
+{
+  "parent": "ars_thaumaturgia:item/wildroot_bow/fire_idle",
+  "textures": {
+    "t": "ars_thaumaturgia:item/wildroot_bow_water",
+    "particle": "ars_thaumaturgia:item/wildroot_bow_water"
+  }
+}

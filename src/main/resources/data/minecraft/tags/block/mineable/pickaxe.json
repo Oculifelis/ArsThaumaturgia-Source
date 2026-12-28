@@ -76,6 +76,14 @@
     {
       "id": "ars_thaumaturgia:praecantatio_crystal_cluster",
       "required": false
+    },
+    {
+      "id": "ars_thaumaturgia:infusion_rings",
+      "required": false
+    },
+    {
+      "id": "ars_thaumaturgia:empty_golem_body",
+      "required": false
     }
   ]
 }

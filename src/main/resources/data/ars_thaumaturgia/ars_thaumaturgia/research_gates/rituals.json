@@ -1,5 +1,7 @@
 {
   "ars_thaumaturgia:ritual_eldritch_scrying": "ars_thaumaturgia:thaumic_rituals",
   "ars_thaumaturgia:ritual_warp_soothing": "ars_thaumaturgia:thaumic_rituals",
-  "ars_thaumaturgia:ritual_flux_cleansing": "ars_thaumaturgia:flux_cleansing"
+  "ars_thaumaturgia:ritual_flux_cleansing": "ars_thaumaturgia:flux_cleansing",
+  "ars_thaumaturgia:runebound_golem": "ars_thaumaturgia:runebound_golem",
+  "ars_thaumaturgia:archwood_serpent": "ars_thaumaturgia:archwood_serpent"
 }

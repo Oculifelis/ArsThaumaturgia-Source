@@ -56,7 +56,10 @@ public final class ATResearchGate {
     }
 
     public static void showRequired(Player player, ResourceLocation id) {
-        Component title = Component.translatable("research." + id.getNamespace() + "." + id.getPath() + ".title");
-        player.displayClientMessage(Component.translatable("message.ars_thaumaturgia.research_chapter_required", title), true);
+        player.displayClientMessage(Component.translatable("message.ars_thaumaturgia.research_chapter_required", title(id)), true);
+    }
+
+    public static Component title(ResourceLocation id) {
+        return Component.translatable("research." + id.getNamespace() + "." + id.getPath() + ".title");
     }
 }

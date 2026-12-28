@@ -40,7 +40,7 @@
       "item": "ars_nouveau:source_gem"
     },
     {
-      "item": "minecraft:gold_ingot"
+      "tag": "c:plates/brass"
     },
     {
       "item": "thaumaturge:salis_mundus"
@@ -49,7 +49,7 @@
       "item": "ars_nouveau:source_gem"
     },
     {
-      "item": "minecraft:gold_ingot"
+      "tag": "c:plates/brass"
     },
     {
       "item": "thaumaturge:salis_mundus"

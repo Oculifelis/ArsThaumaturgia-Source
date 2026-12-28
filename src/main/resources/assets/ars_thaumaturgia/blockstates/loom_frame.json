@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "ars_thaumaturgia:block/loom_frame"
+    },
+    "facing=east": {
+      "model": "ars_thaumaturgia:block/loom_frame",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "ars_thaumaturgia:block/loom_frame",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "ars_thaumaturgia:block/loom_frame",
+      "y": 270
+    }
+  }
+}

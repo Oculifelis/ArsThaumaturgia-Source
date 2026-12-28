@@ -1,4 +1,19 @@
 {
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:or",
+      "values": [
+        {
+          "type": "ars_thaumaturgia:feature",
+          "feature": "golems"
+        },
+        {
+          "type": "ars_thaumaturgia:feature",
+          "feature": "bulwark"
+        }
+      ]
+    }
+  ],
   "category": "ars_thaumaturgia:ars_thaumaturgia",
   "name": "research.ars_thaumaturgia.archwood_golems.title",
   "parents": [

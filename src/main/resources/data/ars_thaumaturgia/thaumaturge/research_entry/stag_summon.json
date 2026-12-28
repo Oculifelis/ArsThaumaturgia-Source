@@ -1,0 +1,65 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "ars_thaumaturgia:feature",
+      "feature": "bosses"
+    },
+    {
+      "type": "ars_thaumaturgia:feature",
+      "feature": "summons"
+    }
+  ],
+  "category": "ars_thaumaturgia:ars_thaumaturgia",
+  "name": "research.ars_thaumaturgia.stag_summon.title",
+  "parents": [
+    "ars_thaumaturgia:archwood_serpent",
+    "thaumaturge:infusion_boost"
+  ],
+  "column": -7,
+  "row": 10,
+  "icons": [
+    "ars_thaumaturgia:archwood_heart"
+  ],
+  "stages": [
+    {
+      "text": "research.ars_thaumaturgia.stag_summon.stage_0",
+      "required_knowledge": [
+        {
+          "type": "theory",
+          "category": "thaumaturge:infusion",
+          "amount": 1
+        },
+        {
+          "type": "theory",
+          "category": "thaumaturge:auromancy",
+          "amount": 1
+        }
+      ],
+      "required_research": [
+        "ars_thaumaturgia:milestone_archwood_serpent",
+        "ars_thaumaturgia:milestone_familiar"
+      ]
+    },
+    {
+      "text": "research.ars_thaumaturgia.stag_summon.stage_1",
+      "recipes": [
+        "ars_thaumaturgia:infusion/familiar_archwood_stag"
+      ]
+    }
+  ],
+  "note_aspects": [
+    {
+      "aspect": "thaumaturge:motus",
+      "amount": 4
+    },
+    {
+      "aspect": "thaumaturge:bestia",
+      "amount": 3
+    },
+    {
+      "aspect": "thaumaturge:herba",
+      "amount": 2
+    }
+  ],
+  "complexity": 3
+}

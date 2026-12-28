@@ -1,0 +1,20 @@
+{
+  "values": [
+    "ars_nouveau:glyph_break",
+    "ars_nouveau:glyph_fell",
+    "ars_nouveau:glyph_harvest",
+    "ars_nouveau:glyph_exchange",
+    "ars_nouveau:glyph_blink",
+    { "id": "ars_nouveau:glyph_rewind", "required": false },
+    "ars_nouveau:glyph_rune",
+    "ars_nouveau:glyph_animate_block",
+    "ars_nouveau:glyph_summon_vex",
+    "ars_nouveau:glyph_summon_wolves",
+    "ars_nouveau:glyph_summon_undead",
+    "ars_nouveau:glyph_summon_steed",
+    "ars_nouveau:glyph_summon_decoy",
+    { "id": "ars_thaumaturgia:glyph_summon_wisp", "required": false },
+    { "id": "ars_thaumaturgia:glyph_summon_tortoise", "required": false },
+    { "id": "ars_thaumaturgia:glyph_summon_scholar", "required": false }
+  ]
+}

@@ -65,7 +65,7 @@
       }
     },
     {
-      "item": "thaumaturge:ingot_thaumium"
+      "tag": "c:plates/thaumium"
     },
     {
       "item": "ars_nouveau:manipulation_essence"

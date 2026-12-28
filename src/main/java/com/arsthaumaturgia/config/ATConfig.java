@@ -16,6 +16,8 @@ public final class ATConfig {
     public static final ModConfigSpec.BooleanValue INFUSION_SOURCE_ENABLED;
     public static final ModConfigSpec.DoubleValue INFUSION_SOURCE_MULTIPLIER;
     public static final ModConfigSpec.IntValue INFUSION_SOURCE_RANGE;
+    public static final ModConfigSpec.IntValue INFUSION_RINGS_SOURCE;
+    public static final ModConfigSpec.IntValue INFUSION_RINGS_RANGE;
 
     /** Feature switches, read once at game start (file ars_thaumaturgia-common.toml). */
     public static final ModConfigSpec FEATURES_SPEC;
@@ -29,6 +31,12 @@ public final class ATConfig {
     public static final ModConfigSpec.BooleanValue CRITTERS;
     public static final ModConfigSpec.BooleanValue FAMILIARS;
     public static final ModConfigSpec.BooleanValue WAND_PARTS;
+    public static final ModConfigSpec.BooleanValue GOLEMS;
+    public static final ModConfigSpec.BooleanValue GOLEM_SEALS;
+    public static final ModConfigSpec.BooleanValue THREADS;
+    public static final ModConfigSpec.BooleanValue BULWARK;
+    public static final ModConfigSpec.BooleanValue BOSSES;
+    public static final ModConfigSpec.BooleanValue SUMMONS;
     public static final ModConfigSpec.BooleanValue COMPAT_BASES;
     public static final ModConfigSpec.BooleanValue COMPAT_TAINTED;
     public static final ModConfigSpec.BooleanValue COMPAT_EXPLORATION;
@@ -39,13 +47,13 @@ public final class ATConfig {
     static {
         ModConfigSpec.Builder f = new ModConfigSpec.Builder();
         f.comment("Feature groups. Read once when the game starts, so a change needs a restart.",
-                "A switched-off group registers no blocks, items or block entities and runs none of its code.",
+                "A switched-off group registers no blocks, items or block entities and does nothing in the game.",
+                "One exception: what golems carried when their seals were switched off is still given back.",
                 "Its recipes and loot tables are left out too. Research that leads to other entries stays in the book.",
                 "Blocks and items of a switched-off group vanish from worlds that had them.",
                 "A server and every player joining it need the same switches.",
                 "Aspect values, focus pricing, conversions, prism colors, reactions and other tables are datapack JSON,",
-                "so datapacks control those and they have no switch here.",
-                "Golem materials, golem seals, golem accessories and the Sourcestone Bulwark have no switch and are always on.")
+                "so datapacks control those and they have no switch here.")
                 .push("features");
         MACHINES = f.comment("The Aurelian and Essentia Sourcelinks, Prismatic and Hex Prismatic Vis Condensers, Hex Prism Upgrade,",
                         "Source Stabilizer Pylon, Source Scribing Prism and Thaumic Spell Prism.")
@@ -55,9 +63,11 @@ public final class ATConfig {
                         "When this is off, Ars Nouveau turns these glyphs into Break in every saved spell, and they stay Break.",
                         "To turn off one glyph on a running world, use that glyph's own switch in Ars Nouveau's config.")
                 .define("glyphs", true);
-        RITUALS = f.comment("The Rituals of Flux Cleansing, Warp Soothing and Eldritch Scrying.")
+        RITUALS = f.comment("The Rituals of Flux Cleansing, Warp Soothing and Eldritch Scrying.",
+                        "The offerings for the Summoning Ritual and the candles around a brazier stay when this is off.")
                 .define("rituals", true);
-        WEAPONS = f.comment("The Spell Whip, Sourcewood Lance and Void Chakram.")
+        WEAPONS = f.comment("The Spell Whip, Sourcewood Lance, Oathbound Spear, Trail Chakram, Spellguard Blade and the weapons the four bosses drop.",
+                        "The boss weapons also need the bosses switch.")
                 .define("weapons", true);
         ROBES = f.comment("The Brass Mage Robes armour set (Magister Circlet, robe, leggings and boots).")
                 .define("robes", true);
@@ -72,6 +82,21 @@ public final class ATConfig {
                         "When this is off, wands already built with these rods or caps lose their parts and do not get them back.",
                         "The Thaumaturgic Bases casting bracelet is made with a Source Gem cap, so it cannot be crafted while this is off.")
                 .define("wand_parts", true);
+        GOLEMS = f.comment("The Sourcewood, Archwood and Sourcestone golem bodies, the Reagent Core golem part, the Mage Hat and the Drygmy Mask.",
+                        "When this is off, golems already built with these bodies lose them.")
+                .define("golems", true);
+        GOLEM_SEALS = f.comment("The Source Ferry and Ritual golem seals.")
+                .define("golem_seals", true);
+        THREADS = f.comment("The Revealing, Aura Siphoning, Runic Warding and Warp Warding Threads.")
+                .define("threads", true);
+        BULWARK = f.comment("The Sourcestone Bulwark guardian and its item. The Sourcestone golem body belongs to the golems switch.")
+                .define("bulwark", true);
+        BOSSES = f.comment("The Archwood Serpent, Auric Loom-Warden, Runebound Golem and Unwritten Hierophant, with their drops.",
+                "Boss weapons also need the weapons switch, and turning this off also turns those weapons and the summons off.")
+                .define("bosses", true);
+        SUMMONS = f.comment("The Archwood Stag and Manuscript Moth familiars, the Infusion Rings block, and the Archwood Tortoise and Page Scholar glyphs.",
+                "They are made from boss drops, so they need the bosses switch. The two glyphs also need the glyphs switch.")
+                .define("summons", true);
         f.pop();
         f.comment("Crossovers with other mods. Each one only runs when its mod is installed and its switch is on.",
                 "Block and item tags are datapack files, so they stay when a switch is off.").push("compat");
@@ -94,7 +119,7 @@ public final class ATConfig {
 
         b.push("progression");
         REQUIRE_RESEARCH_GATING = b
-                .comment("When true, addon glyphs, Source Foci, crossover apparatus recipes, crossover rituals started by hand, wisp binding, Starbuncle couriers, and thaumic mob jar placement require matching Thaumonomicon research.")
+                .comment("When true, addon glyphs, Source Foci, crossover apparatus recipes, crossover rituals, wisp binding, Starbuncle couriers, and thaumic mob jar placement require matching Thaumonomicon research. A ritual started by redstone or by a golem goes by the player who placed the Ritual Brazier or used it last.")
                 .define("requireResearchGating", true);
         b.pop();
 
@@ -131,11 +156,22 @@ public final class ATConfig {
                 .defineInRange("infusionSourceRange", 8, 1, 16);
         b.pop();
 
+        b.push("infusion_rings");
+        INFUSION_RINGS_SOURCE = b
+                .comment("Source the Infusion Rings spend on each item they take from a chest and set on a pedestal. The infusion itself costs its usual Source on top.")
+                .defineInRange("infusionRingsSourcePerItem", 100, 0, 10000);
+        INFUSION_RINGS_RANGE = b
+                .comment("How far from the Runic Matrix, in blocks, the Infusion Rings use chests. The block tag ars_thaumaturgia:infusion_rings_chests says which blocks count as chests.")
+                .defineInRange("infusionRingsChestRange", 8, 1, 16);
+        b.pop();
+
         b.push("fx");
         ENABLE_AMBIENT_FX = b
                 .comment("Enable ambient Source streams, Aura rings, Essentia bubbles, and stabilizer arcs.")
                 .define("enableAmbientFx", true);
         b.pop();
+
+        com.arsthaumaturgia.piece.PieceData.config(b);
 
         SERVER_SPEC = b.build();
     }

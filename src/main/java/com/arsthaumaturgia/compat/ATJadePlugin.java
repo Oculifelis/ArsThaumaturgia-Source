@@ -2,6 +2,9 @@ package com.arsthaumaturgia.compat;
 
 import com.arsthaumaturgia.ArsThaumaturgia;
 import com.arsthaumaturgia.block.*;
+import com.arsthaumaturgia.critter.SourcestoneBulwark;
+import com.arsthaumaturgia.critter.WixieCrucibleCapBlock;
+import com.arsthaumaturgia.critter.WixieCrucibleCapBlockEntity;
 import com.hollingsworth.arsnouveau.api.client.ITooltipProvider;
 import com.hollingsworth.arsnouveau.api.source.AbstractSourceMachine;
 import com.hollingsworth.arsnouveau.common.block.tile.BasicSpellTurretTile;
@@ -39,6 +42,8 @@ public class ATJadePlugin implements IWailaPlugin {
     @Override
     public void registerClient(IWailaClientRegistration registration) {
         if (!com.arsthaumaturgia.config.ATFeatures.COMPAT_JADE.on()) return;
+        if (com.arsthaumaturgia.config.ATFeatures.CRITTERS.on()) registration.registerBlockComponent(ClientProvider.INSTANCE, WixieCrucibleCapBlock.class);
+        if (com.arsthaumaturgia.config.ATFeatures.BULWARK.on()) registration.registerEntityComponent(BulwarkProvider.INSTANCE, SourcestoneBulwark.class);
         if (OptionalCompat.active(OptionalCompat.BASES)) com.arsthaumaturgia.compat.bases.BasesJade.registerClient(registration, ClientProvider.INSTANCE);
         if (OptionalCompat.active(OptionalCompat.TAINTED)) com.arsthaumaturgia.compat.tainted.TaintedJade.registerClient(registration, ClientProvider.INSTANCE);
         if (!com.arsthaumaturgia.config.ATFeatures.MACHINES.on()) return;
@@ -125,8 +130,8 @@ public class ATJadePlugin implements IWailaPlugin {
                 tooltip.add(Component.translatable("jade.ars_thaumaturgia.source", data.getInt("Source"), data.getInt("MaxSource"))
                         .withStyle(ChatFormatting.LIGHT_PURPLE));
             }
-            // a relay's links and a turret's spell read the same as in Ars Nouveau's own overlay
-            if (accessor.getBlockEntity() instanceof RelayTile || accessor.getBlockEntity() instanceof BasicSpellTurretTile) {
+            // a relay's links, a turret's spell and a cap's recipe read the same as in Ars Nouveau's own overlay
+            if (accessor.getBlockEntity() instanceof RelayTile || accessor.getBlockEntity() instanceof WixieCrucibleCapBlockEntity || accessor.getBlockEntity() instanceof BasicSpellTurretTile) {
                 var lines = new ArrayList<Component>();
                 ((ITooltipProvider) accessor.getBlockEntity()).getTooltip(lines);
                 // an empty turret answers with a bare "Casting:" and a blank line, so both are left out
@@ -183,6 +188,23 @@ public class ATJadePlugin implements IWailaPlugin {
         @Override
         public ResourceLocation getUid() {
             return UID;
+        }
+    }
+
+    /** Whether Source Jars are feeding a Sourcestone Bulwark. The client already knows, so nothing is asked of the server. */
+    private enum BulwarkProvider implements IEntityComponentProvider {
+        INSTANCE;
+
+        @Override
+        public void appendTooltip(ITooltip tooltip, EntityAccessor accessor, IPluginConfig config) {
+            if (!(accessor.getEntity() instanceof SourcestoneBulwark bulwark)) return;
+            tooltip.add(Component.translatable(bulwark.isFed() ? "jade.ars_thaumaturgia.bulwark_fed" : "jade.ars_thaumaturgia.bulwark_dry")
+                    .withStyle(bulwark.isFed() ? ChatFormatting.GREEN : ChatFormatting.RED));
+        }
+
+        @Override
+        public ResourceLocation getUid() {
+            return ArsThaumaturgia.id("bulwark");
         }
     }
 }

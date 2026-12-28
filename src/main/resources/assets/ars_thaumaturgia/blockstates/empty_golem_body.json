@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "ars_thaumaturgia:block/empty_golem_body"
+    },
+    "facing=east": {
+      "model": "ars_thaumaturgia:block/empty_golem_body",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "ars_thaumaturgia:block/empty_golem_body",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "ars_thaumaturgia:block/empty_golem_body",
+      "y": 270
+    }
+  }
+}

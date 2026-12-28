@@ -4,10 +4,13 @@ import com.arsthaumaturgia.ArsThaumaturgia;
 import com.arsthaumaturgia.data.ATCrossoverTables;
 import com.arsthaumaturgia.item.SpellboundGear;
 import com.arsthaumaturgia.registry.ATRegistry;
+import com.arsthaumaturgia.weapon.spell.WeaponSpells;
 import com.hollingsworth.arsnouveau.api.spell.Spell;
 import com.hollingsworth.arsnouveau.setup.registry.CapabilityRegistry;
 import com.leclowndu93150.thaumaturge.api.aura.AuraHelper;
 import com.leclowndu93150.thaumaturge.content.equipment.GearWarp;
+import com.taintedmagic.TMDataComponents;
+import com.taintedmagic.TMRegistry;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -28,6 +31,7 @@ import net.minecraft.world.phys.EntityHitResult;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.neoforge.capabilities.RegisterCapabilitiesEvent;
 import net.neoforged.neoforge.event.BuildCreativeModeTabContentsEvent;
+import net.neoforged.neoforge.event.ModifyDefaultComponentsEvent;
 import net.neoforged.neoforge.event.entity.living.LivingDamageEvent;
 import net.neoforged.neoforge.registries.DeferredBlock;
 import net.neoforged.neoforge.registries.DeferredHolder;
@@ -70,11 +74,18 @@ public final class TaintedCompat {
         BES.register(modBus);
         modBus.addListener(TaintedCompat::capabilities);
         modBus.addListener(TaintedCompat::tab);
+        modBus.addListener(TaintedCompat::components);
         gameBus.addListener(TaintedCompat::onHit);
     }
 
     private static void capabilities(RegisterCapabilitiesEvent event) {
         event.registerBlockEntity(CapabilityRegistry.SOURCE_CAPABILITY, UMBRAL_SOURCELINK_BE.get(), (be, dir) -> be.getSourceStorage());
+    }
+
+    /** The upgrade keeps the hit effects of the katana it is made from. */
+    private static void components(ModifyDefaultComponentsEvent event) {
+        var effects = TMRegistry.SHADOWMETAL_KATANA.get().components().get(TMDataComponents.ON_HIT.get());
+        if (effects != null) event.modify(SPELL_KATANA.get(), patch -> patch.set(TMDataComponents.ON_HIT.get(), effects));
     }
 
     private static void tab(BuildCreativeModeTabContentsEvent event) {
@@ -95,12 +106,17 @@ public final class TaintedCompat {
         ServerLevel level = player.serverLevel();
         // An item cooldown would also hold back the katana's charged strike, so the time is kept on the player.
         long now = level.getGameTime();
-        if (player.getPersistentData().getLong(NEXT_CAST) > now) return;
-        LivingEntity target = event.getEntity();
-        boolean[] cast = {false};
-        SpellboundGear.resolveOnStruck(target, () -> cast[0] = SpellboundGear.release(player, held, spell, new EntityHitResult(target)));
-        if (!cast[0]) return;
+        long before = player.getPersistentData().getLong(NEXT_CAST);
+        if (before > now) return;
+        // Set before the cast: the spell's own damage can come back here through a damage event.
         player.getPersistentData().putLong(NEXT_CAST, now + SpellboundGear.cooldown());
+        LivingEntity target = event.getEntity(), receiver = WeaponSpells.receiver(player, spell, target);
+        boolean[] cast = {false};
+        WeaponSpells.onReceiver(receiver, target, () -> cast[0] = SpellboundGear.release(player, held, spell, new EntityHitResult(receiver)));
+        if (!cast[0]) {
+            player.getPersistentData().putLong(NEXT_CAST, before);
+            return;
+        }
         float flux = ATCrossoverTables.f("tainted", "katana_flux", 0.5F);
         if (flux > 0) AuraHelper.addFlux(level, event.getEntity().blockPosition(), flux);
     }

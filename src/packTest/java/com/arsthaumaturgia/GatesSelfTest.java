@@ -6,6 +6,8 @@ import com.arsthaumaturgia.critter.CritterEvents;
 import com.arsthaumaturgia.data.ATProgression;
 import com.arsthaumaturgia.item.SourceFocusItem;
 import com.arsthaumaturgia.registry.ATRegistry;
+import com.hollingsworth.arsnouveau.api.registry.RitualRegistry;
+import com.leclowndu93150.thaumaturge.content.infusion.InfusionRecipe;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 import com.hollingsworth.arsnouveau.api.spell.Spell;
@@ -110,6 +112,10 @@ final class GatesSelfTest {
         test.scene("glyphs", test::glyphs);
         test.scene("foci", test::foci);
         test.scene("rituals", test::rituals);
+        test.scene("familiar bindings", test::bindings);
+        test.scene("summoning offerings", test::summoning);
+        test.scene("crystal essences", test::imbuement);
+        if (net.neoforged.fml.ModList.get().isLoaded("thaumaturgictinkerer") && com.arsthaumaturgia.config.ATFeatures.COMPAT_TINKERER.on()) test.scene("spell book enchantments", () -> Tinkerer.enchantments(test));
         test.scene("courier", test::courier);
         test.scene("old world", test::oldWorld);
         test.scene("reload", test::reload);
@@ -324,7 +330,7 @@ final class GatesSelfTest {
     private void book() throws Exception {
         var all = all();
         var chapters = chapters();
-        check(chapters.size() >= (net.neoforged.fml.ModList.get().isLoaded("thaumaturgicbases") ? 34 : 32), "the book has only " + chapters.size() + " chapters");
+        check(chapters.size() >= (net.neoforged.fml.ModList.get().isLoaded("thaumaturgicbases") ? 37 : 35), "the book has only " + chapters.size() + " chapters");
         Map<String, ResourceLocation> places = new HashMap<>();
         for (var e : chapters.entrySet()) {
             ResourceLocation id = e.getKey();
@@ -370,9 +376,11 @@ final class GatesSelfTest {
         }
 
         // Every gate names a real thing, and a chapter that exists whenever the thing can be made.
+        var recipes = versions("recipe");
+        var enchantments = level.registryAccess().registryOrThrow(net.minecraft.core.registries.Registries.ENCHANTMENT);
         for (var file : ATProgression.GATES.entries().entrySet()) for (var gate : file.getValue().entrySet()) {
             check(files.containsKey(gate.getValue()), "a gate names the chapter " + gate.getValue() + ", which has no file");
-            if (BuiltInRegistries.ITEM.containsKey(gate.getKey()) || files.getOrDefault(gate.getValue(), new JsonObject()).has("neoforge:conditions")) continue;
+            if (BuiltInRegistries.ITEM.containsKey(gate.getKey()) || recipes.containsKey(gate.getKey()) || enchantments.containsKey(gate.getKey()) || files.getOrDefault(gate.getValue(), new JsonObject()).has("neoforge:conditions")) continue;
             check(false, "the " + file.getKey().getPath() + " gate for " + gate.getKey() + " names nothing");
         }
         ArsThaumaturgia.LOGGER.info("SELFTEST gates: {} chapters, {} milestones", chapters.size(), ATProgression.MILESTONES.entries().size());
@@ -486,7 +494,7 @@ final class GatesSelfTest {
             ArsThaumaturgia.LOGGER.info("SELFTEST gates: after {} a fresh player read {}", milestone.research().getPath(), read);
         }
         check(left.isEmpty(), "a fresh player never reached " + left);
-        check(steps == 15, "there were " + steps + " milestones, not 15");
+        check(steps == 19, "there were " + steps + " milestones, not 19");
     }
 
     private void fourStates() {
@@ -611,6 +619,13 @@ final class GatesSelfTest {
         var player = login("ATGlyphs", UUID.randomUUID());
         for (var gate : gates(ATProgression.GLYPHS).entrySet()) {
             var holder = level.getRecipeManager().byKey(gate.getKey()).orElse(null);
+            // The summon glyphs are infusions, and the altar itself waits for their chapter.
+            var infusion = level.getRecipeManager().byKey(gate.getKey().withPrefix("infusion/")).orElse(null);
+            if (holder == null && infusion != null && infusion.value() instanceof InfusionRecipe altar) {
+                check(altar.researchGate().filter(g -> !g.negate() && g.entry().equals(gate.getValue())).isPresent(),
+                        "infusing " + gate.getKey() + " does not wait for " + gate.getValue());
+                continue;
+            }
             if (holder == null || !(holder.value() instanceof GlyphRecipe value)) {
                 check(false, "no scribing recipe makes " + gate.getKey());
                 continue;
@@ -657,6 +672,16 @@ final class GatesSelfTest {
         var player = login("ATRituals", UUID.randomUUID());
         // Eldritch Scrying marks a node, and none has to be near for the lock to be looked at.
         for (var gate : gates(ATProgression.RITUALS).entrySet()) {
+            if (!RitualRegistry.getRitualMap().containsKey(gate.getKey())) {
+                // A boss that is called without a tablet of its own. Its block or its call asks for the chapter.
+                var known = PlayerResearchAccess.of(player);
+                known.forget(gate.getValue());
+                check(ATResearchGate.missingChapter(player, ATProgression.RITUALS, gate.getKey()).filter(gate.getValue()::equals).isPresent(),
+                        gate.getKey() + " comes without its chapter");
+                ResearchManager.complete(player, gate.getValue());
+                check(ATResearchGate.missingChapter(player, ATProgression.RITUALS, gate.getKey()).isEmpty(), gate.getKey() + " does not come after its chapter");
+                continue;
+            }
             gate(player, "starting " + gate.getKey(), gate.getValue(), () -> {
                 var tile = brazier(gate.getKey());
                 RealPathSelfTest.stand(player, base.offset(0, 0, 2));
@@ -668,9 +693,12 @@ final class GatesSelfTest {
             var tile = brazier(gate.getKey());
             click(player, ItemStack.EMPTY, base);
             check(tile.ritual != null && !tile.ritual.isRunning() && gate.getKey().equals(tile.ritual.getRegistryName()), "a locked " + gate.getKey() + " used up its tablet");
-            // A golem with a Ritual Seal starts rituals without a player.
+            // Redstone and a golem with a Ritual Seal go by the player who used the brazier last.
             tile.startRitual(null);
-            check(tile.ritual != null && tile.ritual.isRunning(), gate.getKey() + " no longer starts without a player");
+            check(tile.ritual != null && !tile.ritual.isRunning(), gate.getKey() + " starts by redstone without its chapter");
+            ResearchManager.complete(player, gate.getValue());
+            tile.startRitual(null);
+            check(tile.ritual != null && tile.ritual.isRunning(), gate.getKey() + " does not start by redstone after its chapter");
         }
         var tile = brazier(ResourceLocation.parse("ars_nouveau:ritual_moonfall"));
         PlayerResearchAccess.of(player).wipe();
@@ -687,6 +715,142 @@ final class GatesSelfTest {
         ItemStack salts = new ItemStack(BuiltInRegistries.ITEM.get(ResourceLocation.parse("thaumaturge:bath_salts")));
         if (tile.ritual.canConsumeItem(salts)) tile.ritual.onItemConsumed(salts);
         return tile;
+    }
+
+    /** A Ritual of Binding starts for a Wisp or a Pech only after its chapter, and keeps its tablet until then. */
+    private void bindings() throws Exception {
+        var player = login("ATBindings", UUID.randomUUID());
+        for (var e : Map.of(com.arsthaumaturgia.critter.FamiliarBinding.WISP, com.leclowndu93150.thaumaturge.registry.TTEntities.WISP.get(),
+                com.arsthaumaturgia.critter.FamiliarBinding.PECH, com.leclowndu93150.thaumaturge.registry.TTEntities.PECH.get()).entrySet()) {
+            var mob = (net.minecraft.world.entity.Mob) e.getValue().create(level);
+            mob.setNoAi(true);
+            mob.setNoGravity(true);
+            mob.setPersistenceRequired();
+            mob.moveTo(base.getX() + 2.5, base.getY(), base.getZ() + 0.5);
+            level.addFreshEntity(mob);
+            try {
+                gate(player, "binding with " + e.getKey(), e.getKey(), () -> {
+                    var tile = brazier(com.arsthaumaturgia.critter.FamiliarBinding.RITUAL);
+                    RealPathSelfTest.stand(player, base.offset(0, 0, 2));
+                    click(player, ItemStack.EMPTY, base);
+                    return tile.ritual != null && tile.ritual.isRunning();
+                });
+            } finally {
+                mob.discard();
+            }
+        }
+    }
+
+    /** The offering decides what the Ritual of Summon Animals calls. Without the chapter the ritual waits and keeps the offering. */
+    private void summoning() throws Exception {
+        var player = login("ATSummoning", UUID.randomUUID());
+        var ritual = ResourceLocation.parse("ars_nouveau:ritual_animal_summon");
+        int tried = 0;
+        for (var gate : gates(ATProgression.SUMMONING).entrySet()) {
+            var holder = level.getRecipeManager().byKey(gate.getKey());
+            if (holder.isEmpty()) continue;
+            var recipe = (com.hollingsworth.arsnouveau.common.crafting.recipes.SummonRitualRecipe) holder.get().value();
+            tried++;
+            gate(player, "summoning " + gate.getKey(), gate.getValue(), () -> {
+                var tile = brazier(ritual);
+                tile.ritual.onItemConsumed(recipe.augment.getItems()[0].copy());
+                RealPathSelfTest.stand(player, base.offset(0, 0, 2));
+                click(player, ItemStack.EMPTY, base);
+                boolean byHand = tile.ritual != null && tile.ritual.isRunning();
+                tile.startRitual(null);
+                check(byHand == (tile.ritual != null && tile.ritual.isRunning()), "redstone called " + gate.getKey() + " without its chapter");
+                check(tile.ritual != null && (tile.ritual.isRunning() || tile.ritual.getConsumedItems().size() == 1), "the brazier lost the offering for " + gate.getKey());
+                return tile.ritual != null && tile.ritual.isRunning();
+            });
+        }
+        check(tried >= 2, "only " + tried + " summoning recipes were loaded");
+        PlayerResearchAccess.of(player).wipe();
+        var plain = brazier(ritual);
+        click(player, ItemStack.EMPTY, base);
+        check(plain.ritual != null && plain.ritual.isRunning(), "summoning plain animals was locked");
+    }
+
+    /** A Source Gem only goes into the chamber for an essence after the chapter. A hopper has no research and is let through. */
+    private void imbuement() throws Exception {
+        var player = login("ATImbuement", UUID.randomUUID());
+        var other = login("ATImbuementOther", UUID.randomUUID());
+        var gem = new ItemStack(BuiltInRegistries.ITEM.get(ResourceLocation.parse("ars_nouveau:source_gem")));
+        for (var gate : gates(ATProgression.IMBUEMENT).entrySet()) {
+            gate(player, "imbuing " + gate.getKey(), gate.getValue(), () -> {
+                var chamber = chamber(gate.getKey());
+                RealPathSelfTest.stand(player, base.offset(0, 0, 3));
+                click(player, gem.copy(), base);
+                return chamber.stack.is(gem.getItem()) && chamber.getRecipeNow() != null && chamber.getRecipeNow().id().equals(gate.getKey());
+            });
+            PlayerResearchAccess.of(player).wipe();
+            // Another recipe first, and the pedestals are filled afterwards.
+            var chamber = chamber(gate.getKey());
+            click(player, new ItemStack(net.minecraft.world.item.Items.AMETHYST_SHARD), base);
+            chamber.stack = gem.copy();
+            check(chamber.getRecipeNow() == null, "filling the pedestals late made " + gate.getKey() + " without the chapter");
+            chamber.stack = ItemStack.EMPTY;
+            chamber.tick();
+            chamber.stack = gem.copy();
+            check(chamber.getRecipeNow() != null, "a hopper can no longer make " + gate.getKey());
+
+            // Someone who may not use the chamber changes nothing about the item a player set down.
+            chamber = chamber(gate.getKey());
+            click(player, new ItemStack(net.minecraft.world.item.Items.AMETHYST_SHARD), base);
+            chamber.stack = gem.copy();
+            check(chamber.getRecipeNow() == null, "the shard did not lock " + gate.getKey());
+            RealPathSelfTest.stand(other, base.offset(0, 0, 3));
+            other.setGameMode(GameType.SPECTATOR);
+            click(other, ItemStack.EMPTY, base);
+            check(chamber.getRecipeNow() == null, "a spectator's click unlocked " + gate.getKey());
+            other.setGameMode(GameType.SURVIVAL);
+            java.util.function.Consumer<net.neoforged.neoforge.event.entity.player.PlayerInteractEvent.RightClickBlock> claim = e -> {
+                if (e.getEntity() == other) e.setUseBlock(net.neoforged.neoforge.common.util.TriState.FALSE);
+            };
+            net.neoforged.neoforge.common.NeoForge.EVENT_BUS.addListener(net.neoforged.neoforge.event.entity.player.PlayerInteractEvent.RightClickBlock.class, claim);
+            try {
+                click(other, ItemStack.EMPTY, base);
+            } finally {
+                net.neoforged.neoforge.common.NeoForge.EVENT_BUS.unregister(claim);
+            }
+            check(chamber.getRecipeNow() == null, "a click that a claim refused unlocked " + gate.getKey());
+        }
+    }
+
+    private com.hollingsworth.arsnouveau.common.block.tile.ImbuementTile chamber(ResourceLocation id) {
+        clear();
+        var recipe = (com.hollingsworth.arsnouveau.common.crafting.recipes.ImbuementRecipe) level.getRecipeManager().byKey(id).orElseThrow().value();
+        put(base, BlockRegistry.IMBUEMENT_BLOCK.get().defaultBlockState());
+        List<BlockPos> spots = List.of(base.east(), base.west(), base.north());
+        for (int i = 0; i < recipe.pedestalItems.size(); i++) {
+            put(spots.get(i), BlockRegistry.ARCANE_PEDESTAL.get().defaultBlockState());
+            ((com.hollingsworth.arsnouveau.common.block.tile.ArcanePedestalTile) level.getBlockEntity(spots.get(i))).setStack(recipe.pedestalItems.get(i).getItems()[0].copy());
+        }
+        return (com.hollingsworth.arsnouveau.common.block.tile.ImbuementTile) level.getBlockEntity(base);
+    }
+
+    /** Thaumaturgic Tinkerer classes stay in here. */
+    private static final class Tinkerer {
+        /** Vis and pillars are not there, so a run that gets past the lock is told by the message that is missing. */
+        static void enchantments(GatesSelfTest test) throws Exception {
+            var player = test.login("ATEnchants", UUID.randomUUID());
+            var registry = test.level.registryAccess().registryOrThrow(net.minecraft.core.registries.Registries.ENCHANTMENT);
+            for (var gate : test.gates(ATProgression.ENCHANTMENTS).entrySet()) {
+                test.gate(player, "enchanting " + gate.getKey(), gate.getValue(), () -> {
+                    test.clear();
+                    test.put(test.base, com.thaumaturgictinkerer.TTKRegistry.ENCHANTER.get().defaultBlockState());
+                    var enchanter = (com.thaumaturgictinkerer.enchant.EnchanterBlockEntity) test.level.getBlockEntity(test.base);
+                    com.arsthaumaturgia.compat.tinkerer.TinkererCompat.placeOnEnchanter(enchanter,
+                            new ItemStack(BuiltInRegistries.ITEM.get(ResourceLocation.parse("ars_nouveau:apprentice_spell_book"))), false);
+                    // The menu's own call, which the package keeps to itself.
+                    var select = enchanter.getClass().getDeclaredMethod("select", net.minecraft.resources.ResourceKey.class);
+                    select.setAccessible(true);
+                    test.check((boolean) select.invoke(enchanter, registry.getHolder(gate.getKey()).orElseThrow().key()), "the enchanter does not offer " + gate.getKey());
+                    int before = test.said.size();
+                    enchanter.start(player, new ItemStack(com.leclowndu93150.thaumaturge.registry.TTItems.WAND.get()));
+                    return test.said.stream().skip(before).noneMatch(line -> names(line, gate.getValue()));
+                });
+            }
+        }
     }
 
     /** A Phial only turns a Starbuncle into a courier after its chapter. */

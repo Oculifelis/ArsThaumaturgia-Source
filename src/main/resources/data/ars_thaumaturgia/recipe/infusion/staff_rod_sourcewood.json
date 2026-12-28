@@ -20,7 +20,7 @@
       "item": "ars_nouveau:wilden_tribute"
     },
     {
-      "item": "thaumaturge:ingot_thaumium"
+      "tag": "c:plates/thaumium"
     },
     {
       "type": "neoforge:components",

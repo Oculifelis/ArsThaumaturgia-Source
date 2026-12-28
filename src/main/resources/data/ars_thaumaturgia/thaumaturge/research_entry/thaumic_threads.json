@@ -1,4 +1,19 @@
 {
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:or",
+      "values": [
+        {
+          "type": "ars_thaumaturgia:feature",
+          "feature": "threads"
+        },
+        {
+          "type": "ars_thaumaturgia:feature",
+          "feature": "wand_parts"
+        }
+      ]
+    }
+  ],
   "category": "ars_thaumaturgia:ars_thaumaturgia",
   "name": "research.ars_thaumaturgia.thaumic_threads.title",
   "parents": [

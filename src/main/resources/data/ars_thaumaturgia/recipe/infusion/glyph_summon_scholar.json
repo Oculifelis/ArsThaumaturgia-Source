@@ -1,0 +1,59 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "ars_thaumaturgia:feature",
+      "feature": "bosses"
+    },
+    {
+      "type": "ars_thaumaturgia:feature",
+      "feature": "summons"
+    },
+    {
+      "type": "ars_thaumaturgia:feature",
+      "feature": "glyphs"
+    }
+  ],
+  "type": "thaumaturge:infusion",
+  "catalyst": {
+    "item": "ars_nouveau:blank_parchment"
+  },
+  "components": [
+    {
+      "item": "ars_thaumaturgia:blank_page"
+    },
+    {
+      "item": "minecraft:writable_book"
+    },
+    {
+      "item": "ars_nouveau:source_gem"
+    },
+    {
+      "item": "ars_nouveau:source_gem"
+    },
+    {
+      "item": "ars_nouveau:conjuration_essence"
+    }
+  ],
+  "aspects": [
+    {
+      "aspect": "thaumaturge:cognitio",
+      "amount": 24
+    },
+    {
+      "aspect": "thaumaturge:praecantatio",
+      "amount": 24
+    },
+    {
+      "aspect": "thaumaturge:humanus",
+      "amount": 12
+    }
+  ],
+  "instability": 5,
+  "research": {
+    "entry": "ars_thaumaturgia:page_scholar"
+  },
+  "result": {
+    "id": "ars_thaumaturgia:glyph_summon_scholar",
+    "count": 1
+  }
+}

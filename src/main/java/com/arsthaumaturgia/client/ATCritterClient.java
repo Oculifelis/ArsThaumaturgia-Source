@@ -23,7 +23,7 @@ public final class ATCritterClient {
             });
             event.registerEntityRenderer(ATCritters.FAMILIAR_PECH.get(), FamiliarPechRenderer::new);
         }
-        event.registerEntityRenderer(ATCritters.SOURCESTONE_BULWARK.get(), SourcestoneBulwarkRenderer::new);
+        if (ATFeatures.BULWARK.on()) event.registerEntityRenderer(ATCritters.SOURCESTONE_BULWARK.get(), SourcestoneBulwarkRenderer::new);
     }
 
     public static class WispModel extends GeoModel<FamiliarWisp> {

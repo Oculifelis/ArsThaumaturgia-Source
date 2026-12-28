@@ -3,6 +3,18 @@
     {
       "id": "ars_thaumaturgia:sourcewood_lance",
       "required": false
+    },
+    {
+      "id": "ars_thaumaturgia:golem_lance",
+      "required": false
+    },
+    {
+      "id": "ars_thaumaturgia:lance_b",
+      "required": false
+    },
+    {
+      "id": "ars_thaumaturgia:oathbound_spear",
+      "required": false
     }
   ]
 }

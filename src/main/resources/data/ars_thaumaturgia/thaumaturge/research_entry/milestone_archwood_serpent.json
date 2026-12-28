@@ -1,0 +1,22 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "ars_thaumaturgia:feature",
+      "feature": "bosses"
+    }
+  ],
+  "category": "ars_thaumaturgia:milestones",
+  "name": "research.ars_thaumaturgia.milestone_archwood_serpent.title",
+  "parents": [],
+  "column": 0,
+  "row": 6,
+  "icons": [
+    "ars_thaumaturgia:archwood_heart"
+  ],
+  "stages": [
+    {
+      "text": "research.ars_thaumaturgia.milestone_archwood_serpent.stage_0"
+    }
+  ],
+  "complexity": 1
+}

@@ -1,6 +1,5 @@
 package com.arsthaumaturgia.spell;
 
-import net.neoforged.neoforge.event.server.ServerStoppedEvent;
 import com.arsthaumaturgia.ArsThaumaturgia;
 import com.arsthaumaturgia.registry.ATRegistry;
 import com.hollingsworth.arsnouveau.api.event.SpellModifierEvent;
@@ -10,15 +9,18 @@ import com.leclowndu93150.thaumaturge.api.spell.SpellNode;
 import com.leclowndu93150.thaumaturge.api.spell.behavior.AbstractModifierBehavior;
 import com.leclowndu93150.thaumaturge.api.spell.behavior.SpellBehaviorType;
 import com.mojang.serialization.MapCodec;
+import it.unimi.dsi.fastutil.booleans.BooleanConsumer;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.entity.LivingEntity;
 import net.neoforged.bus.api.IEventBus;
+import net.neoforged.neoforge.event.entity.player.PlayerEvent;
+import net.neoforged.neoforge.event.server.ServerStoppedEvent;
+import net.neoforged.neoforge.event.server.ServerStoppingEvent;
 import net.neoforged.neoforge.event.tick.ServerTickEvent;
 
 import java.util.ArrayList;
-import java.util.HashMap;
 import java.util.List;
-import java.util.Map;
-import java.util.UUID;
+import java.util.function.Predicate;
 
 /**
  * Thaumaturge Focus Modifier "Glyph Echo": the bound Ars spell of a Source Focus resolves a second time
@@ -32,9 +34,8 @@ public final class GlyphEchoBehavior extends AbstractModifierBehavior {
     public static final float VIS_MULTIPLIER = 1.5F;
 
     private static final List<Pending> PENDING = new ArrayList<>();
-    private static final Map<UUID, Long> ECHO_CASTS = new HashMap<>();
 
-    private record Pending(ServerLevel level, long due, Runnable task) {}
+    private record Pending(ServerLevel level, LivingEntity caster, long due, BooleanConsumer task) {}
 
     private GlyphEchoBehavior() {}
 
@@ -50,35 +51,25 @@ public final class GlyphEchoBehavior extends AbstractModifierBehavior {
         return false;
     }
 
-    /** Called when a focus spell holding this part starts; remembered for a minute so late nodes still see it. */
-    public static void markCast(ServerLevel level, UUID castId) {
-        long now = level.getGameTime();
-        ECHO_CASTS.values().removeIf(t -> t < now);
-        ECHO_CASTS.put(castId, now + 1200);
-    }
-
-    public static boolean echoes(UUID castId) {
-        return ECHO_CASTS.containsKey(castId);
-    }
-
     /** Marks an Ars context as the echo so its stats are weakened. */
     public static SpellContext mark(SpellContext ctx) {
         ctx.tag.putBoolean(ECHO_TAG, true);
         return ctx;
     }
 
-    public static void schedule(ServerLevel level, Runnable task) {
-        PENDING.add(new Pending(level, level.getGameTime() + DELAY_TICKS, task));
+    /** Runs the task after the delay. When the caster or the world leaves first it runs right then, and is told so. */
+    public static void schedule(ServerLevel level, LivingEntity caster, BooleanConsumer task) {
+        PENDING.add(new Pending(level, caster, level.getGameTime() + DELAY_TICKS, task));
     }
 
     public static void init(IEventBus gameBus) {
         gameBus.addListener(GlyphEchoBehavior::onModifier);
         gameBus.addListener(GlyphEchoBehavior::onServerTick);
+        // An echo is paid for and is not saved.
+        gameBus.addListener((PlayerEvent.PlayerLoggedOutEvent event) -> play(p -> p.caster() == event.getEntity(), true));
+        gameBus.addListener((ServerStoppingEvent event) -> play(p -> true, true));
         // Held casts point at the old world, so a single-player game must not carry them into the next one.
-        gameBus.addListener((ServerStoppedEvent event) -> {
-            PENDING.clear();
-            ECHO_CASTS.clear();
-        });
+        gameBus.addListener((ServerStoppedEvent event) -> PENDING.clear());
     }
 
     private static void onModifier(SpellModifierEvent event) {
@@ -88,10 +79,14 @@ public final class GlyphEchoBehavior extends AbstractModifierBehavior {
     }
 
     private static void onServerTick(ServerTickEvent.Post event) {
+        play(p -> p.level().getGameTime() >= p.due(), false);
+    }
+
+    private static void play(Predicate<Pending> which, boolean early) {
         if (PENDING.isEmpty()) return;
         List<Pending> due = new ArrayList<>();
         PENDING.removeIf(p -> {
-            if (p.level().getGameTime() >= p.due()) {
+            if (which.test(p)) {
                 due.add(p);
                 return true;
             }
@@ -99,7 +94,7 @@ public final class GlyphEchoBehavior extends AbstractModifierBehavior {
         });
         for (Pending p : due) {
             try {
-                p.task().run();
+                p.task().accept(early);
             } catch (RuntimeException e) {
                 ArsThaumaturgia.LOGGER.warn("Glyph Echo recast failed", e);
             }

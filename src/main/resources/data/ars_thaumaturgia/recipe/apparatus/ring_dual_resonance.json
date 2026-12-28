@@ -12,10 +12,10 @@
   },
   "pedestalItems": [
     {
-      "item": "thaumaturge:ingot_thaumium"
+      "tag": "c:plates/thaumium"
     },
     {
-      "item": "thaumaturge:ingot_thaumium"
+      "tag": "c:plates/thaumium"
     },
     {
       "item": "ars_nouveau:source_gem"

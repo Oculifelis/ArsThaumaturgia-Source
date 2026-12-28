@@ -1,6 +1,7 @@
 package com.arsthaumaturgia.perk;
 
 import com.arsthaumaturgia.ArsThaumaturgia;
+import com.arsthaumaturgia.config.ATFeatures;
 import com.arsthaumaturgia.fx.ATFx;
 import com.hollingsworth.arsnouveau.api.mana.IManaCap;
 import com.hollingsworth.arsnouveau.api.perk.ITickablePerk;
@@ -58,6 +59,7 @@ public final class ATPerks {
     }
 
     public static int bestTierFor(LivingEntity entity, Perk perk) {
+        if (!ATFeatures.THREADS.on()) return 0;
         int best = 0;
         for (PerkInstance inst : PerkUtil.getPerksFromLiving(entity)) {
             if (inst.getPerk().equals(perk)) {
