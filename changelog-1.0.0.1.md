@@ -1,0 +1,33 @@
+- Fixed a startup crash with newer versions of Tainted Thaumaturgy
+- Fixed Source Bloom, Essentia Siphon and Wisp familiars giving nothing back with Thaumaturge 1.2.0 and 1.2.1
+- Added three Source Foci that let a Thaumaturge wand cast Ars Nouveau spells and pay with Vis
+- Added five new wand focus parts and ten new Ars Nouveau glyphs
+- Added Archwood and Sourcewood wand cores, a Sourcewood staff core and Source Gem wand caps
+- Added the Brass Mage Robes, four armor threads and the Ring of Dual Resonance
+- Added a spell whip, a beam lance, a sword with a spell circle for a guard
+- Added a spear and a chakram that fly back after a throw
+- Added Ars spells on weapons, written on the weapon at a Scribe's Table
+- Added four bosses to call and fight
+- Added eleven rare weapons from the four bosses
+- Added an Archwood Stag to ride and a Manuscript Moth to fly on
+- Added an Archwood Tortoise that guards its caster and a Page Scholar that repeats spells
+- Added Infusion Rings that repeat an infusion with items from nearby chests
+- Added spell casting on hard landings with the Boots of the Traveller
+- Added Sourcelinks that make Source from aura and essentia, plus condensers that turn Source back into Vis
+- Added Stabilizer Pylons for safer infusion
+- Added a Scribing Prism that saves aspects and a Spell Prism that adds effects to spells
+- Added Source costs to some infusions
+- Added rituals for cleansing Flux, soothing Warp and seeing valuables through walls
+- Added rituals that summon taint and the Crimson Cult
+- Added golems made of Sourcewood, Archwood and Sourcestone, with new golem seals and gear
+- Added the Sourcestone Bulwark, a guardian that keeps watch wherever it is set down
+- Added Wisp and Pech familiars
+- Added jobs for Thaumaturge creatures in Containment Jars
+- Added essentia hauling for Starbuncles and crucible brewing for Wixies
+- Added budding Vis Crystals, new blocks to sift with an Alakarkinos and Aura Groves to find in the world
+- Added Source and Flux damage with five elemental reactions
+- Added research in the Thaumonomicon, notebook pages and an illustrated guide
+- Added extras for Thaumaturgic Bases, Tainted Thaumaturgy and Thaumaturgic Tinkerer
+- Added extras for Thaumaturgic Exploration and Thaumaturgic Concilium
+- Added Jade and JEI support
+- Added config switches for each kind of content and for most mod crossovers

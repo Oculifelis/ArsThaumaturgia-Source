@@ -470,9 +470,16 @@ final class ProgressionSelfTest {
         ServerPlayer player = player();
         var jar = (AbstractSourceMachine) level.getBlockEntity(base.south(8));
         jar.setSource(9000);
-        click(player, "ars_thaumaturgia:ritual_flux_cleansing", base);
-        click(player, ItemStack.EMPTY, base);
-        check(brazier.ritual != null && brazier.ritual.isRunning(), "flux cleansing did not start");
+        // This is about candles. A fake player has no research, and BrazierResearch has scenes of its own.
+        boolean gating = ATConfig.REQUIRE_RESEARCH_GATING.get();
+        ATConfig.REQUIRE_RESEARCH_GATING.set(false);
+        try {
+            click(player, "ars_thaumaturgia:ritual_flux_cleansing", base);
+            click(player, ItemStack.EMPTY, base);
+            check(brazier.ritual != null && brazier.ritual.isRunning(), "flux cleansing did not start");
+        } finally {
+            ATConfig.REQUIRE_RESEARCH_GATING.set(gating);
+        }
         // eight blocks off is out of the brazier's six, so only candles let it reach the jar
         for (int i = 1; i < 3; i++) place("thaumaturgicexploration:floating_candle_white", base.east().north(i));
         tick(base, 200, () -> jar.getSource() < 9000);

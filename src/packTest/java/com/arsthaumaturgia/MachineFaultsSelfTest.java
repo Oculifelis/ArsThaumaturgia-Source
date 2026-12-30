@@ -201,12 +201,13 @@ final class MachineFaultsSelfTest {
             best.researchGate().ifPresent(gate -> ResearchManager.complete(t.player, gate.entry()));
             catalyst = best.catalyst().getItems()[0].copyWithCount(1);
             result = best.rawResult();
-            var held = BlockEntityCrucible.class.getDeclaredField("aspects");
-            held.setAccessible(true);
-            held.set(crucible, best.aspects());
+            fill(crucible, best);
         } else {
-            toss(pot, new ItemStack(Items.IRON_NUGGET, 2));
-            t.ticks(40);
+            // What this craft needs differs between Thaumaturge versions, so read it from the recipe.
+            var nuggets = (CrucibleRecipe) t.level.getRecipeManager()
+                    .byKey(ResourceLocation.parse("thaumaturge:crucible/iron_nugget_transmutation")).orElseThrow().value();
+            lost = Math.max(0, nuggets.aspects().totalAmount() + points(catalyst) - points(result));
+            fill(crucible, nuggets);
         }
         clearAura();
         int before = sum(links);
@@ -220,6 +221,12 @@ final class MachineFaultsSelfTest {
         int most = Math.min(120, lost * 4);
         t.check(paid <= most + 12 && (lost == 0 || paid >= most), "A craft that lost " + lost + " points paid " + paid + " Source to ten links, wanted " + most);
         if (wasteful) t.check(fed == 1, "The craft fed " + fed + " links");
+    }
+
+    private static void fill(BlockEntityCrucible crucible, CrucibleRecipe recipe) throws Exception {
+        var held = BlockEntityCrucible.class.getDeclaredField("aspects");
+        held.setAccessible(true);
+        held.set(crucible, recipe.aspects());
     }
 
     private static int points(ItemStack stack) {

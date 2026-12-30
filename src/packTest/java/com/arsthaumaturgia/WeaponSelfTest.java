@@ -216,7 +216,7 @@ final class WeaponSelfTest extends StageSelfTest {
             var golem = t.mob(EntityType.IRON_GOLEM, t.base.north(2), true);
             var plain = new ItemStack(com.arsthaumaturgia.compat.tainted.TaintedCompat.SPELL_KATANA.get());
             var hits = com.taintedmagic.TMDataComponents.ON_HIT.get();
-            t.check(plain.has(hits) && plain.get(hits).equals(new ItemStack(com.taintedmagic.TMRegistry.SHADOWMETAL_KATANA.get()).get(hits)),
+            t.check(plain.has(hits) && plain.get(hits).equals(new ItemStack(net.minecraft.core.registries.BuiltInRegistries.ITEM.get(net.minecraft.resources.ResourceLocation.fromNamespaceAndPath("taintedmagic", "shadowmetal_katana"))).get(hits)),
                     "the spell katana lost the hit effects of the Shadowmetal Katana");
             var bound = plain.copy();
             bound.set(ATRegistry.BOUND_ARS_SPELL.get(), harm());

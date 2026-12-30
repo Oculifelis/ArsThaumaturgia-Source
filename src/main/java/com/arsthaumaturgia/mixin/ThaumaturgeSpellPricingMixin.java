@@ -32,6 +32,7 @@ abstract class ThaumaturgeSpellPricingMixin {
         return ATEvents.usesAdjustedVisPricing(player, focus, spell) || original.call(player, wand, summary, multiplier);
     }
 
+    // Thaumaturge 1.1 pays inside cast. Since 1.2 cast calls pay instead, so only one of these two hooks ever applies.
     @WrapOperation(method = "cast", at = @At(value = "INVOKE", target =
             "Lcom/leclowndu93150/thaumaturge/content/wands/WandVisHelper;payCosts("
                     + "Lnet/minecraft/world/item/ItemStack;Lnet/minecraft/world/entity/player/Player;"
@@ -41,7 +42,21 @@ abstract class ThaumaturgeSpellPricingMixin {
             @Local(argsOnly = true, ordinal = 1) ItemStack focus, @Local(argsOnly = true) Spell spell) {
         costs = ATEvents.siphonFloor(player, wand, focus, spell, costs);
         int before = arsThaumaturgia$stored(wand);
-        boolean paid = original.call(wand, player, costs, doit, crafting);
+        return arsThaumaturgia$record(player, wand, before, original.call(wand, player, costs, doit, crafting));
+    }
+
+    @WrapOperation(method = "cast", at = @At(value = "INVOKE", target =
+            "Lcom/leclowndu93150/thaumaturge/content/spell/casting/SpellCasting;pay("
+                    + "Lnet/minecraft/world/entity/player/Player;Lnet/minecraft/world/item/ItemStack;Ljava/util/Map;Z)Z"))
+    private static boolean arsThaumaturgia$noteVisPaidSince12(Player player, ItemStack wand, Map<ResourceKey<IAspect>, Integer> costs,
+            boolean doit, Operation<Boolean> original,
+            @Local(argsOnly = true, ordinal = 1) ItemStack focus, @Local(argsOnly = true) Spell spell) {
+        costs = ATEvents.siphonFloor(player, wand, focus, spell, costs);
+        int before = arsThaumaturgia$stored(wand);
+        return arsThaumaturgia$record(player, wand, before, original.call(player, wand, costs, doit));
+    }
+
+    private static boolean arsThaumaturgia$record(Player player, ItemStack wand, int before, boolean paid) {
         if (paid) {
             int spent = before - arsThaumaturgia$stored(wand);
             ATEvents.noteVisPaid(player, spent);

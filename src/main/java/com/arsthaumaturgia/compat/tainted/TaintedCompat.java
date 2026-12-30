@@ -10,8 +10,9 @@ import com.hollingsworth.arsnouveau.setup.registry.CapabilityRegistry;
 import com.leclowndu93150.thaumaturge.api.aura.AuraHelper;
 import com.leclowndu93150.thaumaturge.content.equipment.GearWarp;
 import com.taintedmagic.TMDataComponents;
-import com.taintedmagic.TMRegistry;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.damagesource.DamageTypes;
@@ -51,6 +52,8 @@ public final class TaintedCompat {
     public static final DeferredBlock<UmbralSourcelinkBlock> UMBRAL_SOURCELINK = BLOCKS.register("umbral_sourcelink",
             () -> new UmbralSourcelinkBlock(BlockBehaviour.Properties.of().strength(3.0f, 6.0f).sound(SoundType.STONE).noOcclusion()));
     @SuppressWarnings("DataFlowIssue")
+    private static final ResourceLocation KATANA = ResourceLocation.fromNamespaceAndPath("taintedmagic", "shadowmetal_katana");
+
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<UmbralSourcelinkTile>> UMBRAL_SOURCELINK_BE = BES.register(
             "umbral_sourcelink", () -> BlockEntityType.Builder.of(UmbralSourcelinkTile::new, UMBRAL_SOURCELINK.get()).build(null));
     public static final DeferredItem<BlockItem> UMBRAL_SOURCELINK_ITEM = ITEMS.registerSimpleBlockItem(UMBRAL_SOURCELINK);
@@ -84,14 +87,17 @@ public final class TaintedCompat {
 
     /** The upgrade keeps the hit effects of the katana it is made from. */
     private static void components(ModifyDefaultComponentsEvent event) {
-        var effects = TMRegistry.SHADOWMETAL_KATANA.get().components().get(TMDataComponents.ON_HIT.get());
+        // Looked up by id because Tainted Thaumaturgy has moved its item fields between classes.
+        var katana = BuiltInRegistries.ITEM.get(KATANA);
+        var effects = katana.components().get(TMDataComponents.ON_HIT.get());
         if (effects != null) event.modify(SPELL_KATANA.get(), patch -> patch.set(TMDataComponents.ON_HIT.get(), effects));
     }
 
     private static void tab(BuildCreativeModeTabContentsEvent event) {
         if (event.getTab() != ATRegistry.CREATIVE_TAB.get()) return;
         event.accept(UMBRAL_SOURCELINK_ITEM.get());
-        event.accept(SPELL_KATANA.get());
+        // Tainted Thaumaturgy's config can switch its blades off, which leaves the upgrade with nothing to be made from.
+        if (BuiltInRegistries.ITEM.containsKey(KATANA)) event.accept(SPELL_KATANA.get());
     }
 
     /** A katana strike casts the inscribed spell on the first creature it hits, and the cast leaves flux in the aura there. */

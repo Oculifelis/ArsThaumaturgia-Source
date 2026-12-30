@@ -43,8 +43,8 @@ dependencies {
     if (providers.gradleProperty('playtestHelper').isPresent()) runtimeOnly files(providers.gradleProperty('playtestHelper').get())
     def wanted = providers.gradleProperty('withOptional').getOrElse('')
     optionalJars.each { key, path ->
-        // -PbasesJar=<path> swaps in another Bases build for one test run.
-        def runPath = key == 'bases' ? providers.gradleProperty('basesJar').getOrElse(path) : path
+        // -PbasesJar=<path> or -PtaintedJar=<path> swaps in another build for one test run.
+        def runPath = providers.gradleProperty(key + 'Jar').getOrElse(path)
         if (wanted.split(',').any { it == 'all' || it == key }) runtimeOnly files(runPath)
     }
     // Concilium brings Forsaken Magic and needs a newer Fundamentum than ours, so 'all' leaves it out:

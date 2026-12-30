@@ -5,6 +5,10 @@
       "modid": "taintedmagic"
     },
     {
+      "type": "neoforge:item_exists",
+      "item": "taintedmagic:shadowmetal_katana"
+    },
+    {
       "type": "ars_thaumaturgia:feature",
       "feature": "compat_taintedmagic"
     }
